@@ -78,7 +78,7 @@ export function estimatedMinutes(seconds:number){const minutes=seconds/60;return
       @for(p of activePlans();track p.id){<ng-container *ngTemplateOutlet="planCard;context:{$implicit:p}"/>}
       <div class="plans-list-heading pl-others"><h2>{{activePlans().length?'Altre schede':'Le tue schede'}}</h2>@if(archivedCount()){<button type="button" class="su-chip" (click)="archived.set(true)">Archiviate · {{archivedCount()}}</button>}</div>
       <div class="list simple-plan-list" gtDesign="training.plans">@for(p of otherPlans();track p.id){<ng-container *ngTemplateOutlet="planCard;context:{$implicit:p}"/>}@empty{@if(!activePlans().length){<div class="card empty"><h2>Nessuna scheda</h2><p class="subtle">Crea la tua prima scheda o importala da Excel.</p><button type="button" class="primary" (click)="newPlanStep.set('choose')">Nuova scheda</button></div>}}</div>
-      <button type="button" class="su-btn ghost sm pl-new" (click)="newPlanStep.set('choose')" [disabled]="!s.ready()"><gt-icon name="plus"/>Nuova scheda</button>
+      @if(activePlans().length||otherPlans().length){<button type="button" class="su-btn ghost sm pl-new" (click)="newPlanStep.set('choose')" [disabled]="!s.ready()"><gt-icon name="plus"/>Nuova scheda</button>}
     }@else{
       <div class="plans-list-heading"><h2>Schede archiviate</h2><button type="button" class="su-chip on" (click)="archived.set(false)">Torna alle schede</button></div>
       <div class="list simple-plan-list">@for(p of plans();track p.id){<ng-container *ngTemplateOutlet="planCard;context:{$implicit:p}"/>}@empty{<div class="card empty"><h2>Nessuna scheda archiviata</h2></div>}</div>
