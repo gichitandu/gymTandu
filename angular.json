@@ -32,10 +32,10 @@
               "src/style-elegant-white.css",
               "src/style-modern.css",
               "src/style-sport.css",
-              "src/style-cronografo.css",
               "src/calendar-redesign.css",
               "src/calendar-trail.css",
-              "src/ui-polish.css"
+              "src/ui-polish.css",
+              "src/style-cronografo.css"
             ],
             "outputPath": "dist/gymtrack"
           },

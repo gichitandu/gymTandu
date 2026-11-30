@@ -52,6 +52,8 @@
   background: color-mix(in srgb, var(--text) 10%, transparent); color: color-mix(in srgb, var(--text) 85%, var(--muted));
 }
 .us3-pill[data-role="SuperAdmin"] { background: color-mix(in srgb, #a78bfa 16%, transparent); color: #c4b5fd; }
+/* Tema chiaro: il viola chiaro era quasi invisibile sullo sfondo chiaro. */
+:host-context(body.light) .us3-pill[data-role="SuperAdmin"] { background: color-mix(in srgb, #7c3aed 12%, transparent); color: #5b21b6; }
 .us3-pill[data-role="Admin"] { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-text); }
 .us3-pill.on { background: color-mix(in srgb, var(--green) 12%, transparent); color: var(--green); }
 .us3-pill.off { background: color-mix(in srgb, var(--danger, #fb7185) 12%, transparent); color: color-mix(in srgb, var(--danger, #fb7185) 85%, var(--text)); }

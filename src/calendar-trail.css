@@ -4,9 +4,10 @@
    nessuna funzione, handler o dato cambia. Non si applica a Rimodernizzato e Cronografo. */
 
 body.theme-ready.style-elegant:not(.style-modern):not(.style-cronografo) gt-shell .cal-page {
-  --trail-a: var(--accent);
-  --trail-b: var(--theme-secondary, var(--accent-text, var(--accent)));
-  --trail: linear-gradient(105deg, var(--trail-a), var(--trail-b));
+  /* Inizio mese: accento spento verso lo sfondo; fine mese: accento pieno (con il secondo colore, se la palette lo ha). */
+  --trail-a: color-mix(in oklab, var(--accent) 76%, var(--bg));
+  --trail-b: color-mix(in oklab, var(--accent) 72%, var(--theme-secondary, var(--accent)));
+  --trail: linear-gradient(105deg, var(--accent), var(--trail-b));
 }
 
 /* ---------- Mese: i giorni allenati compongono una sola sfumatura ---------- */

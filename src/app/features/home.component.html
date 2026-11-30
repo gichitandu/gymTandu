@@ -19,21 +19,17 @@
 @if(chrono()){
 @let d=dial();
 <a class="cr-dial" routerLink="/calendario" [attr.aria-label]="'Settimana: '+weekCount()+' allenamenti svolti. Apri il calendario'">
-  <svg viewBox="-14 -14 378 378" aria-hidden="true" focusable="false">
+  <svg viewBox="0 0 350 350" aria-hidden="true" focusable="false">
     @for(t of d.ticks;track t.i){<line class="tk" [class.tr]="t.cls==='tr'" [class.pl]="t.cls==='pl'" [class.day]="t.cls==='day'" [class.past]="t.cls==='past'" [attr.x1]="t.x1" [attr.y1]="t.y1" [attr.x2]="t.x2" [attr.y2]="t.y2" [style.--i]="t.i"/>}
     @for(l of d.labels;track $index){<text class="dl" [class.now]="l.now" [attr.x]="l.x" [attr.y]="l.y">{{l.text}}</text>}
     <g class="ndl" [style.--a]="d.angle+'deg'"><g [attr.transform]="'rotate('+d.angle+' '+d.center+' '+d.center+')'"><line class="needle" [attr.x1]="d.needle.x1" [attr.y1]="d.needle.y1" [attr.x2]="d.needle.x2" [attr.y2]="d.needle.y2"/><circle class="hub" [attr.cx]="d.needle.cx" [attr.cy]="d.needle.cy" r="3.2"/></g></g>
   </svg>
   <div class="cr-center">
-    @if(upcoming();as session){
-      <small>{{session.kind==='draft'?'In corso':'Prossimo allenamento'}}</small>
-      <b class="cr-big">{{session.time||session.exerciseCount}}</b>
-      <span class="cr-name">{{session.title}}</span>
-    }@else{
-      <small>Questa settimana</small>
-      <b class="cr-big">{{weekCount()}}</b>
-      <span class="cr-name">{{weekCount()===1?'allenamento':'allenamenti'}}</span>
-    }
+    @let c=dialCenter();
+    <small>{{c.label}}</small>
+    <b class="cr-big">{{c.big}}</b>
+    @if(c.unit){<span class="cr-unit">{{c.unit}}</span>}
+    <span class="cr-name">{{c.name}}</span>
   </div>
 </a>
 }

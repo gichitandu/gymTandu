@@ -682,6 +682,9 @@
   color: var(--preview-text);
   box-shadow: none;
 }
+.style-option:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
 .style-option.chosen {
   border-color: var(--preview-accent);
   outline: 1px solid var(--preview-accent);

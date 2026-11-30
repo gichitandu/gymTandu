@@ -53,6 +53,15 @@ export class HomeComponent {
   elegant = computed(() => { const style = this.theme?.config().style; return style === 'elegant' || style === 'modern' || style === 'cronografo'; });
   /** Vero solo con lo stile «Cronografo»: la Home mostra il quadrante della settimana (168 tacche, una per ora). */
   chrono = computed(() => this.theme?.config().style === 'cronografo');
+  /** Centro del quadrante: un orario se c'è, altrimenti un numero con la sua unità, mai un numero ambiguo. */
+  dialCenter = computed(() => {
+    const session = this.upcoming();
+    if (!session) { const n = this.weekCount(); return { label: 'Questa settimana', big: String(n), unit: '', name: n === 1 ? 'allenamento' : 'allenamenti' }; }
+    const day = session.date === this.today ? 'Oggi' : session.date ? new Date(session.date + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'long' }).replace(/^./, (c) => c.toUpperCase()) : 'Prossimo allenamento';
+    if (session.kind === 'draft') return { label: 'In corso', big: String(session.exerciseCount), unit: session.exerciseCount === 1 ? 'esercizio' : 'esercizi', name: session.title };
+    if (session.time) return { label: day, big: session.time, unit: '', name: session.title };
+    return { label: day, big: String(session.exerciseCount), unit: session.exerciseCount === 1 ? 'esercizio' : 'esercizi', name: session.title };
+  });
   /** Quadrante: 7 giorni × 24 ore. `tr` = ora con allenamento svolto, `pl` = ora programmata, `past` = ora già trascorsa. */
   dial = computed(() => {
     const C = 175, R = 164, days = this.week, now = new Date();
