@@ -44,6 +44,14 @@ it.each(['smeraldo-sport','cobalto','nero'])('round-trips the «Sportivo» style
  expect(restored.settings[0].themeConfig).toEqual(themeConfig);
 });
 
+it.each(['cobalto','smeraldo-sport','bianco'])('round-trips the «Cronografo» style with the %s palette',async(palette)=>{
+ const data=seed(),themeConfig={palette,mode:'dark' as const,style:'cronografo' as const};
+ data.settings[0].themeConfig=themeConfig;
+ expect(()=>validateIntegrity(data)).not.toThrow();
+ const text=await exportBackup(data),restored=await importBackup(text);
+ expect(restored.settings[0].themeConfig).toEqual(themeConfig);
+});
+
 it.each(['cobalto','blu-azzurro','nero'])('round-trips the «Rimodernizzato» style with the %s palette',async(palette)=>{
  const data=seed(),themeConfig={palette,mode:'light' as const,style:'modern' as const};
  data.settings[0].themeConfig=themeConfig;

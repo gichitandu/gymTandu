@@ -31,6 +31,8 @@ export class ThemeService{
  modern(){return this.config().style==='modern';}
  /** True when the «Sportivo» look is active: struttura dello stile Classico, aspetto atletico. */
  sport(){return this.config().style==='sport';}
+ /** True when the «Cronografo» look is active: strumento di precisione, linee sottili, un solo accento. */
+ cronografo(){return this.config().style==='cronografo';}
  isLight(){return resolveTheme(this.config(),this.systemLight()).light;}
  /** Reuse the last confirmed palette before authentication, without loading account archives. */
  restoreEntryTheme(){
@@ -75,7 +77,8 @@ export class ThemeService{
   document.body.classList.toggle('theme-mono',tokens.mono);
   // «Rimodernizzato» riusa la struttura dello stile Elegante (barra a pillola, Home compatta) e vi aggiunge il proprio aspetto.
   const look=this.config().style;
-  document.body.classList.toggle('style-elegant',look==='elegant'||look==='modern');
+  document.body.classList.toggle('style-elegant',look==='elegant'||look==='modern'||look==='cronografo');
+  document.body.classList.toggle('style-cronografo',look==='cronografo');
   document.body.classList.toggle('style-modern',look==='modern');
   document.body.classList.toggle('style-sport',look==='sport');
   document.body.classList.toggle('theme-multicolor',tokens.multicolor);

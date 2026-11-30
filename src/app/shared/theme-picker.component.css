@@ -777,3 +777,25 @@
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
+
+/* Cronografo: tacche sottili e una lancetta, nessun alone. */
+.style-option[data-style="cronografo"] .style-sample {
+  border-radius: 8px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      var(--preview-line) 0 1px,
+      transparent 1px 7px
+    ),
+    var(--preview-bg);
+}
+.style-option[data-style="cronografo"] .style-sample i {
+  height: 2px;
+  border-radius: 0;
+}
+.style-option[data-style="cronografo"] .style-sample b {
+  width: 2px;
+  height: 26px;
+  border-radius: 0;
+  box-shadow: none;
+}

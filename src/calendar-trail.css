@@ -1,0 +1,80 @@
+/* Calendario «Scia di luce» (stile Elegante): il colore segue il tempo.
+   Un'unica sfumatura va dall'accento al colore secondario della palette: nel mese
+   attraversa i giorni allenati, nella settimana sale fino a oggi. Solo presentazione:
+   nessuna funzione, handler o dato cambia. Non si applica a Rimodernizzato e Cronografo. */
+
+body.theme-ready.style-elegant:not(.style-modern):not(.style-cronografo) gt-shell .cal-page {
+  --trail-a: var(--accent);
+  --trail-b: var(--theme-secondary, var(--accent-text, var(--accent)));
+  --trail: linear-gradient(105deg, var(--trail-a), var(--trail-b));
+}
+
+/* ---------- Mese: i giorni allenati compongono una sola sfumatura ---------- */
+body.theme-ready.style-elegant:not(.style-modern):not(.style-cronografo) gt-shell .cal-page .cal-board {
+  background:
+    radial-gradient(70% 60% at 12% 0%, color-mix(in srgb, var(--trail-a) 16%, transparent), transparent 70%),
+    radial-gradient(70% 60% at 100% 100%, color-mix(in srgb, var(--trail-b) 14%, transparent), transparent 72%),
+    var(--el-surface, var(--card));
+}
+body.theme-ready.style-elegant:not(.style-modern):not(.style-cronografo) gt-shell .cal-page .cal-day[data-state="completed"] {
+  /* --i = posizione del giorno nel mese: il colore scorre dall'accento al secondario. */
+  --t: calc(var(--i, 0) * 2.4%);
+  background: color-mix(in srgb, var(--trail-a) calc(100% - var(--t)), var(--trail-b)) !important;
+  border-color: transparent !important;
+  color: var(--accent-ink) !important;
+  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--trail-a) calc(100% - var(--t)), var(--trail-b)) !important;
+}
+body.theme-ready.style-elegant:not(.style-modern):not(.style-cronografo) gt-shell .cal-page .cal-day[data-state="completed"] {
+  border-radius: 16px !important;
+}
+body.theme-ready.style-elegant:not(.style-modern):not(.style-cronografo) gt-shell .cal-page .cal-day[data-state="completed"] .cal-day-ring {
+  opacity: 0;
+}
+body.theme-ready.style-elegant:not(.style-modern):not(.style-cronografo) gt-shell .cal-page .cal-day[data-state="completed"] strong {
+  color: var(--accent-ink) !important;
+  font-weight: 750;
+}
+body.theme-ready.style-elegant:not(.style-modern):not(.style-cronografo) gt-shell .cal-page .cal-day[data-state="planned"] {
+  background: none !important;
+  border: 1px dashed color-mix(in srgb, var(--trail-a) 60%, transparent) !important;
+}
+body.theme-ready.style-elegant:not(.style-modern):not(.style-cronografo) gt-shell .cal-page .cal-day.today:not(.selected) {
+  box-shadow: 0 0 0 1.5px var(--trail-b) !important;
+}
+body.theme-ready.style-elegant:not(.style-modern):not(.style-cronografo) gt-shell .cal-page .cal-day.selected {
+  background: var(--trail) !important;
+  color: var(--accent-ink) !important;
+}
+
+/* ---------- Settimana: la scia sale fino a oggi ---------- */
+body.theme-ready.style-elegant:not(.style-modern):not(.style-cronografo) gt-shell .cal-page .cal-overview {
+  background:
+    radial-gradient(90% 120% at 0% 0%, color-mix(in srgb, var(--trail-a) 22%, transparent), transparent 62%),
+    radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--trail-b) 20%, transparent), transparent 62%),
+    var(--el-surface, var(--card)) !important;
+  border-color: color-mix(in srgb, var(--trail-a) 28%, var(--el-line, var(--line))) !important;
+}
+body.theme-ready.style-elegant:not(.style-modern):not(.style-cronografo) gt-shell .cal-page .cal-bigring strong {
+  background: var(--trail);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+body.theme-ready.style-elegant:not(.style-modern):not(.style-cronografo) gt-shell .cal-page .cal-bar i {
+  background: var(--trail) !important;
+  box-shadow: none;
+}
+body.theme-ready.style-elegant:not(.style-modern):not(.style-cronografo) gt-shell .cal-page .el-week .today {
+  background: var(--trail) !important;
+  color: var(--accent-ink) !important;
+}
+body.theme-ready.style-elegant:not(.style-modern):not(.style-cronografo) gt-shell .cal-page :is(.cal-view-glider, .cal-fab, .cal-dock-go) {
+  background: var(--trail) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.theme-ready.style-elegant gt-shell .cal-page .cal-day {
+    transition: none !important;
+  }
+}

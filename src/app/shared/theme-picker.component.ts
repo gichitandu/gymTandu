@@ -43,6 +43,7 @@ export class ThemePickerComponent {
     { value: "elegant", label: "Elegante", hint: "Essenziale, titoli grandi" },
     { value: "modern", label: "Rimodernizzato", hint: "Tutto stondato, animato" },
     { value: "sport", label: "Sportivo", hint: "Grintoso, numeri da tabellone" },
+    { value: "cronografo", label: "Cronografo", hint: "Preciso, linee sottili, un solo colore" },
   ];
   readonly draft = signal<ThemeConfig>(structuredClone(this.theme.config()));
   private baseline = signal(JSON.stringify(this.theme.config()));

@@ -50,7 +50,43 @@ export class HomeComponent {
   /** Vero solo con lo stile «Rimodernizzato»: aggiunge la scheda del coach. */
   modern = computed(() => this.theme?.config().style === 'modern');
   /** Home compatta: usata dagli stili Elegante e Rimodernizzato. */
-  elegant = computed(() => { const style = this.theme?.config().style; return style === 'elegant' || style === 'modern'; });
+  elegant = computed(() => { const style = this.theme?.config().style; return style === 'elegant' || style === 'modern' || style === 'cronografo'; });
+  /** Vero solo con lo stile «Cronografo»: la Home mostra il quadrante della settimana (168 tacche, una per ora). */
+  chrono = computed(() => this.theme?.config().style === 'cronografo');
+  /** Quadrante: 7 giorni × 24 ore. `tr` = ora con allenamento svolto, `pl` = ora programmata, `past` = ora già trascorsa. */
+  dial = computed(() => {
+    const C = 175, R = 164, days = this.week, now = new Date();
+    const hourOf = (iso: string | undefined) => { const d = iso ? new Date(iso) : undefined; return d && !Number.isNaN(+d) ? d.getHours() + d.getMinutes() / 60 : undefined; };
+    const clock = (value: string | undefined) => { const m = /^(\d{1,2}):(\d{2})/.exec(value || ''); return m ? +m[1] + +m[2] / 60 : undefined; };
+    const done = new Set<number>(), planned = new Set<number>();
+    const mark = (set: Set<number>, di: number, from: number, span: number) => {
+      for (let h = Math.floor(from); h < Math.min(24, Math.ceil(from + Math.max(span, 0.5))); h++) set.add(di * 24 + h);
+    };
+    days.forEach((day, di) => {
+      for (const w of this.s.completed().filter((x) => x.date === day.date)) {
+        const start = hourOf(w.startedAt) ?? 18;
+        mark(done, di, start, (w.duration || 60) / 60);
+      }
+      for (const e of this.s.data().scheduledWorkouts.filter((x) => x.date === day.date && x.kind !== 'rest')) {
+        mark(planned, di, clock(e.time) ?? 18, ((e.durationMinutes || 60)) / 60);
+      }
+    });
+    const todayIndex = Math.max(0, days.findIndex((d) => d.date === this.today));
+    const nowHour = now.getHours() + now.getMinutes() / 60;
+    const nowPos = todayIndex * 24 + nowHour;
+    const pt = (i: number, r: number) => {
+      const a = ((i / 168) * 360 - 90) * Math.PI / 180;
+      return { x: +(C + r * Math.cos(a)).toFixed(2), y: +(C + r * Math.sin(a)).toFixed(2) };
+    };
+    const ticks = Array.from({ length: 168 }, (_, i) => {
+      const major = i % 24 === 0, trained = done.has(i), plan = !trained && planned.has(i);
+      const len = major ? 14 : trained || plan ? 10 : 6;
+      const o = pt(i, R), n = pt(i, R - len);
+      return { i, x1: o.x, y1: o.y, x2: n.x, y2: n.y, cls: trained ? 'tr' : plan ? 'pl' : major ? 'day' : i < nowPos ? 'past' : '' };
+    });
+    const labels = days.map((d, di) => { const p = pt(di * 24 + 12, R + 14); return { x: p.x, y: p.y + 4, text: d.label.slice(0, 1), now: di === todayIndex }; });
+    return { ticks, labels, angle: +((nowPos / 168) * 360).toFixed(1), needle: { x1: C, y1: C - R + 2, x2: C, y2: C - R + 34, cx: C, cy: C - R + 38 }, center: C };
+  });
   dayNumber(date: string) { return +date.slice(8, 10); }
   private volumeOf(workoutId: string) {
     return this.s.workoutExercises(workoutId).reduce((sum, row) => sum + this.s.sets(row.id).reduce((total, set) => total + (set.completed && set.kind !== 'warmup' ? (set.weight || 0) * (set.reps || 0) : 0), 0), 0);

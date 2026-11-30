@@ -205,7 +205,7 @@ it('keeps origin and role checks on calendar activation',async()=>{
 
 it('accepts every app style, «Sportivo» included, and rejects unknown styles in account archives',async()=>{
  const cookie=await activate(),content=JSON.parse(backup);let revision=0;
- for(const style of ['classic','elegant','modern','sport']){
+ for(const style of ['classic','elegant','modern','sport','cronografo']){
   content.data.settings[0].themeConfig={palette:'smeraldo-sport',mode:'dark',style};
   expect((await put(JSON.stringify(content),revision,'account',{cookie})).response.status).toBe(200);revision++;
  }

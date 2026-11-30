@@ -31,6 +31,9 @@ export class CalendarComponent {
  private theme=inject(ThemeService,{optional:true});
  /** Vero quando è attivo lo stile «Rimodernizzato»: mostra la copertina del giorno e gli anelli per giorno. */
  readonly modern=computed(()=>this.theme?.config().style==='modern');
+ /** Minuti totali di allenamento svolti in una data (barra per durata nel mese, stile Cronografo). */
+ private readonly minutesByDate=computed(()=>{const map=new Map<string,number>();for(const w of this.s.completed())map.set(w.date,(map.get(w.date)||0)+(w.duration||0));return map;});
+ dayMinutes(date:string){return Math.min(90,Math.round(this.minutesByDate().get(date)||0));}
  private scrollKey='';private frame:number|undefined;private timer:ReturnType<typeof setInterval>|undefined;private destroyed=false;
  private clock=signal(Date.now());
  get today(){return this.todayClock?.date()||localDate();}

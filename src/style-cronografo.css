@@ -1,0 +1,843 @@
+/* Stile «Cronografo»: strumento di precisione. Linee sottili al posto dei riquadri,
+   un solo accento (quello della palette scelta), numeri stretti, titoli larghi.
+   Attivo solo con body.style-cronografo. Riusa la struttura dello stile Elegante
+   (barra a pillola, Home compatta): cambia solo la presentazione. Handler, route,
+   form, stati disabled e valori calcolati non cambiano. Nessuna sfumatura, nessun alone. */
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url("/fonts/archivo-latin-wght-wdth.woff2") format("woff2");
+}
+
+/* ---------- 1. Valori ---------- */
+body.theme-ready.style-cronografo {
+  --cr-ac: var(--accent);
+  --cr-ink: var(--accent-ink);
+  --cr-l1: color-mix(in srgb, var(--text) 9%, transparent);
+  --cr-l2: color-mix(in srgb, var(--text) 16%, transparent);
+  --cr-dim: color-mix(in srgb, var(--text) 38%, transparent);
+  --cr-s1: color-mix(in srgb, var(--text) 4%, var(--bg));
+  --cr-font: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --radius: 14px;
+  font-family: var(--cr-font);
+  font-stretch: 100%;
+  background: var(--bg);
+  background-image: none;
+}
+body.theme-ready.style-cronografo.light {
+  --cr-l1: color-mix(in srgb, var(--text) 8%, transparent);
+  --cr-l2: color-mix(in srgb, var(--text) 14%, transparent);
+  --cr-s1: color-mix(in srgb, var(--text) 3.5%, var(--bg));
+}
+body.theme-ready.style-cronografo gt-shell {
+  background: none;
+  font-family: var(--cr-font);
+}
+body.theme-ready.style-cronografo gt-shell :is(button, input, select, textarea) {
+  font-family: var(--cr-font);
+}
+
+/* ---------- 2. Tipografia: titoli larghi, numeri stretti ---------- */
+body.theme-ready.style-cronografo gt-shell main :is(h1, .hx-title) {
+  font-family: var(--cr-font);
+  font-stretch: 115%;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.04;
+}
+body.theme-ready.style-cronografo gt-shell main :is(h2, h3) {
+  font-family: var(--cr-font);
+  font-stretch: 112%;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+/* Il gradiente del titolo diventa un semplice colore d'accento. */
+body.theme-ready.style-cronografo gt-shell .hx-grad {
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: var(--cr-ac) !important;
+}
+body.theme-ready.style-cronografo
+  gt-shell
+  :is(.cal-eyebrow, .el-eyebrow, .hx-date, .rec3-kicker, .su-badge, .cal-agenda-heading, .cal-day small, .cal-week-date small) {
+  font-family: var(--cr-font);
+  font-weight: 450;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--muted);
+}
+body.theme-ready.style-cronografo
+  gt-shell
+  :is(
+    .cal-month-kpis b,
+    .cal-bigring strong,
+    .history-overview b,
+    .su-stat b,
+    .el-num,
+    .hx3-date strong,
+    .cal-week-date strong,
+    .cal-strip-day strong,
+    .cr-big
+  ) {
+  font-family: var(--cr-font);
+  font-stretch: 62%;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+body.theme-ready.style-cronografo gt-shell :is(time, td, th, .tabular) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 3. Sezioni: linee sottili, niente riquadri ---------- */
+body.theme-ready.style-cronografo gt-shell .hx-aurora,
+body.theme-ready.style-cronografo gt-shell .cal-cover-blob {
+  display: none !important;
+}
+body.theme-ready.style-cronografo gt-shell main :is(.su-card, .card):not(.su-hero) {
+  background: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  border: 0 !important;
+  border-top: 1px solid var(--cr-l1) !important;
+  border-radius: 0 !important;
+}
+body.theme-ready.style-cronografo gt-shell main .su-hero {
+  background: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-top: 1px solid var(--cr-l1) !important;
+  border-radius: 0 !important;
+}
+body.theme-ready.style-cronografo gt-shell main .su-hero::before,
+body.theme-ready.style-cronografo gt-shell main .su-hero::after {
+  display: none;
+}
+body.theme-ready.style-cronografo gt-shell .su-badge {
+  background: none !important;
+  border: 1px solid var(--cr-l2);
+  color: var(--text);
+  border-radius: 8px;
+  font-weight: 550;
+}
+
+/* Nessuna maiuscola forzata né spaziatura larga: le etichette sono testo normale. */
+body.theme-ready.style-cronografo gt-shell :is(h1, h2, h3, h4, p, span, small, strong, b, em, label, a, button, div, legend, summary, th, li, time) {
+  text-transform: none !important;
+}
+body.theme-ready.style-cronografo
+  gt-shell
+  :is([class*="eyebrow"], [class*="kicker"], [class*="label"], [class*="caption"], .su-stat > span, .pg-figure span, th, legend) {
+  letter-spacing: 0 !important;
+}
+/* Riquadri di sintesi e liste di collegamenti: una linea sottile al posto della scheda. */
+body.theme-ready.style-cronografo
+  gt-shell
+  main
+  :is(.pg-insight, .pg-figure, .pg-links, .su-list, .su-stat, .insight-selected, .example-card, .history-overview) {
+  background: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  border-radius: 0 !important;
+  border-color: var(--cr-l1) !important;
+}
+body.theme-ready.style-cronografo gt-shell :is(.su-chip, .style-chip) {
+  background: none !important;
+  box-shadow: none !important;
+  border: 1px solid var(--cr-l2) !important;
+  border-radius: 10px !important;
+  color: var(--muted);
+  font-weight: 550;
+}
+body.theme-ready.style-cronografo gt-shell .su-chip.on {
+  background: var(--text) !important;
+  color: var(--bg) !important;
+  border-color: var(--text) !important;
+}
+body.theme-ready.style-cronografo gt-shell :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"]) {
+  background: none !important;
+  border: 1px solid var(--cr-l2) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+body.theme-ready.style-cronografo gt-shell :is(input, select, textarea):focus-visible,
+body.theme-ready.style-cronografo gt-shell :is(button, a):focus-visible {
+  outline: 2px solid var(--cr-ac);
+  outline-offset: 2px;
+}
+
+/* ---------- 4. Pulsanti ---------- */
+body.theme-ready.style-cronografo
+  gt-shell
+  :is(
+    button.primary,
+    .button.primary,
+    .su-btn.su-primary,
+    .cal-primary,
+    .cal-dock-go,
+    .save-theme
+  ):not(:disabled) {
+  background: var(--cr-ac) !important;
+  color: var(--cr-ink) !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  font-stretch: 108%;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+body.theme-ready.style-cronografo
+  gt-shell
+  :is(.su-btn:not(.su-primary), button.ghost, .button.ghost) {
+  background: none !important;
+  border: 1px solid var(--cr-l2) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  color: var(--text);
+  font-weight: 550;
+}
+
+/* ---------- 5. Selettori a segmenti ---------- */
+body.theme-ready.style-cronografo gt-shell :is(.su-seg, .cal-view-switch) {
+  background: none !important;
+  border: 1px solid var(--cr-l2);
+  border-radius: 12px;
+  box-shadow: none !important;
+}
+body.theme-ready.style-cronografo
+  gt-shell
+  :is(.su-seg > :is(a, button), .cal-view-switch > :is(a, button)) {
+  border-radius: 9px !important;
+  font-weight: 550;
+  color: var(--muted);
+}
+body.theme-ready.style-cronografo
+  gt-shell
+  :is(.su-seg > .on, .cal-view-switch button.active) {
+  background: var(--text) !important;
+  color: var(--bg) !important;
+  box-shadow: none !important;
+}
+body.theme-ready.style-cronografo gt-shell .cal-view-glider {
+  background: var(--text) !important;
+  box-shadow: none !important;
+  border-radius: 9px !important;
+}
+body.theme-ready.style-cronografo gt-shell .cal-view-switch button {
+  font-weight: 550;
+}
+body.theme-ready.style-cronografo gt-shell .cal-view-switch button.active {
+  color: var(--bg) !important;
+  font-weight: 650;
+}
+
+/* ---------- 6. Barra di navigazione: barra piatta, tacca sottile sulla voce attiva ---------- */
+body.theme-ready.style-cronografo.dynamic-background gt-shell::before {
+  background: none !important;
+  opacity: 0;
+}
+body.theme-ready.style-cronografo gt-shell .bottom-nav {
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  inset-block-end: 0 !important;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  height: auto;
+  gap: 0;
+  padding: 8px 8px calc(10px + var(--safe-bottom, 0px)) !important;
+  border: 0 !important;
+  border-top: 1px solid var(--cr-l1) !important;
+  border-radius: 0 !important;
+  background: var(--bg) !important;
+  box-shadow: none !important;
+}
+body.theme-ready.style-cronografo gt-shell .bottom-nav a {
+  position: relative;
+  flex: 1 1 0 !important;
+  flex-direction: column !important;
+  height: auto;
+  gap: 4px !important;
+  padding: 6px 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: var(--muted) !important;
+  font-size: 11px !important;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+body.theme-ready.style-cronografo gt-shell .bottom-nav a > span {
+  display: inline !important;
+  font-size: 11px !important;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+body.theme-ready.style-cronografo
+  gt-shell
+  .bottom-nav
+  a:is(.selected, .training-selected)
+  > span {
+  font-size: 11px !important;
+}
+body.theme-ready.style-cronografo
+  gt-shell
+  .bottom-nav
+  a:is(.selected, .training-selected) {
+  background-image: none !important;
+  color: var(--text) !important;
+  flex-grow: 1 !important;
+  padding: 6px 0 !important;
+}
+body.theme-ready.style-cronografo
+  gt-shell
+  .bottom-nav
+  a:is(.selected, .training-selected)::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 22px;
+  height: 2px;
+  margin-left: -11px;
+  border-radius: 2px;
+  background: var(--cr-ac);
+}
+body.theme-ready.style-cronografo gt-shell main {
+  padding-bottom: calc(96px + var(--safe-bottom, 0px));
+}
+
+/* ---------- 7. Home: quadrante della settimana ---------- */
+body.theme-ready.style-cronografo gt-shell .hx-page > .el-week {
+  display: none;
+}
+body.theme-ready.style-cronografo gt-shell .cr-dial {
+  position: relative;
+  display: block;
+  width: min(100%, 350px);
+  aspect-ratio: 1;
+  margin: 10px auto 6px;
+  color: inherit;
+  text-decoration: none;
+}
+body.theme-ready.style-cronografo gt-shell .cr-dial svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+body.theme-ready.style-cronografo gt-shell .cr-dial .tk {
+  stroke: var(--cr-l2);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0;
+  animation: cr-tk 0.25s forwards;
+  animation-delay: calc(var(--i, 0) * 7ms + 0.1s);
+}
+body.theme-ready.style-cronografo gt-shell .cr-dial .tk.past {
+  stroke: var(--cr-dim);
+}
+body.theme-ready.style-cronografo gt-shell .cr-dial .tk.day {
+  stroke: var(--text);
+  stroke-width: 1.8;
+}
+body.theme-ready.style-cronografo gt-shell .cr-dial .tk.tr {
+  stroke: var(--cr-ac);
+  stroke-width: 2.6;
+}
+body.theme-ready.style-cronografo gt-shell .cr-dial .tk.pl {
+  stroke: var(--cr-ac);
+  stroke-width: 2.6;
+  animation-name: cr-tk-plan;
+}
+body.theme-ready.style-cronografo gt-shell .cr-dial .dl {
+  font: 600 12px var(--cr-font);
+  font-stretch: 112%;
+  fill: var(--muted);
+  text-anchor: middle;
+}
+body.theme-ready.style-cronografo gt-shell .cr-dial .dl.now {
+  fill: var(--text);
+}
+body.theme-ready.style-cronografo gt-shell .cr-dial .needle {
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+body.theme-ready.style-cronografo gt-shell .cr-dial .hub {
+  fill: var(--cr-ac);
+  stroke: none;
+}
+body.theme-ready.style-cronografo gt-shell .cr-dial .ndl {
+  transform-origin: 175px 175px;
+  animation: cr-sweep 1.6s cubic-bezier(0.65, 0, 0.2, 1) both 0.2s;
+}
+body.theme-ready.style-cronografo gt-shell .cr-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 0 24%;
+}
+body.theme-ready.style-cronografo gt-shell .cr-center small {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+body.theme-ready.style-cronografo gt-shell .cr-big {
+  font-size: clamp(64px, 26vw, 104px);
+  line-height: 0.86;
+}
+body.theme-ready.style-cronografo gt-shell .cr-name {
+  font: 600 17px/1.15 var(--cr-font);
+  font-stretch: 115%;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+@keyframes cr-tk {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes cr-tk-plan {
+  to {
+    opacity: 0.42;
+  }
+}
+@keyframes cr-sweep {
+  from {
+    transform: rotate(calc(var(--a, 0deg) * -1));
+  }
+}
+
+/* ---------- 8. Cifre della settimana: tre colonne separate da linee ---------- */
+body.theme-ready.style-cronografo gt-shell .el-stats {
+  gap: 0;
+  border-top: 1px solid var(--cr-l1);
+  border-bottom: 1px solid var(--cr-l1);
+}
+body.theme-ready.style-cronografo gt-shell .el-stat {
+  border-top: 0 !important;
+}
+body.theme-ready.style-cronografo gt-shell .el-stat .el-num {
+  font-size: 44px;
+}
+body.theme-ready.style-cronografo gt-shell .el-spark path,
+body.theme-ready.style-cronografo gt-shell .el-spark circle {
+  stroke: var(--text);
+}
+body.theme-ready.style-cronografo gt-shell .el-spark circle {
+  fill: var(--cr-ac);
+  stroke: none;
+}
+body.theme-ready.style-cronografo gt-shell .el-bars i {
+  border-radius: 1.5px;
+  background: var(--cr-l2);
+}
+body.theme-ready.style-cronografo gt-shell .el-bars i.on {
+  background: var(--text);
+}
+
+/* ---------- 9. Calendario: striscia a linee, giorni a barre, nessun alone ---------- */
+body.theme-ready.style-cronografo gt-shell .cal-page {
+  --cal-aur: var(--cr-ac);
+  --cal-line: var(--cr-l1);
+  --cal-surface: transparent;
+  --cal-glass: none;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page :is(.cal-eyebrow, .cal-agenda-heading, .cal-overview-text small, .cal-day small, .cal-week-date small, .cal-week-row small) {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+body.theme-ready.style-cronografo gt-shell .su-badge {
+  padding: 3px 9px;
+  line-height: 1.3;
+  min-height: 0;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page :is(small, span, b, strong, div, p, em):not(.cal-heading *, h1 *) {
+  letter-spacing: 0 !important;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-board {
+  background: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-top: 1px solid var(--cr-l1) !important;
+  border-radius: 0 !important;
+  padding-inline: 0;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-month-kpis {
+  border-top: 1px solid var(--cr-l1);
+  border-bottom: 0;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-cw {
+  background: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--cr-l1) !important;
+  border-radius: 0 !important;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-wk {
+  background: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  border: 1.5px solid var(--cr-l2) !important;
+  color: var(--text) !important;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-wk.full {
+  border-color: var(--cr-ac) !important;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page :is(.cal-agenda-heading, .cal-detail-head) .su-badge,
+body.theme-ready.style-cronografo gt-shell .cal-page :is(.cal-today-badge, .cal-agenda-heading em) {
+  background: none !important;
+  border: 1px solid var(--cr-ac);
+  color: var(--cr-ac);
+  box-shadow: none !important;
+}
+body.theme-ready.style-cronografo gt-shell .app-main::before,
+body.theme-ready.style-cronografo gt-shell .app-main::after,
+body.theme-ready.style-cronografo gt-shell .cal-overview::after {
+  display: none !important;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-heading :is(h1, em, .cal-eyebrow),
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-overview-text strong {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-heading h1 {
+  letter-spacing: -0.02em !important;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-view-switch {
+  border-radius: 12px !important;
+  background: none !important;
+  padding: 3px;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-view-switch :is(button, a, .cal-view-glider) {
+  border-radius: 9px !important;
+  box-shadow: none !important;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-view-glider {
+  background: var(--text) !important;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-view-switch button.active {
+  color: var(--bg) !important;
+  font-weight: 650;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-round,
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-arrow {
+  background: none !important;
+  border: 1px solid var(--cr-l2) !important;
+  box-shadow: none !important;
+  color: var(--text);
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-round.is-today {
+  color: var(--cr-ac);
+}
+/* Striscia dei giorni: numeri stretti, il giorno di oggi segnato da una linea d'accento. */
+body.theme-ready.style-cronografo gt-shell .cal-page .el-week {
+  gap: 0;
+  border-top: 1px solid var(--cr-l1);
+  border-bottom: 1px solid var(--cr-l1);
+  margin-top: 16px;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .el-week :is(a, button) {
+  position: relative;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: var(--text) !important;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .el-week small {
+  letter-spacing: 0;
+  font-weight: 450;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .el-week b {
+  font-stretch: 62%;
+  font-weight: 700;
+  font-size: 24px;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .el-week .today b {
+  color: var(--cr-ac);
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .el-week .today::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--cr-ac);
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .el-week i {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+}
+/* Riepilogo della settimana: cifra grande, barre sottili. */
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-overview {
+  background: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--cr-l1) !important;
+  border-radius: 0 !important;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-bigring {
+  background: none !important;
+  box-shadow: none !important;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-bigring::before,
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-bigring::after {
+  display: none;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-bar i {
+  border-radius: 2px;
+  background: var(--text);
+  box-shadow: none !important;
+}
+/* Righe e giorni: linee, niente bolle piene. */
+body.theme-ready.style-cronografo gt-shell .cal-page :is(.cal-week-row, .cal-row-item, .cal-day) {
+  background: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-week-row {
+  border: 0 !important;
+  border-top: 1px solid var(--cr-l1) !important;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page :is(.cal-week-date, .cal-strip-day) {
+  background: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  color: var(--text) !important;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page :is(.cal-week-date, .cal-strip-day) strong {
+  font-stretch: 62%;
+  font-weight: 700;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-week-row.today :is(.cal-week-date strong, .cal-week-date small),
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-week-row.is-today :is(.cal-week-date strong, .cal-week-date small) {
+  color: var(--cr-ac) !important;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-day.today,
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-day[aria-current="date"] {
+  background: color-mix(in srgb, var(--cr-ac) 10%, transparent) !important;
+  box-shadow: inset 0 -2px 0 var(--cr-ac) !important;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-day {
+  border: 0 !important;
+  border-bottom: 1px solid var(--cr-l1) !important;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page :is(.cal-day-ring, .cal-block-progress) {
+  display: none;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page :is(.cal-fab, .cal-dock-go) {
+  box-shadow: none !important;
+  background: var(--cr-ac) !important;
+  color: var(--cr-ink) !important;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-cover {
+  background: none !important;
+  box-shadow: none !important;
+  border: 0;
+  border-bottom: 1px solid var(--cr-l1);
+  border-radius: 0;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page :is(.cal-block, .cal-hour) {
+  border-radius: 7px;
+  box-shadow: none !important;
+}
+
+/* ---------- 10. Seduta: il carico è la cosa più grande, il righello lo misura ---------- */
+body.theme-ready.style-cronografo gt-active-workout :is(.rec3-card, .rec3-lastbox, .rec3-ruler) {
+  background: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+body.theme-ready.style-cronografo gt-active-workout .rec3-card {
+  border: 0 !important;
+  border-top: 1px solid var(--cr-l1) !important;
+}
+body.theme-ready.style-cronografo gt-active-workout .rec3-exercise {
+  border-top: 0 !important;
+}
+body.theme-ready.style-cronografo gt-active-workout .rec3-form :is(.rec3-field-head, .rec3-form-head, .rec3-kind, .rec3-goal) {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  font-weight: 450;
+  color: var(--muted);
+}
+body.theme-ready.style-cronografo gt-active-workout .rec3-badge {
+  background: none !important;
+  border: 1px solid var(--cr-ac);
+  color: var(--cr-ac) !important;
+  box-shadow: none !important;
+  border-radius: 8px;
+}
+body.theme-ready.style-cronografo gt-active-workout .rec3-weight .rec3-input input {
+  font-family: var(--cr-font);
+  font-stretch: 62%;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(96px, 34vw, 150px) !important;
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+}
+body.theme-ready.style-cronografo gt-active-workout .rec3-reps .rec3-input input {
+  font-family: var(--cr-font);
+  font-stretch: 62%;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(56px, 20vw, 80px) !important;
+  line-height: 0.9;
+}
+body.theme-ready.style-cronografo gt-active-workout .rec3-input,
+body.theme-ready.style-cronografo gt-active-workout .rec3-input input {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  overflow: visible;
+}
+body.theme-ready.style-cronografo gt-active-workout .rec3-weight .rec3-input input {
+  line-height: 1 !important;
+  padding-block: 6px 0 !important;
+}
+body.theme-ready.style-cronografo gt-active-workout .rec3-form :is(.rec3-field-head, .rec3-field-head *, .rec3-input + *, .rec3-input ~ small) {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+body.theme-ready.style-cronografo gt-active-workout :is(.recording-more, .rec3-more, .mp-chip, .rec3-rest-chip) {
+  background: none !important;
+  box-shadow: none !important;
+  border-color: var(--cr-l2) !important;
+}
+body.theme-ready.style-cronografo gt-active-workout .recording-more {
+  border-radius: 0 !important;
+  border-width: 1px 0 0 !important;
+}
+body.theme-ready.style-cronografo gt-active-workout .rec3-step {
+  background: none !important;
+  border: 1px solid var(--cr-l2) !important;
+  box-shadow: none !important;
+  color: var(--text) !important;
+  font-weight: 600;
+}
+/* Il righello a scatti è sempre visibile: ogni tacca è un passo di carico. */
+body.theme-ready.style-cronografo gt-active-workout .rec3-form:not(.bodyweight) .rec3-ruler {
+  display: block !important;
+}
+body.theme-ready.style-cronografo gt-active-workout .rec3-form:not(.bodyweight) .rec3-range {
+  display: block !important;
+}
+body.theme-ready.style-cronografo gt-active-workout .rec3-tick {
+  background: var(--cr-l2) !important;
+  box-shadow: none !important;
+}
+body.theme-ready.style-cronografo gt-active-workout .rec3-tick.major {
+  background: var(--cr-dim) !important;
+}
+body.theme-ready.style-cronografo gt-active-workout .rec3-tick.current,
+body.theme-ready.style-cronografo gt-active-workout .rec3-ruler-needle {
+  background: var(--cr-ac) !important;
+  box-shadow: none !important;
+}
+body.theme-ready.style-cronografo gt-active-workout .rec3-tick-label {
+  color: var(--muted) !important;
+  font-variant-numeric: tabular-nums;
+}
+body.theme-ready.style-cronografo gt-active-workout .rec3-tick-label.current {
+  color: var(--text) !important;
+}
+/* Serie: segmenti sottili, quella corrente con la linea d'accento. */
+body.theme-ready.style-cronografo gt-active-workout .rec3-set {
+  background: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-bottom: 2px solid var(--cr-l2) !important;
+  border-radius: 0 !important;
+  color: var(--text) !important;
+}
+body.theme-ready.style-cronografo gt-active-workout .rec3-set.done {
+  border-bottom-color: var(--text) !important;
+}
+body.theme-ready.style-cronografo gt-active-workout .rec3-set:is(.current, .selected) {
+  background: none !important;
+  border-bottom-color: var(--cr-ac) !important;
+  color: var(--text) !important;
+}
+body.theme-ready.style-cronografo gt-active-workout .rec3-set:is(.current, .selected) :is(small, b) {
+  color: var(--text) !important;
+}
+body.theme-ready.style-cronografo gt-active-workout .rec3-set.rec3-add {
+  border: 1px solid var(--cr-l2) !important;
+  border-radius: 50% !important;
+}
+body.theme-ready.style-cronografo gt-active-workout .rec3-dock,
+body.theme-ready.style-cronografo gt-active-workout .rec3-timer {
+  background: var(--cr-s1) !important;
+  border: 0 !important;
+  border-top: 1px solid var(--cr-l1) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Mese: ogni giorno allenato ha una barra alta quanto la durata (fino a 90 minuti). */
+.cal-day-bar {
+  display: none;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-day {
+  position: relative;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-day .cal-day-bar {
+  display: block;
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: calc(var(--m, 0) * 0.3px + 4px);
+  height: 3px;
+  margin-left: calc((var(--m, 0) * 0.3px + 4px) / -2);
+  border-radius: 2px;
+  background: var(--text);
+  transform-origin: left;
+  animation: cr-grow 0.5s both;
+  animation-delay: calc(var(--i, 0) * 25ms + 0.2s);
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-day[data-state="completed"] .cal-day-bar {
+  background: var(--cr-ac);
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-day[data-state="completed"] {
+  background: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+body.theme-ready.style-cronografo gt-shell .cal-page .cal-day[data-state="completed"] .cal-day-ring {
+  display: none;
+}
+@keyframes cr-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.theme-ready.style-cronografo * {
+    animation: none !important;
+    transition: none !important;
+  }
+  body.theme-ready.style-cronografo gt-shell .cr-dial .tk {
+    opacity: 1;
+  }
+  body.theme-ready.style-cronografo gt-shell .cr-dial .tk.pl {
+    opacity: 0.42;
+  }
+}
