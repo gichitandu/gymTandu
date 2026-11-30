@@ -12,7 +12,7 @@
       @if(workout.available&&workout.exercises[0]?.exercise){<gt-exercise-thumb class="preview-cover" [exercise]="workout.exercises[0].exercise"/>}
       @if(workout.available){<div class="preview-totals"><span><gt-icon name="weight"/><strong>{{workout.exercises.length}}</strong><small>Esercizi</small></span><span><gt-icon name="plans"/><strong>{{workout.workSets}}</strong><small>Serie di lavoro</small></span>@if(workout.warmupSets){<span><gt-icon name="activity"/><strong>{{workout.warmupSets}}</strong><small>Riscaldamento</small></span>}</div>}
     </section>
-    @if(!workout.available){<section class="card preview-empty" role="status"><gt-icon name="info"/><p>{{workout.message}}</p><a class="button ghost" [routerLink]="backPath()" [queryParams]="backParams()">Torna indietro</a></section>}
+    @if(!workout.available){<section class="card preview-empty" role="status"><gt-icon name="info"/><p>{{workout.message}}</p>@if(openElsewhere()){<a class="button ghost" [routerLink]="backPath()" [queryParams]="backParams()">Torna indietro</a>}</section>}
     @if(workout.available){<div class="preview-section-title"><h2>Esercizi</h2><span>Tocca per tecnica e dettagli</span></div>}
     @if(workout.notes.length){<details class="card preview-guidance"><summary><gt-icon name="note"/>Note e consigli dell’allenamento</summary><div class="guidance-content">@for(note of workout.notes;track note.title){<section><h2>{{note.title}}</h2><p>{{note.text}}</p></section>}</div></details>}
     @if(workout.available){<div class="preview-exercises">@for(row of workout.exercises;track row.id;let number=$index){

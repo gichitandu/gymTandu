@@ -3,6 +3,7 @@ import type { DataSet, Exercise as NativeExercise, WorkoutLogExercise, WorkoutLo
 import { CATALOG, DEFAULT_PROFILE, SPLIT_LABELS, VARIANTS, findVariant, variantCoreId } from '../coach/index';
 import type { ActualSet, ExercisePrescription, Profile, TrainingPlan, WorkoutHistory } from '../coach/models';
 import { setupKey } from './training-flow';
+import { recordTime } from './backup';
 
 const META_START = '\n[GT_COACH_V1]\n';
 const META_END = '\n[/GT_COACH_V1]';
@@ -321,6 +322,8 @@ export function insertCoachPlan(data: DataSet, plan: TrainingPlan): string {
   if (!plan || !Array.isArray(plan.sessions) || !plan.sessions.length || !plan.id || !/^\d{4}-\d{2}-\d{2}/.test(plan.createdAt)) throw Error('Piano del coach non valido.');
   const planId = `coach-${plan.id}`;
   if (data.plans.some(row => row.id === planId)) return planId;
+  // Il piano porta solo la data di riferimento: l'archivio e il backup richiedono un istante ISO completo.
+  const savedAt = recordTime(plan.createdAt);
   const totalExercises = plan.sessions.reduce((sum, row) => sum + row.exercises.length, 0);
   if (plan.sessions.length > 6 || totalExercises > 100) throw Error('Il piano supera i limiti di importazione.');
   const groupId = (muscle: string) => {
@@ -338,7 +341,7 @@ export function insertCoachPlan(data: DataSet, plan: TrainingPlan): string {
   const description = `Programma Coach · ${plan.blockWeeks} settimane. Regole ${plan.version}. Le prescrizioni sono modificabili; gli aumenti restano suggerimenti.\n${plan.warnings.join('\n')}${encodePlanMetadata(planMetadata)}`;
   if (description.length > 10000) throw Error('Descrizione del piano troppo lunga.');
   data.plans.push({ id: planId, userId: data.profiles[0]?.id ?? 'local', name: `Coach · ${plan.profile.daysPerWeek} giorni${plan.profile.split && plan.profile.split !== 'auto' && Object.hasOwn(SPLIT_LABELS, plan.profile.split) ? ` · ${SPLIT_LABELS[plan.profile.split]}` : ''}`, description,
-    createdAt: plan.createdAt, updatedAt: plan.createdAt,
+    createdAt: savedAt, updatedAt: savedAt,
     active: !data.plans.some(row => row.active && !row.archived && !row.completedAt), archived: false });
   for (const [dayOrder, session] of plan.sessions.entries()) {
     const dayId = `${planId}-day-${dayOrder}`;
@@ -365,7 +368,7 @@ export function insertCoachPlan(data: DataSet, plan: TrainingPlan): string {
         if (data.exercises.some(row => row.id === id)) throw Error('Identificativo esercizio già utilizzato: verifica il catalogo.');
         native = { id, name: core.name, muscleGroupId: groupId(core.primary[0]), secondaryMuscleIds: core.secondary.map(groupId),
           description: core.cues.join(' '), equipment: EQUIPMENT_LABELS[core.equipment], tags: [`gt-coach:${core.id}`], active: true,
-          createdAt: plan.createdAt, loadMode: core.loadType === 'bodyweight' ? 'bodyweight' : 'external' };
+          createdAt: savedAt, loadMode: core.loadType === 'bodyweight' ? 'bodyweight' : 'external' };
         data.exercises.push(native);
       }
       const reference = encodeMetadata({ schema: 1, version: plan.version, prescription } satisfies PrescriptionMetadata);
