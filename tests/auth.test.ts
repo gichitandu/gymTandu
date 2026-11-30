@@ -1,4 +1,4 @@
-import { beforeEach, afterEach, it, expect, vi } from 'vitest';
+import { beforeEach, afterEach, it, expect, vi, onTestFinished } from 'vitest';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync, readdirSync } from 'node:fs';
 import { api, IOS_LOGOUT_RECOVERY_BEFORE, IOS_REFRESH_RECOVERY_ID } from '../worker/index.js';
@@ -143,7 +143,11 @@ it('removes saved YouTube references with a one-time migration and preserves cus
  expect((await call('catalog/exercise',{...ex,videoUrl:'https://example.com/nuovo-video.mp4',thumbnailUrl:'',active:true},{cookie})).status).toBe(200);
 });
 
+// La sessione preesistente scade 30 giorni dopo il limite del recupero: senza un orologio fisso
+// il test smetterebbe di funzionare dopo quella data, perché il cookie risulterebbe già scaduto.
+const atRecoveryRelease=()=>vi.spyOn(Date,'now').mockReturnValue(Date.parse('2026-10-29T22:00:00Z'));
 it('recovers only the old owner iPhone cookie, leaving PC sessions and all account data untouched',async()=>{
+ const clock=atRecoveryRelease();onTestFinished(()=>clock.mockRestore());
  const old=await activate();sql.prepare('UPDATE sessions SET expires_at=?').run(IOS_LOGOUT_RECOVERY_BEFORE+30*86400000-1);
  await call('preferences',{backgroundColor:'#123456'},{cookie:old});
  const login=await call('auth/login',{email:owner,password:'owner-password-123'}),pc=login.headers.get('set-cookie')!.split(';')[0];
@@ -158,6 +162,7 @@ it('recovers only the old owner iPhone cookie, leaving PC sessions and all accou
  expect((await (await call('auth/device-recovery',{},{cookie:old,agent:'iPhone'})).json()).signedOut).toBe(false);
 });
 it('rejects cross-origin recovery and never revokes another user or another platform visitor',async()=>{
+ const clock=atRecoveryRelease();onTestFinished(()=>clock.mockRestore());
  const ownerCookie=await activate();await call('users',{name:'Client',email:'recovery@example.com',username:'recover',role:'User',password:'abcdefgh'},{cookie:ownerCookie});
  const login=await call('auth/login',{email:'recover',password:'abcdefgh'},{visitor:'client'}),cookie=login.headers.get('set-cookie')!.split(';')[0];
  sql.prepare('UPDATE sessions SET expires_at=?').run(IOS_LOGOUT_RECOVERY_BEFORE+30*86400000-1);

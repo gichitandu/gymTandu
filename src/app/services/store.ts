@@ -29,7 +29,7 @@ import { sessionVolume, exerciseRecords } from "./statistics";
 import { feedbackForContext, feedbackSignal } from "./feedback";
 import { AcceptedCatalogChanges, mergeCatalog } from "./catalog-merge";
 import { ArchiveSyncService, archiveFingerprint } from "./archive-sync";
-import { exportBackup } from "./backup";
+import { exportBackup, repairRecordTimes } from "./backup";
 import { TodayService } from "./today";
 import { CREATINE_MAX_DAILY_GRAMS, roundGrams } from "./creatine";
 import { ExcelProgramDraft } from '../models/excel-import';
@@ -188,6 +188,12 @@ export class Store {
         d.exercises.push(...defaults.exercises.filter(e=>!exerciseIds.has(e.id)));
         d.muscleGroups.push(...defaults.muscleGroups.filter(g=>!groupIds.has(g.id)));
         const revision=this.archiveRevision();await this.repo.replace(d);this.resume.rebase(this.archiveKey(),revision,this.archiveRevision());
+      }
+      // Schede ed esercizi del Coach salvati con la sola data: il backup e la copia server li rifiutavano.
+      // La riparazione cambia solo il formato dell'istante, mai il giorno o altri dati.
+      if (repairRecordTimes(d)) {
+        const revision=this.archiveRevision();await this.repo.replace(d);this.resume.rebase(this.archiveKey(),revision,this.archiveRevision());
+        if(initialization!==this.initialization)return;
       }
       if (this.auth?.user()) d.profiles[0].role = this.auth.user()!.role;
       this.data.set(d);

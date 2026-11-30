@@ -17,6 +17,25 @@ const date = z
     return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
   });
 const time = z.iso.datetime({ offset: true });
+/**
+ * Le schede e gli esercizi creati dal Coach fino alla versione 1.3 salvavano `createdAt`/`updatedAt`
+ * come sola data (AAAA-MM-GG). Quei valori sono già negli archivi locali, nelle copie server e nei
+ * file di backup: si accettano ancora e diventano un istante ISO a mezzogiorno UTC, lo stesso giorno
+ * in ogni fuso orario europeo/americano. Senza questa tolleranza la copia server risulta illeggibile.
+ */
+export const recordTime = (value: string): string => /^\d{4}-\d{2}-\d{2}$/.test(value) ? value + 'T12:00:00.000Z' : value;
+const legacyTime = z.union([time, date.transform(recordTime)]);
+/** Ripara sul posto le date-solo di schede ed esercizi; restituisce true se ha cambiato qualcosa. */
+export function repairRecordTimes(data: Pick<DataSet, 'plans' | 'exercises'>): boolean {
+  let changed = false;
+  const fix = <T extends object, K extends keyof T>(row: T, key: K) => {
+    const value = row[key];
+    if (typeof value === 'string' && recordTime(value) !== value) { (row as Record<K, unknown>)[key] = recordTime(value); changed = true; }
+  };
+  for (const plan of data.plans) { fix(plan, 'createdAt'); fix(plan, 'updatedAt'); }
+  for (const exercise of data.exercises) fix(exercise, 'createdAt');
+  return changed;
+}
 const mode = z.enum([
   "external",
   "bodyweight",
@@ -55,8 +74,8 @@ const schemas = {
     userId: id,
     name: nonempty,
     description: text,
-    createdAt: time,
-    updatedAt: time,
+    createdAt: legacyTime,
+    updatedAt: legacyTime,
     active: z.boolean(),
     archived: z.boolean(),
     program:program.optional(),completedAt:time.optional(),completionReason:z.enum(['automatic','manual']).optional(),
@@ -101,7 +120,7 @@ const schemas = {
     equipment: nonempty,
     tags: z.array(text).max(100),
     active: z.boolean(),
-    createdAt: time,
+    createdAt: legacyTime,
     loadMode: mode,
   }),
   muscleGroups: z.object({ id, name: nonempty }),
