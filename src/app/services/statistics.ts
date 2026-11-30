@@ -1,5 +1,5 @@
 import {setupKey} from "./training-flow";
-import { DataSet, LoadMode, WorkoutLog, WorkoutLogSet, localDate } from "../models/domain";
+import { DataSet, LoadMode, WorkoutLog, WorkoutLogSet, localDate, shiftMonths } from "../models/domain";
 export function epley(weight: number, reps: number): number {
   // Con una sola ripetizione il massimale stimato coincide con il carico sollevato.
   return weight > 0 && reps > 0 ? (reps === 1 ? weight : weight * (1 + reps / 30)) : 0;
@@ -80,11 +80,11 @@ export function chartSeries(
   options: ChartPeriod = {},
 ) {
   const today = options.today ?? localDate();
-  const cutoffDate = new Date(today + "T12:00:00");
+  let cutoffDate = new Date(today + "T12:00:00");
   const days = options.days;
   const hasDays = days !== undefined && Number.isFinite(days) && days > 0;
   if (hasDays) cutoffDate.setDate(cutoffDate.getDate() - days + 1);
-  else if (months) cutoffDate.setMonth(cutoffDate.getMonth() - months);
+  else if (months) cutoffDate = shiftMonths(cutoffDate, -months);
   const cutoff = hasDays || months ? localDate(cutoffDate) : "";
   const logs = data.workouts
     .filter(

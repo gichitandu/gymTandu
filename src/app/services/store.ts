@@ -371,10 +371,15 @@ export class Store {
   kg(display: number) {
     return this.settings().unit === "lb" ? display / 2.2046226218 : display;
   }
+  /** Carico di una serie: in kg conserva i quarti di disco (71,25), in lb basta un decimale. */
   formatWeight(kg: number) {
     return this.weight(kg).toLocaleString("it-IT", {
-      maximumFractionDigits: 1,
+      maximumFractionDigits: this.settings().unit === "lb" ? 1 : 2,
     });
+  }
+  /** Volume (somma carico × ripetizioni): intero, i decimali non aggiungono informazione. */
+  formatVolume(kg: number) {
+    return Math.round(this.weight(kg)).toLocaleString("it-IT");
   }
   previous(exerciseId: string, exclude?: string, machineSetup?:MachineSetup, latestDate?:string) {
     const cutoff=latestDate||this.data().workouts.find(w=>w.id===exclude)?.date;

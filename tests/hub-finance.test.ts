@@ -108,6 +108,13 @@ describe('categorie e giroconti', () => {
     const rec = recurringCharges(list, '2026-11-11');
     expect(rec.map(r => [r.label, r.nextDate])).toEqual([['Spotify', '2026-11-04']]);
   });
+
+  it('a fine mese la prossima scadenza resta nel mese successivo', () => {
+    const list = [tx('1', 'revolut', '2026-12-31', -1500, 'Palestra'), tx('2', 'revolut', '2027-01-31', -1500, 'Palestra')];
+    expect(recurringCharges(list, '2027-02-01').map(r => r.nextDate)).toEqual(['2027-02-28']);
+    const leap = [tx('1', 'revolut', '2027-12-31', -1500, 'Palestra'), tx('2', 'revolut', '2028-01-31', -1500, 'Palestra')];
+    expect(recurringCharges(leap, '2028-02-01').map(r => r.nextDate)).toEqual(['2028-02-29']);
+  });
 });
 
 describe('spese effettive con Dividi', () => {

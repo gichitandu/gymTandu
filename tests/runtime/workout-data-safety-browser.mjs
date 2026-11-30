@@ -25,6 +25,8 @@ const writeArchive = data => page.evaluate(async data=>{
  },data);
 try{
  await call('auth/setup',{password});assert((await call('auth/login',{email:'giacomotanduo004@gmail.com',password})).ok());
+ // Il Super Admin vede la scelta tra GymTrack, Hub e Garage all'apertura: i runner provano GymTrack.
+ {const me=await (await context.request.get(origin+'/api/auth/me')).json();await context.addInitScript(id=>localStorage.setItem('gymtrack-app-launch-v1:'+id,JSON.stringify({mode:'gymtrack',last:'gymtrack'})),me.user?.id??me.id);}
  await page.goto(origin+'/#/');await page.locator('main [data-design-id="home.goals"]').waitFor();
  const original=await read(),source=structuredClone(original),date=new Date().toISOString().slice(0,10),oldDate=new Date(Date.now()-86400000).toISOString().slice(0,10);
  source.settings[0].goals={workoutsPerWeek:4};
@@ -65,7 +67,8 @@ try{
  mark('A verified local copy exists both before recovery and after completion, outside the live archive tables');
  await page.goto(origin+'/#/');await page.locator('main [data-design-id="home.goals"]').waitFor();await page.reload();await page.locator('main [data-design-id="home.goals"]').waitFor();
  const persisted=await read();assert(persisted.sets.some(row=>row.id==='qa-work'&&row.weight===72.5&&row.reps===9&&row.completed));
- assert.equal(await page.getByRole('progressbar').getAttribute('aria-valuenow'),'50');
+ // Obiettivo 4 sedute: oggi più quella di ieri, che di lunedì appartiene alla settimana precedente.
+ assert.equal(await page.getByRole('progressbar').getAttribute('aria-valuenow'),new Date(date+'T12:00:00Z').getUTCDay()===1?'25':'50');
  await page.screenshot({path:output+'/recovered-home-mobile.png',fullPage:true});
  mark('Reload preserves recovered progress and restores the real weekly Home statistic');
  // Make a second disposable loss, then recover only that session from a file.

@@ -321,8 +321,9 @@ export function recurringCharges(txs: readonly HubTransaction[], today: string):
     const amounts = list.map(t => -t.amount), max = Math.max(...amounts), min = Math.min(...amounts);
     if (min <= 0 || (max - min) / max > 0.15) continue;
     const last = [...list].sort((a, b) => a.date.localeCompare(b.date)).at(-1)!;
-    const next = parseDay(last.date); next.setMonth(next.getMonth() + 1);
-    out.push({ key, label: last.description.split(' · ')[0].slice(0, 40), amount: -last.amount, category: last.category, lastDate: last.date, nextDate: isoDay(next), months: months.size });
+    // Stesso giorno del mese successivo, limitato all'ultimo giorno: 31 gennaio → 28/29 febbraio.
+    const nextMonth = addMonths(monthKey(last.date), 1), nextDay = Math.min(Number(last.date.slice(8, 10)), daysInMonth(nextMonth));
+    out.push({ key, label: last.description.split(' · ')[0].slice(0, 40), amount: -last.amount, category: last.category, lastDate: last.date, nextDate: `${nextMonth}-${String(nextDay).padStart(2, '0')}`, months: months.size });
   }
   return out.sort((a, b) => b.amount - a.amount);
 }

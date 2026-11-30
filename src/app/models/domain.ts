@@ -243,3 +243,15 @@ export const uid = () => crypto.randomUUID();
 export const now = () => new Date().toISOString();
 export const localDate = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+/**
+ * Sposta una data di `months` mesi (anche negativi) restando nel mese di arrivo:
+ * 31 marzo − 1 mese = 28/29 febbraio, non 3 marzo come farebbe `setMonth`.
+ * Restituisce una nuova data e conserva l'ora di quella originale.
+ */
+export function shiftMonths(date: Date, months: number): Date {
+  const day = date.getDate(), next = new Date(date);
+  next.setDate(1);
+  next.setMonth(next.getMonth() + months);
+  next.setDate(Math.min(day, new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate()));
+  return next;
+}
