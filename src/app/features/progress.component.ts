@@ -6,7 +6,7 @@ import {AppFeaturesService} from '../services/app-features';
 import {setupKey} from "../services/training-flow";
 import { DataChartComponent, DataPoint } from "../shared/data-chart.component";
 import { Router, RouterLink } from "@angular/router";
-import { localDate } from "../models/domain";
+import { localDate, shiftMonths } from "../models/domain";
 import { Component, computed, effect, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Store } from "../services/store";
@@ -95,7 +95,7 @@ export class ProgressComponent {
   private training=computed(()=>summarizeTraining(this.s.data(),this.periodDays(),this.today));
   insight=computed(()=>this.training().insights[0]);
   sessionDelta=computed(()=>{if(!this.period())return null;const t=this.training();return t.previous.workouts?t.current.workouts-t.previous.workouts:null;});
-  compactWeight(value:number){return value>=10000?(value/1000).toLocaleString('it-IT',{maximumFractionDigits:1}):this.s.formatWeight(value);}
+  compactWeight(value:number){return value>=10000?(value/1000).toLocaleString('it-IT',{maximumFractionDigits:1}):this.s.formatVolume(value);}
   compactUnit(value:number){return value>=10000?(this.s.settings().unit==='kg'?'t':'k'+this.s.settings().unit):this.s.settings().unit;}
   shortDate(date:string){return new Date(date+'T12:00:00').toLocaleDateString('it-IT',{day:'numeric',month:'short'});}
   planDone(planId:string){return this.s.completed().filter(w=>w.planId===planId).length;}
@@ -133,7 +133,7 @@ export class ProgressComponent {
   overviewPlan=signal('');
   private clock=inject(TodayService,{optional:true});
   get today(){return this.clock?.date()||localDate();}
-  cutoff(){if(!this.period())return '';const d=new Date(this.today+'T12:00:00');if(this.period()<0)d.setDate(d.getDate()+this.period()+1);else d.setMonth(d.getMonth()-this.period());return localDate(d);}
+  cutoff(){if(!this.period())return '';const d=new Date(this.today+'T12:00:00');if(this.period()<0){d.setDate(d.getDate()+this.period()+1);return localDate(d);}return localDate(shiftMonths(d,this.period()*-1));}
   measurements=computed(()=>this.s.data().measurements.filter(m=>!this.cutoff()||m.date>=this.cutoff()).sort((a,b)=>a.date.localeCompare(b.date)));
   dateLabel(date:string){return new Date(date+'T12:00:00').toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'});}
   weightPoints=computed(()=>this.measurements().map(m=>({label:this.dateLabel(m.date),value:this.s.weight(m.weight)})));

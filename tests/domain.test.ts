@@ -151,8 +151,9 @@ describe("Statistiche", () => {
     const d = fixture();
     d.workouts[0].date = "2026-03-02";
     d.workouts[1].date = "2026-03-03";
+    // Un mese dal 31 marzo parte dal 28 febbraio (non dal 3 marzo di setMonth): l'inizio di marzo resta nel grafico.
     expect(chartSeries(d, "exercise-0", "p", 1, "weight", undefined, {today:"2026-03-31"}).map(p=>p.date))
-      .toEqual(["2026-03-03"]);
+      .toEqual(["2026-03-02", "2026-03-03"]);
 
     d.workouts[0].date = "2026-10-05";
     d.workouts[1].date = "2026-10-06";

@@ -22,7 +22,7 @@ import {summarizeTraining,trainingTimeline,trainingReportCsv,workoutReminderIcs}
    <div class="card"><span><i class="ins-ic ins-d"><gt-icon name="chart"/></i>Volume carico esterno</span><strong>{{volumeDisplay()}}</strong><small>{{s.settings().unit}} · non include corpo libero</small></div>
   </div>
   @if(summary().current.unknownDurations){<p class="insights-note">Le durate mancanti non vengono interpretate come zero. {{summary().current.unknownDurations}} {{summary().current.unknownDurations===1?'seduta':'sedute'}} senza durata verificabile.</p>}
-  <div class="insights-charts"><div class="card"><h3>Sedute per settimana</h3><gt-data-chart [points]="sessionTimeline()" title="Sedute settimanali" unit="sedute"/></div><div class="card"><h3>Volume esterno per settimana</h3><gt-data-chart [points]="volumeTimeline()" title="Volume settimanale" [unit]="s.settings().unit"/></div></div>
+  <div class="insights-charts"><div class="card"><h3>Sedute per settimana</h3><gt-data-chart [points]="sessionTimeline()" title="Sedute settimanali" unit="sedute" unitOne="seduta" [fromZero]="true"/></div><div class="card"><h3>Volume esterno per settimana</h3><gt-data-chart [points]="volumeTimeline()" title="Volume settimanale" [unit]="s.settings().unit" [fromZero]="true"/></div></div>
  </section>
  <section class="insights-section" aria-labelledby="suggestions-heading">
   <h2 id="suggestions-heading">Indicazioni per il tuo percorso</h2>
@@ -39,7 +39,7 @@ import {summarizeTraining,trainingTimeline,trainingReportCsv,workoutReminderIcs}
  <section class="insights-section insights-export" aria-labelledby="export-heading">
   <h2 id="export-heading">Report dei tuoi allenamenti</h2><p class="insights-note">Il report include soltanto le sedute completate nel periodo selezionato. Rimane sul dispositivo finché non decidi di condividerlo.</p>
   <div class="insights-export-actions"><button type="button" class="primary" (click)="downloadReport()"><gt-icon name="download"/> Esporta CSV</button><button type="button" (click)="printReport()"><gt-icon name="note"/> Stampa / salva in PDF</button></div>
-  <p class="insights-note">Periodo: {{summary().current.from}} — {{summary().current.to}}. Per il PDF usa la funzione di stampa del browser.</p>
+  <p class="insights-note">Periodo: {{periodDate(summary().current.from)}} – {{periodDate(summary().current.to)}}. Per il PDF usa la funzione di stampa del browser.</p>
  </section>
  `,
  styles:[`
@@ -63,7 +63,7 @@ import {summarizeTraining,trainingTimeline,trainingReportCsv,workoutReminderIcs}
 
  /* Analisi v3 (anteprima 12) */
  :host{max-width:none}
- .insights-heading{margin-bottom:14px}.insights-heading>a{min-height:40px;margin-bottom:14px;border-radius:13px;padding:0 12px 0 8px}.insights-heading .eyebrow{font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--accent-text)}.insights-heading h1{font-size:26px;font-weight:900;letter-spacing:-.02em;margin:4px 0}
+ .insights-heading{margin-bottom:14px}.insights-heading>a{min-height:40px;margin-bottom:14px;border-radius:13px;padding:0 12px 0 8px}.insights-heading .eyebrow{display:block;font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--accent-text)}.insights-heading h1{font-size:26px;font-weight:900;letter-spacing:-.02em;margin:4px 0}
  .insights-section{margin:18px 0}.insights-section>h2{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 4px 10px}
  .card{border:1px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:20px;background:linear-gradient(180deg,color-mix(in srgb,var(--text) 6%,var(--card)),var(--card));box-shadow:inset 0 1px color-mix(in srgb,#fff 5%,transparent)}
  .insights-periods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:color-mix(in srgb,var(--bg) 60%,transparent);border:1px solid color-mix(in srgb,var(--text) 9%,transparent);margin-bottom:12px}
@@ -90,7 +90,7 @@ export class TrainingInsightsComponent {
  readonly timeline=computed(()=>trainingTimeline(this.s.data(),this.period(),this.clock.date()));
  readonly sessionTimeline=computed(()=>this.timeline().map(row=>({label:row.label,value:row.sessions})));
  readonly volumeTimeline=computed(()=>this.timeline().map(row=>({label:row.label,value:this.s.weight(row.volume)})));
- readonly volumeDisplay=computed(()=>this.s.formatWeight(this.summary().current.externalVolume));
+ readonly volumeDisplay=computed(()=>this.s.formatVolume(this.summary().current.externalVolume));
  readonly progression=computed(()=>this.s.draft()?this.s.workoutExercises(this.s.draft()!.id).map(row=>({id:row.id,name:row.name,...this.s.progression(row.id,this.s.data().exercisePreferences.find(pref=>pref.id===row.exerciseId)?.weightStep??2.5)})):[]);
  readonly nextWorkout=computed(()=>this.s.data().scheduledWorkouts
   .filter(e=>(e.kind??'workout')==='workout'&&e.date>=this.clock.date()&&!e.done&&!this.s.completed().some(w=>w.id===e.workoutId))
@@ -109,4 +109,5 @@ export class TrainingInsightsComponent {
   catch(error){this.s.error.set(error instanceof Error?error.message:'Promemoria non generato.');}
  }
  printReport(){window.print();}
+ periodDate(value:string){const date=new Date(value+'T12:00:00');return Number.isFinite(date.getTime())?date.toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):value;}
 }

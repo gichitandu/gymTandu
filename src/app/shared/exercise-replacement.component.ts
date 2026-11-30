@@ -83,7 +83,9 @@ export class ExerciseReplacementComponent {
   targets = computed(() => this.scope() === 'session' || !this.source() ? [] : planReplacementTargets(this.s.data(), this.source()!.id, this.scope() as PlanReplacementScope, this.selectedDays()));
   canChangeActive = computed(() => !!this.active() && !this.s.sets(this.active()!.id).some(row => row.completed));
   canApply = computed(() => this.scope() === 'session' ? this.canChangeActive() : this.targets().length > 0 && !!this.plan() && !this.plan()!.archived && !this.plan()!.completedAt);
-  summary = computed(() => this.scope() === 'session' ? 'Sostituisci l’esercizio solo nella seduta aperta. Il piano resta invariato.' : this.targets().length + ' occorrenze in ' + new Set(this.targets().map(row => row.dayId)).size + ' allenamenti del piano.');
+  summary = computed(() => this.scope() === 'session' ? 'Sostituisci l’esercizio solo nella seduta aperta. Il piano resta invariato.' : this.targetSummary());
+  /** «1 occorrenza in 1 allenamento», «3 occorrenze in 2 allenamenti». */
+  targetSummary() {const count = this.targets().length, days = new Set(this.targets().map(row => row.dayId)).size; return count + (count === 1 ? ' occorrenza in ' : ' occorrenze in ') + days + (days === 1 ? ' allenamento' : ' allenamenti') + ' del piano.';}
   constructor() {
     effect(() => {const key = this.planExerciseId() + ':' + this.workoutExerciseId(); if (key === this.key) return; this.key = key; this.query.set(''); this.muscleGroup.set(''); this.visibleCount.set(24); this.replacement.set(''); const source = this.source(); this.expectedExerciseId = this.original()?.id || ''; this.selectedDays.set(source ? [source.dayId] : []); this.scope.set(this.workoutExerciseId() ? this.canChangeActive() ? 'session' : source ? 'all' : 'session' : 'single');});
     afterRenderEffect(() => {const panel = this.panel()?.nativeElement; if (panel && !panel.open) panel.showModal();});

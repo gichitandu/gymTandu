@@ -51,7 +51,7 @@
 .summary-compare .summary-card-head h2 { color: var(--muted); }
 .summary-card-head small { color: var(--muted); font-size: 12px; }
 .summary-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--text) 9%, transparent); }
-.summary-row > span:not(.record-medal):not(.compare-values) { flex: 1; min-width: 0; }
+.summary-row > span:not(.record-medal):not(.compare-values):not(.review-dot) { flex: 1; min-width: 0; }
 .summary-row strong { display: block; font-size: 14px; overflow-wrap: anywhere; }
 .summary-row small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; line-height: 1.45; }
 .summary-row small b { color: var(--warning, #f5c76d); }

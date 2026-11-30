@@ -26,21 +26,29 @@ const waitFor = async (predicate, label) => {
   for (let attempts = 0; attempts < 60; attempts++) {if (await predicate()) return; await new Promise(resolve => setTimeout(resolve, 100));}
   throw Error('Timed out: ' + label);
 };
+// Con ?section=settings il pannello può essere già aperto: un clic in più lo richiuderebbe.
+const openUnits = async () => {
+  const toggle = page.getByRole('switch', {name: 'Riusa settimana precedente per impostazione predefinita'});
+  await page.getByText('Unità e allenamento', {exact: true}).waitFor(); await page.waitForTimeout(300);
+  if (!await toggle.isVisible()) await page.getByText('Unità e allenamento', {exact: true}).click();
+};
 const settings = async () => {
   await page.goto(origin + '/#/profilo?section=settings');
-  await page.getByText('Unità e allenamento', {exact: true}).click();
+  await openUnits();
   await page.getByRole('switch', {name: 'Riusa settimana precedente per impostazione predefinita'}).waitFor();
 };
 const openWeek = async (week = 2) => {
   await page.goto(origin + '/#/piani');
-  await page.getByRole('button', {name: 'I miei piani', exact: true}).click();
+  await page.getByRole('link', {name: 'Le mie schede', exact: true}).click();
   const title = page.locator('.simple-plan-title').filter({hasText: 'Programma QA otto settimane'});
   if (await title.getAttribute('aria-expanded') !== 'true') await title.click();
   await page.locator('.program-week-picker select').selectOption({label: 'Settimana ' + week + ' / 8'});
   const day = page.locator('.simple-day').first(); await day.locator('summary.simple-day-summary').click(); return day;
 };
 const startPrompt = async () => {
-  const day = await openWeek(); await day.getByRole('button', {name: 'Inizia', exact: true}).click();
+  // La scheda apre l'anteprima dell'allenamento; l'avvio parte da lì.
+  const day = await openWeek(); await day.getByRole('link', {name: 'Apri allenamento', exact: true}).click();
+  await page.getByRole('button', {name: 'Inizia allenamento', exact: true}).click();
   const dialog = page.locator('gt-workout-start-options dialog[open]'); await dialog.waitFor(); return dialog;
 };
 const discard = async () => {
@@ -55,6 +63,9 @@ try {
   await context.request.post(origin + '/api/auth/setup', {headers: {Origin: origin}, data: {password}});
   const login = await context.request.post(origin + '/api/auth/login', {headers: {Origin: origin}, data: {email: 'giacomotanduo004@gmail.com', password}});
   assert(login.ok());
+  // Il Super Admin vede la scelta tra GymTrack, Hub e Garage all'apertura: i runner provano GymTrack.
+  const me = await (await context.request.get(origin + '/api/auth/me')).json(), account = me.user?.id ?? me.id;
+  await context.addInitScript(id => localStorage.setItem('gymtrack-app-launch-v1:' + id, JSON.stringify({mode: 'gymtrack', last: 'gymtrack'})), account);
   await page.goto(origin + '/#/'); await page.locator('main [data-design-id="home.goals"]').waitFor();
   await page.evaluate(async () => {
     let db;
@@ -86,7 +97,7 @@ try {
   mark('Weekly default is ON; cancelling preparation creates no workout or sets');
   await settings(); const toggle = page.getByRole('switch',{name:'Riusa settimana precedente per impostazione predefinita'});
   await toggle.click(); await waitFor(async()=> (await read()).settings[0].reusePreviousWeek===false,'saved weekly default');
-  await page.reload(); await page.getByText('Unità e allenamento', {exact: true}).click(); await toggle.waitFor(); assert.equal(await toggle.getAttribute('aria-checked'),'false');
+  await page.reload(); await openUnits(); await toggle.waitFor(); assert.equal(await toggle.getAttribute('aria-checked'),'false');
   await page.getByText('Icona e collegamento Home',{exact:true}).click();
   assert.equal(await page.getByLabel('Link diretto di GymTrack').inputValue(), origin+'/');
   assert.equal(await page.getByRole('link',{name:'Apri GymTrack direttamente'}).getAttribute('target'),'_top');
@@ -102,14 +113,14 @@ try {
   state=await current(); assert.equal(state.sets.filter(row=>row.kind==='warmup').length,2);assert.deepEqual(state.sets.filter(row=>row.kind==='work').map(row=>[row.weight,row.reps]),[[60,6],[62.5,6],[65,6],[65,6]]);assert(state.sets.every(row=>!row.completed));
   mark('Per-session opt-in copies both warmups and weights without completing sets or replacing current-week reps');
   await page.locator('.training-list-row').first().click();
-  await page.getByRole('button',{name:'Sostituisci esercizio',exact:true}).click();
+  await page.locator('.rec3-more > summary').click();await page.getByRole('button',{name:'Sostituisci esercizio',exact:true}).click();
   let replacement=page.locator('gt-exercise-replacement dialog[open]');await replacement.waitFor();
   await replacement.getByRole('searchbox').fill('Lat machine');
   await replacement.getByLabel('Nuovo esercizio',{exact:true}).selectOption('exercise-4');
   await replacement.getByLabel('Applica la sostituzione',{exact:true}).selectOption('selected');
   assert.equal(await replacement.locator('fieldset').count(),8);
   await replacement.locator('fieldset').filter({has:page.locator('legend',{hasText:'Settimana 7'})}).getByRole('checkbox').nth(1).check();
-  assert.match(await replacement.locator('.replacement-summary').innerText(),/2 occorrenze in 2 allenamenti/);
+  await replacement.locator('.replacement-summary').filter({hasText:/2 occorrenze in 2 allenamenti/}).waitFor();
   await page.screenshot({path:output+'/selected-weeks-mobile.png',fullPage:true});
   await replacement.getByRole('button',{name:'Applica sostituzione',exact:true}).click();await replacement.waitFor({state:'detached'});
   state=await current();assert.equal(state.exercise.exerciseId,'exercise-4');assert.equal(state.data.planExercises.filter(row=>row.exerciseId==='exercise-4').length,2);assert(state.sets.every(row=>row.weight===0));

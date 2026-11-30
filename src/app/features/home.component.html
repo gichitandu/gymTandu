@@ -18,7 +18,7 @@
 
 @if(chrono()){
 @let d=dial();
-<a class="cr-dial" routerLink="/calendario" [attr.aria-label]="'Settimana: '+weekCount()+' allenamenti svolti. Apri il calendario'">
+<a class="cr-dial" routerLink="/calendario" [attr.aria-label]="'Settimana: '+weekCount()+(weekCount()===1?' allenamento svolto.':' allenamenti svolti.')+' Apri il calendario'">
   <svg viewBox="0 0 350 350" aria-hidden="true" focusable="false">
     @for(t of d.ticks;track t.i){<line class="tk" [class.tr]="t.cls==='tr'" [class.pl]="t.cls==='pl'" [class.day]="t.cls==='day'" [class.past]="t.cls==='past'" [attr.x1]="t.x1" [attr.y1]="t.y1" [attr.x2]="t.x2" [attr.y2]="t.y2" [style.--i]="t.i"/>}
     @for(l of d.labels;track $index){<text class="dl" [class.now]="l.now" [attr.x]="l.x" [attr.y]="l.y">{{l.text}}</text>}
