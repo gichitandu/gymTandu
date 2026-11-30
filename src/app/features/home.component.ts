@@ -153,7 +153,11 @@ export class HomeComponent {
   firstName = computed(
     () => this.s.profile().name.trim().split(/\s+/)[0] || "atleta",
   );
-  greeting = computed(() => 'Ciao ' + this.firstName());
+  greeting = computed(() => {
+    const name = this.s.profile().name.trim().split(/\s+/)[0];
+    // «Atleta» è il nome segnaposto del profilo nuovo: non va salutato come se fosse un nome vero.
+    return name && name.toLocaleLowerCase('it-IT') !== 'atleta' ? 'Ciao ' + name : 'Ciao';
+  });
   get todayLabel() { return new Date(this.today+'T12:00:00').toLocaleDateString("it-IT", {
     weekday: "long",
     day: "numeric",

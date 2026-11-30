@@ -13,7 +13,7 @@
         title="Oggi"
         (click)="choose(today)"
       >
-        <gt-icon name="calendar" />
+        <gt-icon name="target" />
       </button>
       <button
         type="button"
@@ -74,7 +74,7 @@
       [attr.aria-pressed]="view() === 'week' || view() === 'day'"
       (click)="view.set('week')"
     >
-      <gt-icon name="plans" />Settimana
+      Settimana
     </button>
     <button
       type="button"
@@ -82,9 +82,9 @@
       [attr.aria-pressed]="view() === 'month'"
       (click)="view.set('month')"
     >
-      <gt-icon name="calendar" />Mese
+      Mese
     </button>
-    <a routerLink="/allenamenti" class="cal-view-link"><gt-icon name="clock" />Elenco</a>
+    <a routerLink="/allenamenti" class="cal-view-link">Elenco</a>
   </div>
 
   <ng-template #periodNav>
@@ -107,7 +107,7 @@
         aria-label="Periodo successivo"
         (click)="move(1)"
       >
-        <gt-icon name="arrow" />
+        <gt-icon name="back" class="cal-arrow-next" />
       </button>
       <label class="cal-date-jump" title="Scegli una data"
         ><gt-icon name="calendar" /><gt-date-field
@@ -432,6 +432,7 @@
           </button>
         }
       </nav>
+      @if (target() || summary().total) {
       <section class="cal-overview" aria-label="Riepilogo della settimana">
         <div class="cal-bigring" [style.--p]="scoreProgress()">
           <strong
@@ -457,6 +458,7 @@
           </div>
         </div>
       </section>
+      }
       <ng-container *ngTemplateOutlet="periodNav" />
       <div class="cal-week-list" aria-label="Giorni della settimana" (pointerdown)="swipeStart($event)" (pointerup)="swipeEnd($event, 'day')" (pointercancel)="swipeCancel()">
         @for (date of dates(); track date; let i = $index) {
