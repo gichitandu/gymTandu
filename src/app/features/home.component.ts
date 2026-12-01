@@ -1,3 +1,4 @@
+import { HomeImmersiveComponent } from './home-immersive.component';
 import { DESIGN_DIRECTIVES } from '../design/design-directives';
 import {sleepLabel} from '../services/wellness';
 import {CREATINE_QUICK_DOSES,formatGrams} from '../services/creatine';
@@ -16,7 +17,7 @@ import { IconComponent } from "../shared/icon.component";
 import { StatusComponent } from "../shared/status.component";
 import { TodayService } from '../services/today';
 import { ThemeService } from '../services/theme';
-interface HomeUpcomingSession {
+export interface HomeUpcomingSession {
   kind:'draft'|'scheduled'|'plan';title:string;planName:string;planId:string;dayId:string;
   eventId?:string;date?:string;time?:string;durationMinutes?:number;periodLabel:string;
   exerciseCount:number;setCount:number;activePlan:boolean;
@@ -26,7 +27,7 @@ import { InstallAppComponent } from '../shared/install-app.component';
 
 @Component({
   standalone: true,
-  imports: [...DESIGN_DIRECTIVES,
+  imports: [HomeImmersiveComponent,...DESIGN_DIRECTIVES,
     BackupReminderComponent,
     RouterLink,
     IconComponent,
@@ -49,8 +50,11 @@ export class HomeComponent {
   /** Stile «Elegante»: striscia della settimana in alto e riquadri Volume/Settimana al posto dell'anello. */
   /** Vero solo con lo stile «Rimodernizzato»: aggiunge la scheda del coach. */
   modern = computed(() => this.theme?.config().style === 'modern');
+  /** Stile «3D»: la parte alta della Home diventa la plancia immersiva (stessi dati e azioni). */
+  immersive = computed(() => this.theme?.config().style === '3d');
+  readonly self = this;
   /** Home compatta: usata dagli stili Elegante e Rimodernizzato. */
-  elegant = computed(() => { const style = this.theme?.config().style; return style === 'elegant' || style === 'modern' || style === 'cronografo'; });
+  elegant = computed(() => { const style = this.theme?.config().style; return style === 'elegant' || style === 'modern' || style === 'cronografo' || style === '3d'; });
   /** Vero solo con lo stile «Cronografo»: la Home mostra il quadrante della settimana (168 tacche, una per ora). */
   chrono = computed(() => this.theme?.config().style === 'cronografo');
   /** Centro del quadrante: un orario se c'è, altrimenti un numero con la sua unità, mai un numero ambiguo. */

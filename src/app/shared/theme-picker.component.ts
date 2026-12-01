@@ -44,6 +44,7 @@ export class ThemePickerComponent {
     { value: "modern", label: "Rimodernizzato", hint: "Tutto stondato, animato" },
     { value: "sport", label: "Sportivo", hint: "Grintoso, numeri da tabellone" },
     { value: "cronografo", label: "Cronografo", hint: "Preciso, linee sottili, un solo colore" },
+    { value: "3d", label: "3D", hint: "Spazio vivo, profondità e riflessi" },
   ];
   readonly draft = signal<ThemeConfig>(structuredClone(this.theme.config()));
   private baseline = signal(JSON.stringify(this.theme.config()));

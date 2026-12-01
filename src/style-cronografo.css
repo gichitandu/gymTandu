@@ -787,6 +787,21 @@ body.theme-ready.style-cronografo gt-active-workout .rec3-weight .rec3-input inp
   line-height: 1 !important;
   padding-block: 6px 0 !important;
 }
+/* Il peso si misura sulla colonna, non sullo schermo: «87.5» o «102.5» restano interi. */
+body.theme-ready.style-cronografo gt-active-workout .rec3-weight .rec3-input {
+  container-type: inline-size;
+  width: 100%;
+}
+body.theme-ready.style-cronografo gt-active-workout .rec3-weight .rec3-input input {
+  width: 100%;
+  font-size: min(clamp(96px, 34vw, 150px), 60cqi) !important;
+}
+body.theme-ready.style-cronografo gt-active-workout .rec3-weight .rec3-input.rec3-long input {
+  font-size: min(clamp(80px, 28vw, 130px), 48cqi) !important;
+}
+body.theme-ready.style-cronografo gt-active-workout .rec3-weight .rec3-input.rec3-xlong input {
+  font-size: min(clamp(64px, 22vw, 110px), 40cqi) !important;
+}
 body.theme-ready.style-cronografo gt-active-workout .rec3-form :is(.rec3-field-head, .rec3-field-head *, .rec3-input + *, .rec3-input ~ small) {
   letter-spacing: 0 !important;
   text-transform: none !important;

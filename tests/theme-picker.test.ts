@@ -251,7 +251,7 @@ it("keeps the chosen style while palette, mode and colours change, and stores Cl
 
 it("keeps «Rimodernizzato» as its own style next to Elegante and Classico", () => {
   const { component } = setup();
-  expect(component.styles.map((style) => style.value)).toEqual(["classic", "elegant", "modern", "sport", "cronografo"]);
+  expect(component.styles.map((style) => style.value)).toEqual(["classic", "elegant", "modern", "sport", "cronografo", "3d"]);
   component.chooseStyle("modern");
   component.choosePalette("cobalto");
   component.chooseMode("dark");

@@ -3,6 +3,7 @@ import {backupReminder} from '../services/backup-reminder';
 import { DESIGN_DIRECTIVES } from '../design/design-directives';
 import {DesignRuntime} from '../design/design-runtime';
 import {ThemePickerComponent} from '../shared/theme-picker.component';
+import {ImmersiveSettingsComponent} from '../shared/immersive-settings.component';
 import {InstallHelpComponent} from '../shared/install-help.component';
 import {InstallAppComponent} from '../shared/install-app.component';
 import {AppFeaturesService} from '../services/app-features';
@@ -18,7 +19,7 @@ import { AvatarComponent } from "../shared/avatar.component";
 import { compressPhoto } from "../services/images";
 import { IosStatusComponent } from "../shared/ios-status.component";
 import { ThemeService, DEFAULT_BACKGROUND } from "../services/theme";
-import { THEME_PALETTES } from "../services/theme-palettes";
+import { THEME_PALETTES, ThemeStyle } from "../services/theme-palettes";
 import { feedbackForContext, feedbackSignal } from "../services/feedback";
 import { AuthService } from "../services/auth";
 import { A11yModule } from "@angular/cdk/a11y";
@@ -52,7 +53,7 @@ interface ProfileFormDraft {
 @Component({
   standalone: true,
   styleUrls: ["./account-polish.css", "./profile-redesign.css", "./profile-readability.css"],
-  imports: [AppInviteComponent,InstallHelpComponent,InstallAppComponent,...DESIGN_DIRECTIVES,ThemePickerComponent,PushReminderComponent,CalendarSubscriptionComponent,DateFieldComponent,BackupReminderComponent,ArchiveSyncComponent,AppUpdatesComponent,
+  imports: [ImmersiveSettingsComponent,AppInviteComponent,InstallHelpComponent,InstallAppComponent,...DESIGN_DIRECTIVES,ThemePickerComponent,PushReminderComponent,CalendarSubscriptionComponent,DateFieldComponent,BackupReminderComponent,ArchiveSyncComponent,AppUpdatesComponent,
     A11yModule,
     AvatarComponent,
     IosStatusComponent,
@@ -79,7 +80,7 @@ interface ProfileFormDraft {
 </button>
 <section class="su-card el-only el-look" aria-label="Aspetto">
  <button type="button" class="el-look-top" (click)="panel.set('theme')" aria-label="Apri tema e colori"><span><span class="el-eyebrow">Aspetto</span><strong>{{lookLabel()}}</strong></span><gt-icon name="chevron-right"/></button>
- <div class="su-seg look-styles" role="group" aria-label="Stile dell’app"><button type="button" [class.on]="!theme.elegant() && !theme.modern() && !theme.sport() && !theme.cronografo()" [attr.aria-pressed]="!theme.elegant() && !theme.modern() && !theme.sport() && !theme.cronografo()" [disabled]="theme.busy()" (click)="setLook('classic')">Classico</button><button type="button" [class.on]="theme.elegant()" [attr.aria-pressed]="theme.elegant()" [disabled]="theme.busy()" (click)="setLook('elegant')">Elegante</button><button type="button" [class.on]="theme.modern()" [attr.aria-pressed]="theme.modern()" [disabled]="theme.busy()" (click)="setLook('modern')">Rimodernizzato</button><button type="button" [class.on]="theme.sport()" [attr.aria-pressed]="theme.sport()" [disabled]="theme.busy()" (click)="setLook('sport')">Sportivo</button><button type="button" [class.on]="theme.cronografo()" [attr.aria-pressed]="theme.cronografo()" [disabled]="theme.busy()" (click)="setLook('cronografo')">Cronografo</button></div>
+ <div class="su-seg look-styles" role="group" aria-label="Stile dell’app"><button type="button" [class.on]="!theme.elegant() && !theme.modern() && !theme.sport() && !theme.cronografo() && !theme.immersive()" [attr.aria-pressed]="!theme.elegant() && !theme.modern() && !theme.sport() && !theme.cronografo() && !theme.immersive()" [disabled]="theme.busy()" (click)="setLook('classic')">Classico</button><button type="button" [class.on]="theme.elegant()" [attr.aria-pressed]="theme.elegant()" [disabled]="theme.busy()" (click)="setLook('elegant')">Elegante</button><button type="button" [class.on]="theme.modern()" [attr.aria-pressed]="theme.modern()" [disabled]="theme.busy()" (click)="setLook('modern')">Rimodernizzato</button><button type="button" [class.on]="theme.sport()" [attr.aria-pressed]="theme.sport()" [disabled]="theme.busy()" (click)="setLook('sport')">Sportivo</button><button type="button" [class.on]="theme.cronografo()" [attr.aria-pressed]="theme.cronografo()" [disabled]="theme.busy()" (click)="setLook('cronografo')">Cronografo</button><button type="button" [class.on]="theme.immersive()" [attr.aria-pressed]="theme.immersive()" [disabled]="theme.busy()" (click)="setLook('3d')">3D</button></div>
 </section>
 <div class="su-group">Obiettivi</div>
 <div class="su-list">
@@ -178,7 +179,7 @@ interface ProfileFormDraft {
       </div></details>
       <div class="stack">
         <details class="card settings-disclosure" [class.theme-settings-card]="panel()==='theme'" [open]="panel()==='theme'||panel()==='settings'" [hidden]="panel()==='info'"><summary><gt-icon name="weight"/><span><strong>{{panel()==='theme'?'Tema e personalizzazione':'Unità e allenamento'}}</strong><small>{{panel()==='theme'?'Il tuo stile, in ogni dettaglio':'kg / lb e preferenze di registrazione'}}</small></span><span class="disclosure-chevron">›</span></summary><div class="settings-disclosure-body">
-          @if(panel()==='theme'){<gt-theme-picker/>}
+          @if(panel()==='theme'){<gt-theme-picker/><gt-immersive-settings/>}
           @if(panel()!=='theme'){
           <div class="setting-row">
             <div>
@@ -381,9 +382,9 @@ export class ProfileComponent {
   removeProfilePhoto(){this.photoRequest++;this.photoBusy.set(false);this.photoDraft.set(null);this.draftSession?.changed();}
   async saveUsername(){if(this.usernameBusy())return;this.accountError.set('');this.accountMessage.set('');this.usernameBusy.set(true);try{await this.auth.setUsername(this.usernameDraft()??this.auth.user()?.username??'');this.usernameDraft.set(null);this.accountMessage.set('Nome utente salvato. Puoi accedere con questo nome oppure con l’email.');await this.persistDraftState();}catch(e){this.accountError.set((e as Error).message);}finally{this.usernameBusy.set(false);}}
   theme = inject(ThemeService);
-  lookLabel() { const config = this.theme.config(), palette = THEME_PALETTES.find((item) => item.id === config.palette); return (config.style === 'elegant' ? 'Elegante' : config.style === 'modern' ? 'Rimodernizzato' : config.style === 'sport' ? 'Sportivo' : config.style === 'cronografo' ? 'Cronografo' : 'Classico') + (palette ? ' · ' + palette.name : ''); }
+  lookLabel() { const config = this.theme.config(), palette = THEME_PALETTES.find((item) => item.id === config.palette); return (config.style === 'elegant' ? 'Elegante' : config.style === 'modern' ? 'Rimodernizzato' : config.style === 'sport' ? 'Sportivo' : config.style === 'cronografo' ? 'Cronografo' : config.style === '3d' ? '3D' : 'Classico') + (palette ? ' · ' + palette.name : ''); }
   /** Cambia solo lo stile: palette, modalità e colori personali restano quelli salvati. */
-  async setLook(style: 'classic' | 'elegant' | 'modern' | 'sport' | 'cronografo') {
+  async setLook(style: ThemeStyle) {
     const { style: current, ...config } = this.theme.config();
     if (style === (current ?? 'classic')) return;
     await this.theme.saveConfig(style === 'classic' ? config : { ...config, style });

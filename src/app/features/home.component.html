@@ -1,11 +1,16 @@
 <div class="hx-page hx-simple">
 <div class="hx-aurora" aria-hidden="true"></div>
+@if(!immersive()){
 <header class="hx-hello">
   <div class="hx-hello-row"><p class="hx-date"><time [attr.datetime]="today">{{todayLabel}}</time></p><gt-profile-link/></div>
   <h1 class="hx-title" gtDesign="home.title"><span class="hx-name" gtDesignLabel="home.title" [gtDesignLabelDefault]="greeting()">{{greeting()}}</span><span class="hx-grad">{{headline()}}</span></h1>
 </header>
+}
 <gt-status />
 <gt-install-app [banner]="true" />
+@if(immersive()){
+<gt-home-immersive [home]="self"/>
+}@else{
 
 @if(elegant()){
 <nav class="el-week" aria-label="Questa settimana">
@@ -106,6 +111,7 @@
   </div>
   <p class="hx-weeknote">{{weekNote()}}</p>
 </section>
+}
 }
 
 <section class="su-card hx-feel" gtDesign="home.health" aria-labelledby="hx-feel-title">

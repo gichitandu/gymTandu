@@ -1,3 +1,5 @@
+import { ThemeService } from '../services/theme';
+import { AthleteLevelComponent } from '../shared/athlete-level.component';
 import { ProfileLinkComponent } from '../shared/profile-link.component';
 import { DESIGN_DIRECTIVES } from '../design/design-directives';
 import {sessionVolume,exerciseRecords} from '../services/statistics';
@@ -22,7 +24,7 @@ import { ActivatedRoute } from '@angular/router';
 @Component({
   standalone: true,
   styleUrls: ["./feature-polish.css", "./progress-design.css", "./progress-reference.css", "./progress-redesign.css"],
-  imports: [ProfileLinkComponent,...DESIGN_DIRECTIVES,
+  imports: [AthleteLevelComponent,ProfileLinkComponent,...DESIGN_DIRECTIVES,
     FormsModule,
     DataChartComponent,
     RouterLink,
@@ -39,12 +41,14 @@ import { ActivatedRoute } from '@angular/router';
     <nav class="su-seg" aria-label="Sezione dei progressi"><button type="button" [class.on]="tab()==='training'" [attr.aria-pressed]="tab()==='training'" (click)="tab.set('training')">Allenamento</button><button type="button" [class.on]="tab()==='body'" [attr.aria-pressed]="tab()==='body'" (click)="tab.set('body')">Corpo</button></nav>
     <div class="su-chips pg-period" role="group" aria-label="Periodo">@for(option of periods;track option.value){<button type="button" class="su-chip" [class.on]="period()===option.value" [attr.aria-pressed]="period()===option.value" (click)="period.set(option.value)">{{option.label}}</button>}</div>
     @if(tab()==='training'){
+      @if(immersive()){<gt-athlete-level/>}
       @if(insight();as item){<section class="pg-insight" aria-label="In evidenza"><div class="pg-insight-top"><span class="su-bubble violet"><gt-icon name="bolt"/></span><span>In evidenza</span></div><h2>{{item.title}}</h2><p>{{item.message}}</p></section>}
       <div class="su-stats pg-kpi">
         <div class="su-stat"><strong>{{overviewSessions().length}}</strong><span>allenamenti @if(sessionDelta()!==null){<b [class.su-up]="sessionDelta()!>0" [class.su-down]="sessionDelta()!<0">{{sessionDelta()!>0?'+':''}}{{sessionDelta()}}</b>}</span></div>
         <div class="su-stat"><strong>@if(overviewDuration();as duration){ {{duration.value}}<small>{{duration.unit}}</small>@if(duration.minutes){ {{duration.minutes}}<small>m</small>} }@else{—}</strong><span>in palestra</span></div>
         <div class="su-stat"><strong>{{overviewSessions().length?compactWeight(overviewVolume()):'—'}}<small>{{overviewSessions().length?compactUnit(overviewVolume()):''}}</small></strong><span>volume @if(weeklyTrend();as trend){<b [class.su-up]="trend.increased">{{trend.label}}</b>}</span></div>
       </div>
+      @if(!immersive()){<gt-athlete-level/>}
       <section class="su-card pg-chart" gtDesign="progress.weeklyChart"><div class="pg-card-head"><h2 gtDesign="progress.weeklyChart.title" gtDesignLabel="progress.weeklyChart.title" gtDesignLabelDefault="Volume per settimana">Volume per settimana</h2><small>{{s.settings().unit}}</small></div>
         <gt-progress-chart initialMetric="weekly" [showFilters]="false" [monthsFilter]="period()>0?period():0" [daysFilter]="period()<0?-period():undefined" [compact]="true" /></section>
       <div class="su-sec pg-records-head"><h2>Record recenti</h2>@if(recentRecords().length){<small>nel periodo</small>}</div>
@@ -84,6 +88,9 @@ import { ActivatedRoute } from '@angular/router';
 </div>`,
 })
 export class ProgressComponent {
+  private theme = inject(ThemeService, { optional: true });
+  /** Stile «3D»: il cristallo del rango apre la pagina, come nel prototipo. */
+  readonly immersive = computed(() => this.theme?.config().style === '3d');
   private router=inject(Router);
   openPlan(id:string){if(id)void this.router.navigate(['/piano',id]);}
   /** Due viste: Allenamento (record, volume, muscoli) e Corpo (peso, misure, benessere). */

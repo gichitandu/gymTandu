@@ -18,6 +18,8 @@ import { HubInviteComponent } from '../hub/hub-invite.component';
 import { inviteTokenFromUrl as hubInviteTokenFromUrl } from '../hub/hub-invite-links';
 import { inviteTokenFromUrl } from '../services/group-workout';
 import { appInviteTokenFromUrl } from '../services/app-invite';
+import { ImmersiveService } from '../services/immersive';
+import { UiSoundService } from '../services/ui-sound';
 @Component({selector:'app-root',standalone:true,imports:[WorkoutStartOptionsComponent,ConfirmationDialogComponent,FormsModule,ShellComponent,IconComponent,FeedbackPopupsComponent,HubHostComponent,HubInviteComponent],styleUrls:['./entry.css','./entry-redesign.css'],template:`
 <gt-feedback-popups/><gt-confirmation-dialog/>
 @if(inviteToken(); as invite){@defer(on immediate){<gt-hub-invite [token]="invite"/>}@placeholder{<p class="entry-status" role="status">Apertura dell’invito…</p>}} @else if(auth.user()) { @if(hubMode()){@defer(on immediate){<gt-hub-host/>}@placeholder{<p class="entry-status" role="status">Apertura…</p>}}@else{<gt-shell /><gt-workout-start-options/>} } @else {
@@ -89,6 +91,8 @@ import { appInviteTokenFromUrl } from '../services/app-invite';
 export class AppComponent {
  features=inject(AppFeaturesService,{optional:true});
  private viewport=inject(ViewportService);
+ /** Stile «3D» e suoni: si attivano da soli in base alle preferenze. */
+ private immersive=inject(ImmersiveService);private sounds=inject(UiSoundService);
  private navigation=inject(MobileNavigationService);
  /** GT Hub (solo Super Admin) usa una cornice propria al posto di quella di GymTrack. */
  readonly hubMode=computed(()=>isHubUrl(this.navigation.url()));
