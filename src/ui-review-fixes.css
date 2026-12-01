@@ -1,0 +1,124 @@
+/* Correzioni dalla revisione UI (bersagli di tocco, gerarchia, desktop).
+   Caricato per ultimo: riusa i token esistenti, non introduce colori nuovi. */
+
+/* 1. Bersagli di tocco di almeno 44 pt ------------------------------------ */
+body gt-shell .su-seg > a,
+body gt-shell .su-seg > button {
+  min-height: 44px;
+}
+body gt-shell :is(.su-settings, .su-apps, .su-actions > .su-iconbtn) {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px;
+  min-height: 44px;
+}
+/* Area di tocco estesa senza spostare il layout: avatar e logo in alto, link «Mappa». */
+body gt-shell :is(.topbar-right > a.avatar, .mobile-brand, .pg-muscles-head > a) {
+  position: relative;
+}
+body gt-shell :is(.topbar-right > a.avatar, .mobile-brand)::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+body gt-shell .pg-muscles-head > a {
+  display: inline-flex;
+  align-items: center;
+}
+body gt-shell .pg-muscles-head > a::after {
+  content: "";
+  position: absolute;
+  inset: -15px -8px;
+}
+
+/* 2. Accesso: errore fisso nel pannello, con la via d'uscita ---------------- */
+.entry-page .entry-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, #ff6976 45%, var(--line));
+  border-radius: 14px;
+  background: color-mix(in srgb, #ff6976 10%, var(--card, #131923));
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.entry-page .entry-error > span {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.entry-page .entry-error .entry-text-button {
+  min-height: 44px;
+  padding-inline: 4px;
+}
+
+/* 3. Accesso desktop: il pulsante «Inizia ora» sta sopra la piega ----------- */
+@media (min-width: 761px) {
+  .entry-page .entry-hero > .entry-features {
+    order: 1;
+  }
+  .entry-page .entry-hero > .hero-entry-actions {
+    order: 2;
+    margin-top: 24px;
+  }
+  .entry-page .entry-hero > .xl-chart {
+    order: 3;
+  }
+}
+
+/* 4. Oggi su desktop: gli slot vuoti non occupano una colonna ---------------- */
+.hx-simple > :is(gt-install-app, gt-status, gt-backup-reminder):not(:has(*)) {
+  display: none;
+}
+
+/* 5. Riga di stato in alto: leggibile --------------------------------------- */
+body.theme-ready gt-shell.design-v2 .local-mode-label,
+.local-mode-label {
+  font-size: 12px;
+  line-height: 1.45;
+  margin: 2px 0 12px;
+}
+
+/* 6. Gerarchia: lo stato selezionato dei tab è neutro, il gradiente resta
+      alle azioni principali (pulsanti primari e barra in basso). */
+body gt-shell .su-seg > .on,
+body gt-shell .su-seg > [aria-current="page"],
+body gt-shell .su-seg > [aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 20%, var(--card, #1b1b2a));
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent);
+}
+body gt-shell .cal-view-glider {
+  background: color-mix(in srgb, var(--accent) 20%, var(--card, #1b1b2a)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent) !important;
+}
+body gt-shell .cal-view-switch button.active {
+  color: var(--text) !important;
+}
+
+body gt-shell .cal-heading-actions .cal-round {
+  min-width: 44px;
+  flex: none;
+}
+
+/* 7. Calendario: freccia successiva coerente e spazio sotto il pulsante «+» -- */
+.cal-arrow-next {
+  transform: rotate(180deg);
+}
+body gt-shell .cal-page {
+  padding-bottom: 96px;
+}
+
+/* 8. Rifinitura: l'alone decorativo è più tenue dietro tab e icone ---------- */
+body.theme-ready:not(.theme-mono) gt-shell.photo-controls.reference-pages .app-main::before {
+  opacity: 0.5;
+}
+
+/* 9. Stato vuoto: testo allineato come il resto della pagina ------------------ */
+body gt-shell .simple-plan-list > .card.empty {
+  text-align: left;
+}
