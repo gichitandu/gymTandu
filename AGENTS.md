@@ -47,67 +47,49 @@ devono cambiare handler, route, form, stati disabled o valori calcolati.
   sessioni con cookie protetti e controlli Origin/formato in `worker/index.js`.
   Ruoli locali e visibilità dei pulsanti non autorizzano operazioni server;
   l'accesso amministrativo a Design Studio va verificato anche nel Worker.
-- Se cambia il formato dell'archivio, verificare insieme `src/app/models/domain.ts`,
-  `src/app/core/database.ts`, `src/app/services/backup.ts`, `src/app/services/integrity.ts` e
-  `worker/archive.js`. Per D1 aggiornare schema e migrazioni coerentemente;
-  `npm run db:generate` genera file, non applica migrazioni al database.
+- Se cambia il formato dell'archivio, usare la skill `schema-dati`: verificare insieme
+  `src/app/models/domain.ts`, `src/app/core/database.ts`, `src/app/services/backup.ts`,
+  `src/app/services/integrity.ts` e `worker/archive.js`. Per D1 aggiornare schema e
+  migrazioni; `npm run db:generate` genera file, non applica migrazioni al database.
 - Riutilizzare `src/app/services/feedback.ts`: la chiusura del popup non deve cancellare lo stato di
   errore che blocca un salvataggio o aggiornamento. Mostrare gli errori all'utente,
   senza fingere riuscite o stampare credenziali, cookie e archivi personali.
 - Non aggiungere segreti o dati di produzione a codice, fixture, log o documenti.
   Mantenere le esclusioni di `.gitignore` per credenziali, backup e file generati.
 
-## Comandi dalla root
+## Comandi e verifiche
 
-Usare Node.js 24 LTS (almeno 24.15.0) e npm con il lockfile esistente.
-`.nvmrc` seleziona Node 24; `.npmrc` usa la cache ignorata `.cache/npm`.
+Node.js 24 LTS (almeno 24.15.0) e npm con il lockfile; installazione con `npm ci`.
+Tabella completa dei comandi e del loro ambito: [guida operativa](docs/CODEX_OPERATIVO.md)
+(sezione «Verifiche e loro ambito»); script disponibili in `package.json`. Non esiste lo
+script `lint`. `npm run format` riscrive i file, non è un controllo; `npm run build:sandbox`
+solo per i limiti descritti nel README.
 
-| Operazione                                      | Comando                  |
-| ----------------------------------------------- | ------------------------ |
-| Installazione                                   | `npm ci`                 |
-| Sviluppo                                        | `npm start`              |
-| Test Vitest                                     | `npm test`               |
-| Angular e template strict senza emissione       | `npm run typecheck`      |
-| Compilazione Angular strict in sviluppo         | `npm run check`          |
-| Build produzione e Worker tramite postbuild     | `npm run build`          |
-| Verifica artefatti dopo la build                | `npm run verify:build`   |
-| Test del Worker dopo la build                   | `npm run test:package`   |
-| Verifiche essenziali complete, in sequenza      | `npm run quality`        |
-| Formattazione dei file del setup                | `npm run format:setup`   |
-| Anteprima statica della build, senza API Worker | `npm run preview`        |
-| Creazione archivio di deploy, senza pubblicarlo | `npm run package:deploy` |
-
-Non esiste uno script `lint`. `typecheck` usa `ngc --noEmit`; `check` genera una
-build di sviluppo. `npm run format:check` controlla l'ambito storico completo e
-segnala debito preesistente, distinto da `format:setup` e da `quality`.
-`npm run format` riscrive i file, non è un controllo. Usare
-`npm run build:sandbox` solo per i limiti dell'ambiente descritti nel README:
-non esegue automaticamente il postbuild di `npm run build`.
-
-Vitest esegue `tests/**/*.test.ts` in Node; non comprende i runner browser/runtime
-in `tests/runtime/`. Per calendario e push consultare `tests/runtime/README.md`;
-per iPhone e offline usare anche `QA_CHECKLIST.md` con il dispositivo reale.
+- Durante lo sviluppo: `npm run test:affected` (opzioni `--base <ref>`, `--list`:
+  vedi [test selettivi](docs/TEST_SELETTIVI.md)) e `npm run typecheck` se tocchi
+  TypeScript o template Angular. Non analizzare pagine estranee a una modifica isolata;
+  con Store, schema, Worker, PWA o servizi condivisi allarga le verifiche.
+- Prima di integrare/rilasciare: `npm run quality` e `npm run format:setup`, più le
+  prove del flusso. `test:affected` non sostituisce `quality`.
+- Vitest esegue `tests/**/*.test.ts` in Node, non i runner in `tests/runtime/`
+  (calendario e push: `tests/runtime/README.md`; iPhone e offline: `QA_CHECKLIST.md`
+  con dispositivo reale).
+- Modifiche solo documentali: controllare accuratezza, percorsi e diff, senza build superflue.
+- Modifiche a Worker/import/asset: verificare anche il pacchetto generato
+  (`tools/package-worker.mjs` compone i moduli; `npm run build` e `npm run test:package`).
+  `quality.yml` verifica push/PR senza deploy; `pages.yml` è solo un'anteprima statica manuale.
 
 ## Task completato
 
 1. Diff limitato alla richiesta, senza perdita di dati o modifiche preesistenti.
-2. Per codice eseguibile: test pertinenti e `npm run typecheck`; prima di una release,
-   `npm run quality` e `npm run format:setup`, più le prove pertinenti al flusso.
-   Per modifiche solo documentali
-   controllare accuratezza, percorsi e diff, senza build superflue.
-3. Per modifiche al Worker/import/asset verificare anche il pacchetto generato:
-   `tools/package-worker.mjs` compone esplicitamente i moduli. Il workflow
-   `quality.yml` verifica push/PR e prepara l'artefatto, senza deploy. `pages.yml`
-   pubblica solo un'anteprima statica su richiesta manuale; non distribuisce API,
-   D1 e R2. Entrambi sono in `.github/workflows/`.
-4. Riportare file cambiati, controlli realmente eseguiti e limiti rimasti; distinguere
+2. Riportare file cambiati, controlli realmente eseguiti e limiti rimasti; distinguere
    test sintetici, prove browser e verifica su iPhone. Non presentare log precedenti
-   come nuove verifiche. Commit, push e deploy richiedono autorizzazione esplicita
-   per il task, se non già concessa;
-   preservare la cronologia, senza push forzati o eliminazione di branch/modifiche.
+   come nuove verifiche.
+3. Commit, push e deploy richiedono autorizzazione esplicita per il task, se non già
+   concessa; preservare la cronologia, senza push forzati o eliminazione di branch/modifiche.
 
-Dettagli da consultare senza duplicarli qui:
-[guida operativa Codex](docs/CODEX_OPERATIVO.md),
+Dettagli (da aprire solo se pertinenti):
+[guida operativa](docs/CODEX_OPERATIVO.md),
 [verifiche e limiti del setup](docs/CODEX_VERIFICHE.md),
 [protezione e recupero allenamenti](docs/GT_PROTEZIONE_E_RECUPERO_ALLENAMENTI.md),
 [Design Studio](docs/GT_DESIGN_STUDIO_IMPLEMENTAZIONE.md),
@@ -120,14 +102,3 @@ All'inizio di ogni lavoro sull'app e dopo ogni aggiornamento pubblicato usare la
 con la loro cronologia per non ripetere correzioni già fatte o smentite, segnare le
 correzioni come «da verificare» e chiudere solo ciò che il Worker conferma.
 Dettagli in [docs/REGISTRO_SVILUPPO.md](docs/REGISTRO_SVILUPPO.md).
-
-## Verifiche selettive durante lo sviluppo
-
-Per modifiche locali usa `npm run test:affected` e `npm run typecheck` quando tocchi
-TypeScript o template Angular. Per confrontare più commit con una base nota usa
-`npm run test:affected -- --base <ref>`; per vedere la selezione prima di eseguirla
-aggiungi `--list`. Il selettore amplia automaticamente i test sui moduli critici,
-ma NON sostituisce `npm run quality` prima di integrare/rilasciare.
-Non analizzare pagine estranee quando cambia solo una pagina isolata; in caso di
-modifiche a Store, schema, Worker, PWA o servizi condivisi allarga le verifiche.
-Consulta [la strategia dei test selettivi](docs/TEST_SELETTIVI.md).
