@@ -13,7 +13,7 @@ body.orbita{
  --o-acc-text:color-mix(in srgb,var(--accent) 72%,#fff);
  --o-text:var(--text);--o-muted:var(--muted);
  --o-ink:color-mix(in srgb,var(--bg) 70%,#03141F);
- --o-pos:#6FE3B0;--o-warn:#E8A54B;
+ --o-pos:#6FE3B0;--o-warn:#E8A54B;--o-neg:var(--danger,#FF8E99);--o-neg-ink:#2A0912;
  --o-slab:linear-gradient(180deg,color-mix(in srgb,var(--card) 62%,rgba(18,34,54,.5)),color-mix(in srgb,var(--bg) 70%,rgba(8,16,28,.6)));
  --o-slab-sh:0 1px 0 rgba(255,255,255,.08) inset,0 0 0 1px rgba(255,255,255,.05),10px 30px 60px -30px #000;
  --o-rim:rgba(255,255,255,.45);--o-line:rgba(255,255,255,.07);
@@ -25,24 +25,22 @@ body.orbita{
  --o-pri-sh:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 6px rgba(0,0,0,.16),0 14px 30px -16px var(--o-glow),0 2px 6px -2px rgba(0,0,0,.45);
  --o-spring:cubic-bezier(.3,1.7,.5,1);--o-out:cubic-bezier(.16,1,.3,1);
 }
-/* Bianco e oro: si impone sopra le variabili in linea della palette chiara */
+/* Palette chiare: superfici bianche in vetro, accento e testi della palette scelta */
 body.orbita.light{
- --bg:#F6F4EF!important;--card:#FFFFFF!important;--raised:#FFFFFF!important;--text:#121110!important;--muted:#6B665D!important;
- --accent:#B08A3E!important;--accent-text:#806024!important;--blue:#806024!important;--accent-ink:#1C170E!important;
- --accent-soft:color-mix(in srgb,#B08A3E 12%,#fff)!important;--line:rgba(18,17,16,.12)!important;
- --theme-button-start:#E8D29C!important;--theme-button-end:#8C6A28!important;--nav-bg:#FFFFFF!important;
- --o-acc-hi:#E8D29C;--o-acc-lo:#8C6A28;--o-acc-text:#806024;--o-ink:#1C170E;--o-pos:#2F7A55;--o-warn:#A86A12;
- --o-slab:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.80));
- --o-slab-sh:0 1px 0 #fff inset,0 0 0 1px rgba(60,46,20,.08),10px 30px 60px -34px rgba(70,52,20,.45);
- --o-rim:#fff;--o-line:rgba(18,17,16,.08);
- --o-ctl:rgba(255,255,255,.85);--o-ctl-sh:inset 0 1px 0 #fff,0 0 0 1px rgba(60,46,20,.1),2px 6px 14px -8px rgba(70,52,20,.28);--o-ctl-on:#fff;
- --o-ctl-down:#ECE9E2;--o-well-sh:inset 0 1px 3px rgba(70,52,20,.14);
- --o-glow:rgba(150,110,40,.55);--o-trk:40,30,10;--o-node:#F6F4EF;--o-dock:rgba(255,255,255,.9);
- --o-pri-sh:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 6px rgba(60,40,0,.2),0 14px 30px -16px var(--o-glow),0 2px 6px -2px rgba(70,52,20,.35);
+ --o-acc-hi:color-mix(in srgb,var(--accent) 55%,#fff);--o-acc-lo:color-mix(in srgb,var(--accent) 85%,#000);
+ --o-acc-text:var(--accent-text);--o-ink:var(--accent-ink);--o-pos:#2F7A55;--o-warn:#A86A12;--o-neg-ink:#fff;
+ --o-slab:linear-gradient(180deg,color-mix(in srgb,var(--card) 94%,transparent),color-mix(in srgb,var(--card) 80%,transparent));
+ --o-slab-sh:0 1px 0 #fff inset,0 0 0 1px color-mix(in srgb,var(--text) 8%,transparent),10px 30px 60px -34px color-mix(in srgb,var(--text) 30%,transparent);
+ --o-rim:#fff;--o-line:color-mix(in srgb,var(--text) 8%,transparent);
+ --o-ctl:color-mix(in srgb,var(--card) 85%,transparent);
+ --o-ctl-sh:inset 0 1px 0 #fff,0 0 0 1px color-mix(in srgb,var(--text) 10%,transparent),2px 6px 14px -8px color-mix(in srgb,var(--text) 28%,transparent);
+ --o-ctl-on:var(--card);--o-ctl-down:color-mix(in srgb,var(--text) 7%,var(--bg));--o-well-sh:inset 0 1px 3px color-mix(in srgb,var(--text) 14%,transparent);
+ --o-glow:color-mix(in srgb,var(--accent) 55%,transparent);--o-trk:24,24,28;--o-node:var(--bg);--o-dock:color-mix(in srgb,var(--card) 90%,transparent);
+ --o-pri-sh:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 6px rgba(0,0,0,.2),0 14px 30px -16px var(--o-glow),0 2px 6px -2px color-mix(in srgb,var(--text) 35%,transparent);
 }
 
 /* ---------- 2. Base e tipografia ---------- */
-html:has(body.orbita.light){background:#F6F4EF}
+html:has(body.orbita.light){background:var(--page-bg)}
 body.orbita,
 body.orbita :is(button,input,select,textarea){font-family:"Inter Orbita",Inter,system-ui,-apple-system,sans-serif}
 body.orbita{-webkit-font-smoothing:antialiased;color:var(--o-text)}
@@ -84,7 +82,7 @@ body.orbita:not(#o) gt-shell .o-pri .o-go{
  background:var(--o-ink);color:var(--o-acc-hi);transition:transform .38s var(--o-spring);
 }
 body.orbita.light:not(#o) gt-shell :is(.su-btn.su-primary,.o-pri,button.primary.save-series)>gt-icon,
-body.orbita.light:not(#o) gt-shell .o-pri .o-go{background:#1C170E;color:#E8D29C}
+body.orbita.light:not(#o) gt-shell .o-pri .o-go{color:var(--o-acc)}
 body.orbita:not(#o) gt-shell .o-pri:is(a,button):not(._){flex-direction:row;text-decoration:none;cursor:pointer;font-family:inherit}
 body.orbita:not(#o) gt-shell :is(.su-btn.su-primary,.o-pri) :is(gt-icon,svg){width:18px;height:18px}
 body.orbita:not(#o) gt-shell :is(.su-btn.su-primary,.o-pri)>gt-icon :is(svg){width:18px;height:18px}
@@ -105,12 +103,12 @@ body.orbita:not(#o) gt-shell :is(.su-chip,.o-chip){
  background:var(--o-ctl)!important;box-shadow:var(--o-ctl-sh)!important;color:var(--o-text)!important;
 }
 body.orbita:not(#o) gt-shell :is(.su-chip,.o-chip):is(.on,.active,.selected,[aria-pressed=true],[aria-selected=true]){color:var(--o-ink)!important;background:var(--o-text)!important;box-shadow:none!important}
-body.orbita.light:not(#o) gt-shell :is(.su-chip,.o-chip):is(.on,.active,.selected,[aria-pressed=true],[aria-selected=true]){color:#FFFCF4!important}
+body.orbita.light:not(#o) gt-shell :is(.su-chip,.o-chip):is(.on,.active,.selected,[aria-pressed=true],[aria-selected=true]){color:var(--card)!important}
 /* controllo segmentato */
 body.orbita:not(#o) gt-shell .su-seg{
  padding:4px;border-radius:999px;border:0;background:var(--o-ctl-down)!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.25)!important;
 }
-body.orbita.light:not(#o) gt-shell .su-seg{box-shadow:inset 0 1px 3px rgba(70,52,20,.14)!important}
+body.orbita.light:not(#o) gt-shell .su-seg{box-shadow:var(--o-well-sh)!important}
 body.orbita:not(#o) gt-shell .su-seg>:is(a,button){min-height:38px;border-radius:999px;border:0;font-size:14px;font-weight:600;color:var(--o-muted)!important;background:none!important;box-shadow:none!important}
 body.orbita:not(#o) gt-shell .su-seg>:is(a,button):is(.on,.active,.selected,[aria-current],[aria-pressed=true],[aria-selected=true]){color:var(--o-text)!important;background:var(--o-ctl-on)!important;box-shadow:var(--o-ctl-sh)!important}
 /* campi incavati */
@@ -128,7 +126,7 @@ body.orbita:not(#o) gt-shell main :is(input[type=search],.su-search,.catalog-sea
   background:color-mix(in srgb,var(--card) 55%,color-mix(in srgb,var(--bg) 90%,#0A1422))!important;box-shadow:var(--o-slab-sh)!important;
   transform:translate3d(0,0,0)!important;
  }
- body.orbita.light:not(#o) gt-shell .bottom-nav{background:rgba(255,255,255,.96)!important}
+ body.orbita.light:not(#o) gt-shell .bottom-nav{background:color-mix(in srgb,var(--card) 96%,transparent)!important}
  body.orbita:not(#o) gt-shell .bottom-nav>a{
   flex:1 1 0!important;flex-direction:column!important;align-items:center;justify-content:center;gap:5px!important;min-width:0;height:56px;padding:0!important;
   border-radius:999px!important;font-size:11px!important;font-weight:600!important;letter-spacing:0;color:var(--o-muted)!important;background:none!important;box-shadow:none!important;
@@ -221,7 +219,7 @@ body.orbita:not(#o) gt-shell .cal-day.selected strong{display:grid;place-items:c
 body.orbita gt-shell .cal-day.today:not(.selected) strong{color:var(--o-acc-text);font-weight:700}
 body.orbita gt-shell .o-leg-ring{background:conic-gradient(var(--o-acc) 0 70%,rgba(var(--o-trk),.15) 0)!important;border-radius:50%}
 body.orbita:not(#o) gt-shell .cal-view-switch{padding:4px;border:0!important;border-radius:999px;background:var(--o-ctl-down)!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.25)!important}
-body.orbita.light:not(#o) gt-shell .cal-view-switch{box-shadow:inset 0 1px 3px rgba(70,52,20,.14)!important}
+body.orbita.light:not(#o) gt-shell .cal-view-switch{box-shadow:var(--o-well-sh)!important}
 body.orbita:not(#o) gt-shell .cal-view-switch>:is(a,button){min-height:38px;border:0!important;border-radius:999px!important;font-size:14px;font-weight:600;color:var(--o-muted)!important;background:none!important;box-shadow:none!important}
 body.orbita:not(#o) gt-shell .cal-view-switch>:is(a,button):is(.on,.active,.selected,[aria-pressed=true],[aria-current]){color:var(--o-text)!important}
 body.orbita:not(#o) gt-shell .cal-view-switch>.cal-view-glider{background:var(--o-ctl-on)!important;box-shadow:var(--o-ctl-sh)!important;border-radius:999px!important}
@@ -296,7 +294,7 @@ body.orbita gt-shell .exercise-detail-hero>gt-exercise-thumb{position:relative;z
 body.orbita gt-shell .exercise-detail-hero::before{content:"";position:absolute;left:12%;right:12%;bottom:14px;height:28px;border-radius:50%;z-index:1;pointer-events:none;
  background:radial-gradient(closest-side,color-mix(in srgb,var(--o-acc) 30%,transparent),transparent),linear-gradient(180deg,rgba(255,255,255,.14),rgba(0,0,0,.25));
  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--o-acc-hi) 80%,transparent),0 12px 22px -10px rgba(0,0,0,.6)}
-body.orbita.light gt-shell .exercise-detail-hero::before{background:linear-gradient(180deg,#fff,#EFEAE0);box-shadow:inset 0 1px 0 var(--o-acc),0 10px 18px -10px rgba(70,52,20,.4)}
+body.orbita.light gt-shell .exercise-detail-hero::before{background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--text) 8%,var(--card)));box-shadow:inset 0 1px 0 var(--o-acc),0 10px 18px -10px color-mix(in srgb,var(--text) 40%,transparent)}
 
 /* ---------- 14. Catalogo: righe in vetro, stella dei preferiti con scintilla ---------- */
 body.orbita:not(#o) gt-shell .favorite-button{color:var(--o-muted)!important;font-size:20px;transition:transform .38s var(--o-spring)}
@@ -307,7 +305,7 @@ body.orbita:not(#o) gt-shell main .catalog-grid{gap:12px}
 body.orbita:not(#o) gt-shell main .pl-active>.simple-days{order:5}
 body.orbita:not(#o) gt-shell main .pl-active>:is(gt-orbita-deck,.o-coachlink){order:4}
 body.orbita:not(#o) gt-shell main .pl-active>:is(.simple-plan-top,.pl-progress,.pl-actions){background:color-mix(in srgb,var(--card) 58%,rgba(10,20,34,.6))!important;color:var(--o-text)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-body.orbita.light:not(#o) gt-shell main .pl-active>:is(.simple-plan-top,.pl-progress,.pl-actions){background:rgba(255,255,255,.92)!important}
+body.orbita.light:not(#o) gt-shell main .pl-active>:is(.simple-plan-top,.pl-progress,.pl-actions){background:color-mix(in srgb,var(--card) 92%,transparent)!important}
 body.orbita:not(#o) gt-shell main .pl-active>.pl-actions{box-shadow:var(--o-slab-sh)!important}
 body.orbita:not(#o) gt-shell main .pl-active :is(.simple-plan-title,.simple-plan-title strong,.pl-progress-row,.pl-progress-row b){color:var(--o-text)!important}
 body.orbita:not(#o) gt-shell main .pl-active :is(.pl-progress-row small,.pl-progress-row span){color:var(--o-muted)!important}
@@ -370,7 +368,7 @@ body.orbita .x3-boot-logo .o-logo{position:absolute;inset:0;width:100%;height:10
 @keyframes o-lg-in{from{transform:translateY(10px) scale(.92);opacity:0;filter:brightness(.2)}}
 /* pillola del muscolo selezionato nel catalogo: come le altre pillole attive */
 body.orbita:not(#o) gt-shell .catalog-muscle-tabs button.selected{background:var(--o-text)!important;color:var(--o-ink)!important;box-shadow:none!important}
-body.orbita.light:not(#o) gt-shell .catalog-muscle-tabs button.selected{color:#FFFCF4!important}
+body.orbita.light:not(#o) gt-shell .catalog-muscle-tabs button.selected{color:var(--card)!important}
 /* data della seduta più recente nell'Elenco: stessa gemma dei bottoni principali, testo sempre leggibile */
 body.orbita:not(#o) gt-shell .hx3-list .hx3-session:first-of-type .hx3-date{background:linear-gradient(180deg,var(--o-acc-hi),var(--o-acc) 50%,var(--o-acc-lo))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 18px -8px var(--o-glow)!important}
 body.orbita:not(#o) gt-shell .hx3-list .hx3-session:first-of-type .hx3-date :is(strong,small){color:var(--o-ink)!important}
@@ -378,4 +376,27 @@ body.orbita:not(.light):not(#o) gt-shell main a.button.ghost{color:var(--o-acc-t
 /* testo bianco fisso su colore d'accento: illeggibile con gli accenti chiari (es. azzurro). Nel 3D il testo segue l'accento */
 body.orbita:not(#o) .dialog-primary{color:var(--o-ink)!important;border-color:transparent!important;border-radius:999px!important;background:linear-gradient(180deg,var(--o-acc-hi) 0%,var(--o-acc) 46%,var(--o-acc-lo) 100%)!important;box-shadow:var(--o-pri-sh)!important}
 body.orbita:not(#o) .mp-chip.on{color:var(--o-ink)!important;background:linear-gradient(180deg,var(--o-acc-hi),var(--o-acc) 50%,var(--o-acc-lo))!important;border-color:transparent!important}
-body.orbita.light:not(#o) gt-shell :is(button.primary,.su-btn.su-primary):disabled{color:rgba(28,23,14,.5)!important}
+body.orbita.light:not(#o) gt-shell :is(button.primary,.su-btn.su-primary):disabled{color:color-mix(in srgb,var(--text) 50%,transparent)!important}
+
+/* ---------- 17. Dialog di conferma, avvisi e focus ---------- */
+body.orbita :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--o-acc-text);outline-offset:3px}
+body.orbita gt-confirmation-dialog dialog{background:color-mix(in srgb,var(--card) 94%,var(--bg));border:0;box-shadow:var(--o-slab-sh);color:var(--o-text)}
+body.orbita gt-confirmation-dialog .dialog-symbol{border:0;border-radius:50%;background:var(--o-ctl);box-shadow:var(--o-ctl-sh);color:var(--o-acc-text)}
+body.orbita gt-confirmation-dialog dialog.destructive .dialog-symbol{color:var(--o-neg)}
+body.orbita gt-confirmation-dialog .dialog-symbol gt-icon{width:24px;height:24px}
+body.orbita gt-confirmation-dialog .dialog-detail{border:0;background:var(--o-ctl-down);box-shadow:var(--o-well-sh)}
+body.orbita gt-confirmation-dialog .dialog-cancel{border:0;border-radius:999px;background:var(--o-ctl);box-shadow:var(--o-ctl-sh);color:var(--o-text)}
+body.orbita:not(#o) dialog.destructive .dialog-primary{color:var(--o-neg-ink)!important;background:var(--o-neg)!important;box-shadow:none!important}
+body.orbita gt-feedback-popups .feedback-popup{border:0;background:color-mix(in srgb,var(--card) 94%,var(--bg));box-shadow:var(--o-slab-sh);border-radius:22px}
+body.orbita gt-feedback-popups .feedback-icon{border-radius:50%}
+body.orbita.light gt-feedback-popups .feedback-icon{color:#fff}
+body.orbita gt-feedback-popups .feedback-icon gt-icon{width:18px;height:18px}
+body.orbita gt-feedback-popups button gt-icon{width:20px;height:20px}
+body.orbita .su-sheet{background:color-mix(in srgb,var(--card) 94%,var(--bg));border-top:0;box-shadow:var(--o-slab-sh)}
+body.orbita .su-grab{background:color-mix(in srgb,var(--o-text) 25%,transparent)}
+body.orbita .su-sheet-head h2{font-weight:700;letter-spacing:-.03em}
+body.orbita .su-label{font-size:12px;font-weight:650;letter-spacing:.1em;color:var(--o-muted)}
+body.orbita .su-field{border:0;border-radius:16px;background:var(--o-ctl-down);box-shadow:var(--o-well-sh);color:var(--o-text)}
+body.orbita .su-field[aria-invalid=true]{box-shadow:var(--o-well-sh),0 0 0 2px var(--o-neg)}
+body.orbita:not(#o) gt-shell .offline-note{display:flex;align-items:center;gap:8px;min-height:36px;margin:0 0 12px;padding:0;border:0;font-size:13px;line-height:1.4;color:var(--o-warn)}
+body.orbita:not(#o) gt-shell .offline-note::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:currentColor}

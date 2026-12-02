@@ -19,7 +19,7 @@ export const REGIONS: Record<string, Camera> = {
 };
 
 const STARCOL = ['225,240,255', '255,238,214', '196,216,255', '255,250,242', '214,236,255'];
-const GOLD = '176,138,62';
+const DEFAULT_TONE = '176,138,62';
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 const rnd = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
@@ -56,6 +56,8 @@ export interface OrbitaScene {
 export function createOrbitaScene(sky: HTMLCanvasElement, fx: HTMLCanvasElement, initial: OrbitaOptions): OrbitaScene {
   const sx = sky.getContext('2d', { alpha: false })!, fxx = fx.getContext('2d')!;
   let o = initial, light = o.colors.light, acc: [number, number, number] = [13, 217, 255];
+  // Con le palette chiare polvere e luci prendono l'accento scelto, scurito per restare visibile sul bianco.
+  let GOLD = DEFAULT_TONE, TINT = '226,196,130', tone: [number, number, number] = [176, 138, 62];
   const coarse = matchMedia('(pointer: coarse)').matches;
   let DPR = Math.min(coarse ? 2 : 2, devicePixelRatio || 1), VW = 0, VH = 0;
   let stars: Star[] = [], fdust: Dust[] = [], neb: HTMLCanvasElement | null = null, band: HTMLCanvasElement | null = null, galaxy: HTMLCanvasElement | null = null;
@@ -70,8 +72,11 @@ export function createOrbitaScene(sky: HTMLCanvasElement, fx: HTMLCanvasElement,
   let quality = 2, frameSum = 0, frameN = 0, lastFrame = 0, slow = 0;
 
   function readAccent() {
-    const h = light ? '#B08A3E' : o.colors.accent;
+    const h = o.colors.accent;
     acc = /^#[0-9a-f]{6}$/i.test(h) ? [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as [number, number, number] : [13, 217, 255];
+    tone = acc.map((v) => Math.max(70, Math.round(v * .85))) as [number, number, number];
+    GOLD = tone.join(',');
+    TINT = acc.map((v) => Math.round(v * .45 + 255 * .55)).join(',');
   }
 
   function resize() {
@@ -83,7 +88,7 @@ export function createOrbitaScene(sky: HTMLCanvasElement, fx: HTMLCanvasElement,
   }
 
   function build(ratio: number) {
-    const r = rnd(7), bgc = light ? '#F6F4EF' : o.colors.background;
+    const r = rnd(7), bgc = o.colors.background;
     stars = [];
     const n = Math.round(VW * VH / (light ? 2400 : 1300) * (quality ? 1 : .6) * (o.intensity === 'sobria' ? .7 : o.intensity === 'piena' ? 1.25 : 1));
     for (let i = 0; i < n; i++) {
@@ -95,7 +100,7 @@ export function createOrbitaScene(sky: HTMLCanvasElement, fx: HTMLCanvasElement,
     g.fillStyle = bgc; g.fillRect(0, 0, VW, VH);
     const blob = (x: number, y: number, rad: number, col: string) => { const gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, VW, VH); };
     const [ar, ag, ab] = acc;
-    if (light) { blob(VW * .95, VH * .05, VW * .95, 'rgba(226,196,130,.30)'); blob(0, VH * .55, VW * .85, 'rgba(210,190,160,.20)'); }
+    if (light) { blob(VW * .95, VH * .05, VW * .95, `rgba(${TINT},.30)`); blob(0, VH * .55, VW * .85, `rgba(${TINT},.18)`); }
     else { blob(VW * .92, VH * .07, VW * .95, `rgba(${ar},${ag},${ab},.10)`); blob(0, VH * .55, VW * .85, 'rgba(56,40,150,.22)'); blob(VW * .8, VH * .95, VW * .8, `rgba(${ar},${ag},${ab},.06)`); }
     // Grana fine, cotta nello sfondo: non costa nulla per fotogramma.
     const gn = document.createElement('canvas'); gn.width = gn.height = 256;
@@ -111,8 +116,8 @@ export function createOrbitaScene(sky: HTMLCanvasElement, fx: HTMLCanvasElement,
     bg.addColorStop(0, `rgba(${bc},0)`); bg.addColorStop(.5, `rgba(${bc},${light ? .10 : .08})`); bg.addColorStop(1, `rgba(${bc},0)`);
     b.fillStyle = bg; b.fillRect(0, 0, B, B * .5);
     const gauss = () => (r() + r() + r() + r() - 2) / 2;
-    for (let i = 0; i < (light ? 1400 : 2600); i++) { const x = r() * B, y = B * .25 + gauss() * B * .09, a = (.15 + r() * .5) * (light ? .6 : 1); b.fillStyle = light ? `rgba(150,112,46,${a})` : `rgba(${STARCOL[i % 5]},${a})`; const s = r() < .06 ? 1.4 : .7; b.fillRect(x, y, s, s); }
-    for (let i = 0; i < 26; i++) { const x = r() * B, y = B * .25 + gauss() * B * .05, rad = 30 + r() * 90, gr = b.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, light ? 'rgba(120,90,40,.10)' : 'rgba(0,0,0,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); b.fillStyle = gr; b.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
+    for (let i = 0; i < (light ? 1400 : 2600); i++) { const x = r() * B, y = B * .25 + gauss() * B * .09, a = (.15 + r() * .5) * (light ? .6 : 1); b.fillStyle = light ? `rgba(${GOLD},${a})` : `rgba(${STARCOL[i % 5]},${a})`; const s = r() < .06 ? 1.4 : .7; b.fillRect(x, y, s, s); }
+    for (let i = 0; i < 26; i++) { const x = r() * B, y = B * .25 + gauss() * B * .05, rad = 30 + r() * 90, gr = b.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, light ? `rgba(${GOLD},.10)` : 'rgba(0,0,0,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); b.fillStyle = gr; b.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
     buildGalaxy(r, bratio);
     fdust = o.particles ? Array.from({ length: quality ? 14 : 6 }, () => ({ x: r() * VW, y: r() * VH, s: 1.5 + r() * 3, vx: (r() - .5) * .08, vy: -.03 - r() * .06, a: .08 + r() * .12 })) : [];
   }
@@ -123,7 +128,7 @@ export function createOrbitaScene(sky: HTMLCanvasElement, fx: HTMLCanvasElement,
     const g = galaxy.getContext('2d')!; g.setTransform(ratio, 0, 0, ratio, 0, 0);
     const c = Gs / 2, [ar, ag, ab] = acc;
     const core = g.createRadialGradient(c, c, 0, c, c, R * .42);
-    core.addColorStop(0, light ? 'rgba(255,248,230,.95)' : 'rgba(255,246,230,.9)'); core.addColorStop(.12, light ? 'rgba(214,176,100,.55)' : 'rgba(255,225,190,.45)');
+    core.addColorStop(0, light ? 'rgba(255,248,230,.95)' : 'rgba(255,246,230,.9)'); core.addColorStop(.12, light ? `rgba(${TINT},.55)` : 'rgba(255,225,190,.45)');
     core.addColorStop(.6, `rgba(${ar},${ag},${ab},${light ? .10 : .12})`); core.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = core; g.fillRect(0, 0, Gs, Gs);
     g.globalCompositeOperation = light ? 'source-over' : 'lighter';
@@ -132,7 +137,7 @@ export function createOrbitaScene(sky: HTMLCanvasElement, fx: HTMLCanvasElement,
       const halo = r() < .18, t = halo ? Math.pow(r(), .9) : Math.pow(r(), .6), arm = Math.floor(r() * 2), rad = t * R, g1 = (r() + r() + r() - 1.5) / 1.5;
       const spread = halo ? r() * 6.28 : g1 * (.75 * (1 - t) + .32), ang = arm * Math.PI + t * 4.6 + spread;
       const x = c + Math.cos(ang) * rad, y = c + Math.sin(ang) * rad, warm = 1 - t, s = r() < .04 ? 1.6 : .6 + r() * .7;
-      g.fillStyle = light ? `rgba(${Math.round(120 + 60 * warm)},${Math.round(90 + 50 * warm)},${Math.round(40 + 30 * warm)},${.25 + .5 * r()})`
+      g.fillStyle = light ? `rgba(${Math.round(tone[0] * (.75 + .25 * warm))},${Math.round(tone[1] * (.75 + .25 * warm))},${Math.round(tone[2] * (.75 + .25 * warm))},${.25 + .5 * r()})`
         : `rgba(${Math.round(ar + (255 - ar) * warm)},${Math.round(ag + (240 - ag) * warm)},${Math.round(ab + (220 - ab) * warm)},${(.18 + .55 * r()) * (1 - t * .4)})`;
       g.fillRect(x, y, s, s);
     }
@@ -205,7 +210,7 @@ export function createOrbitaScene(sky: HTMLCanvasElement, fx: HTMLCanvasElement,
       s.vx += (L[0] - s.ox) * .07; s.vy += (L[1] - s.oy) * .07; s.vx *= .84; s.vy *= .84; s.ox += s.vx; s.oy += s.vy;
       if (Math.abs(s.ox) + Math.abs(s.oy) > .05 || s.fl > .01) moving = true;
       s.px = x; s.py = y; x += s.ox; y += s.oy;
-      const tw = RM ? 1 : .65 + .35 * Math.sin(k * s.sp + s.tw), a = Math.min(1, s.a * tw * (1 + s.fl * 2.2)), col = light ? '150,112,46' : s.c;
+      const tw = RM ? 1 : .65 + .35 * Math.sin(k * s.sp + s.tw), a = Math.min(1, s.a * tw * (1 + s.fl * 2.2)), col = light ? GOLD : s.c;
       s.fl *= .94;
       if (w >= 0) {
         const e = Math.sin(w * Math.PI), dx = (x - cx) * e * .35 * s.z, dy = (y - cy) * e * .35 * s.z;
