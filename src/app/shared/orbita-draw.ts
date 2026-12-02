@@ -14,8 +14,13 @@ const mix = (a: [number, number, number], b: [number, number, number], t: number
 export function orbitColors(): OrbitColors {
   const cs = getComputedStyle(document.body), V = (n: string) => cs.getPropertyValue(n).trim();
   const light = document.body.classList.contains('light');
-  if (light) return { ACC: '#B08A3E', HI: '#E8D29C', LO: '#8C6A28', MU: '#6B665D', TXT: '#806024', NODE: '#F6F4EF', BG: '#F6F4EF', TRK: '#3A2C10', rgb: [176, 138, 62], light };
-  const acc = V('--accent'), rgb = hexToRgb(acc), bg = V('--bg') || '#02060C', mu = V('--muted') || '#9DB6CB';
+  const acc = V('--accent'), bg = V('--bg') || '#02060C', mu = V('--muted') || '#9DB6CB';
+  if (light) {
+    // Palette chiara: stessi disegni, con l'accento scelto (la variante «testo» resta leggibile sul bianco).
+    const text = V('--accent-text'), rgb = hexToRgb(/^#[0-9a-f]{6}$/i.test(text) ? text : acc), base = hexToRgb(acc);
+    return { ACC: toHex(base), HI: mix(base, [255, 255, 255], .45), LO: mix(base, [0, 0, 0], .15), MU: /^#/.test(mu) ? mu : '#6B665D', TXT: toHex(rgb), NODE: /^#/.test(bg) ? bg : '#F6F4EF', BG: /^#/.test(bg) ? bg : '#F6F4EF', TRK: '#20232B', rgb, light };
+  }
+  const rgb = hexToRgb(acc);
   return {
     ACC: toHex(rgb), HI: mix(rgb, [255, 255, 255], .5), LO: mix(rgb, [0, 0, 0], .2), MU: /^#/.test(mu) ? mu : '#9DB6CB',
     TXT: mix(rgb, [255, 255, 255], .28), NODE: /^#/.test(bg) ? bg : '#02060C', BG: bg, TRK: '#ffffff', rgb, light,
