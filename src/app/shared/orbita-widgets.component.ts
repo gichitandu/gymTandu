@@ -71,8 +71,9 @@ export class OrbitaColumnsComponent {
   readonly geo = computed(() => {
     const vals = this.values().map((v) => v.value), n = Math.max(1, vals.length), W = 320, base = 138, dx = 6, dy = -5;
     const w = Math.max(6, Math.min(16, (W - dx) / n * .55)), gap = n > 1 ? (W - dx - n * w) / (n - 1) : 0;
-    const max = Math.max(1, ...vals), min = Math.min(...vals), lo = Math.max(0, min - (max - min) * .6);
-    const H = (v: number) => v <= 0 ? 2 : 8 + (v - lo) / Math.max(1, max - lo) * 110;
+    // Base a zero: l'altezza è proporzionale al valore, così un +5% non sembra un raddoppio.
+    const max = Math.max(1, ...vals);
+    const H = (v: number) => v <= 0 ? 2 : Math.max(4, v / max * 118);
     const cols = vals.map((v, i) => {
       const h = H(v), x = i * (w + gap), y = base - h, last = i === n - 1;
       return { x, y, h, last, op: last ? 1 : .45 + .45 * i / n, side: `M${x + w},${y} l${dx},${dy} v${h} l${-dx},${-dy}Z`, top: `M${x},${y} l${dx},${dy} h${w} l${-dx},${-dy}Z` };
