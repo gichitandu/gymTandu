@@ -1,5 +1,5 @@
 import { DataSet, localDate } from '../models/domain';
-import { epley, sessionVolume } from './statistics';
+import { epley, personalRecords, sessionVolume } from './statistics';
 
 /**
  * Livello e rango: derivano solo da allenamenti già registrati e si ricalcolano
@@ -110,27 +110,21 @@ export function computeProgression(data: DataSet, today = localDate()): Progress
   for (const e of data.exercises) for (const lift of Object.keys(LIFTS) as (keyof typeof LIFTS)[]) if (LIFTS[lift].test(e.name.trim())) liftOf.set(e.id, lift);
   const liftBest: Record<keyof typeof LIFTS, number> = { bench: 0, squat: 0, deadlift: 0 };
   const liftDate: Partial<Record<keyof typeof LIFTS, string>> = {};
-  const recordDates: string[] = [];
+  const found = personalRecords(data, workouts);
+  const records = found.length;
+  const recordDates = found.map((r) => r.date);
+  const recent: Progression['recent'] = found.map(({ exerciseId, name, date, weight, reps, estimated }) => ({ exerciseId, name, date, weight, reps, estimated })).reverse();
   const best = new Map<string, number>();
-  let records = 0;
-  const recent: Progression['recent'] = [];
-  const names = new Map(data.exercises.map((e) => [e.id, e.name]));
   for (const w of workouts) {
-    const seen = new Map<string, { top: number; weight: number; reps: number }>();
+    const seen = new Map<string, { top: number }>();
     for (const e of byWorkout.get(w.id) ?? []) {
       for (const s of setsByExercise.get(e.id) ?? []) {
         const top = epley(s.weight, s.reps);
-        if (top > (seen.get(e.exerciseId)?.top ?? 0)) seen.set(e.exerciseId, { top, weight: s.weight, reps: s.reps });
+        if (top > (seen.get(e.exerciseId)?.top ?? 0)) seen.set(e.exerciseId, { top });
       }
     }
     for (const [id, set] of seen) {
-      const previous = best.get(id);
-      if (previous !== undefined && set.top > previous + 0.01) {
-        records++;
-        recordDates.push(w.date);
-        recent.unshift({ exerciseId: id, name: names.get(id) ?? 'Esercizio', date: w.date, weight: set.weight, reps: set.reps, estimated: set.top });
-      }
-      if (previous === undefined || set.top > previous) best.set(id, set.top);
+      if (set.top > (best.get(id) ?? 0)) best.set(id, set.top);
       const lift = liftOf.get(id);
       if (lift && set.top > liftBest[lift]) {
         liftBest[lift] = set.top;

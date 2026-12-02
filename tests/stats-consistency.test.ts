@@ -2,7 +2,7 @@ import '@angular/compiler';
 import { describe, expect, it } from 'vitest';
 import { seed } from '../src/app/core/seed';
 import { DataSet, WorkoutLog, WorkoutLogExercise, WorkoutLogSet } from '../src/app/models/domain';
-import { chartSeries, epley, exerciseRecords, isComparableUnit, sessionVolume } from '../src/app/services/statistics';
+import { chartSeries, epley, exerciseRecords, isComparableUnit, personalRecords, sessionVolume } from '../src/app/services/statistics';
 import { buildWorkoutSummary } from '../src/app/services/workout-summary';
 
 // Dati sintetici: nessun archivio reale.
@@ -46,5 +46,40 @@ describe('1RM stimato', () => {
   it('una ripetizione vale il carico, otto ripetizioni usano Epley', () => {
     expect(epley(100, 1)).toBe(100);
     expect(epley(80, 8)).toBeCloseTo(101.3333, 3);
+  });
+});
+
+describe('nuovo record', () => {
+  const history = (rows: Partial<WorkoutLogExercise>[], sets: [number, number][]): DataSet => {
+    const d = seed();
+    d.workouts = sets.map((_, i) => workout('w' + i, `2026-10-${String(i + 1).padStart(2, '0')}`));
+    d.workoutExercises = sets.map((_, i) => ({ ...row('r' + i, 'w' + i), ...(rows[i] ?? {}) }));
+    d.sets = sets.map(([weight, reps], i) => set('s' + i, 'r' + i, weight, reps));
+    return d;
+  };
+
+  it('conta il massimale stimato più alto, non il solo carico', () => {
+    const d = history([], [[80, 8], [85, 5], [82.5, 8], [90, 3], [80, 10]]);
+    expect(personalRecords(d).map((r) => [r.date, r.weight, r.reps])).toEqual([['2026-10-03', 82.5, 8], ['2026-10-05', 80, 10]]);
+  });
+
+  it('la prima seduta fa da riferimento e un valore uguale non è un record', () => {
+    expect(personalRecords(history([], [[80, 5]]))).toEqual([]);
+    expect(personalRecords(history([], [[80, 5], [80, 5]]))).toEqual([]);
+  });
+
+  it('non confronta configurazioni macchina diverse', () => {
+    const d = history([{}, { machineSetup: { machine: 'Altra panca' } }], [[60, 5], [100, 5]]);
+    expect(personalRecords(d)).toEqual([]);
+  });
+
+  it('esclude unità da verificare, serie di riscaldamento e carichi non esterni', () => {
+    const unverified = history([{}, { loadUnit: 'da verificare' }], [[60, 5], [100, 5]]);
+    expect(personalRecords(unverified)).toEqual([]);
+    const bodyweight = history([{ loadMode: 'bodyweight' }, { loadMode: 'bodyweight' }], [[0, 6], [0, 9]]);
+    expect(personalRecords(bodyweight)).toEqual([]);
+    const warmup = history([], [[60, 5], [100, 5]]);
+    warmup.sets[1].kind = 'warmup';
+    expect(personalRecords(warmup)).toEqual([]);
   });
 });

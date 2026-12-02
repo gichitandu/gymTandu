@@ -133,7 +133,7 @@ export interface CoachAiSessionInput {
   unit: string;
   review: CoachReview;
   next: { name: string; target: string; title: string }[];
-  records: { name: string; kind: 'load' | 'reps'; before: number; after: number }[];
+  records: { name: string; kind: 'e1rm' | 'load' | 'reps'; before: number; after: number }[];
   toUnit: (kg: number) => number;
 }
 
@@ -162,7 +162,7 @@ export function coachAiSessionContext(input: CoachAiSessionInput) {
       };
     }),
     muscoli: r.muscles.slice(0, 8).map((muscle) => ({ nome: muscle.name, serieOggi: round(muscle.session), serie7giorni: round(muscle.weekly) })),
-    ...(input.records.length ? { record: input.records.slice(0, 5).map((row) => `${row.name}: ${row.kind === 'load' ? 'carico' : 'ripetizioni'} ${row.kind === 'load' ? round(input.toUnit(row.before)) : row.before} → ${row.kind === 'load' ? round(input.toUnit(row.after)) : row.after}`) } : {}),
+    ...(input.records.length ? { record: input.records.slice(0, 5).map((row) => `${row.name}: ${row.kind === 'reps' ? 'ripetizioni' : row.kind === 'load' ? 'carico' : '1RM stimato'} ${row.kind === 'reps' ? row.before : round(input.toUnit(row.before))} → ${row.kind === 'reps' ? row.after : round(input.toUnit(row.after))}`) } : {}),
     valutazioneCoach: r.insights.slice(0, 8).map((item) => `${item.title}: ${item.text}`),
   };
 }

@@ -8,7 +8,7 @@ import { matchesExercise } from '../services/exercise-search';
 import { NgTemplateOutlet } from '@angular/common';
 import { confirmationForContext } from '../services/confirmation';
 import { Component, computed, HostListener, inject, input, output, signal } from '@angular/core';
-import { epley } from '../services/statistics';
+import { epley, isComparableUnit } from '../services/statistics';
 import { UiSoundService } from '../services/ui-sound';
 import { alertRestEnd } from '../services/rest-alert';
 import { ThemeService } from '../services/theme';
@@ -22,7 +22,7 @@ import { MuscleMapComponent } from './muscle-map.component';
 import { MachineSetupComponent } from './machine-setup.component';
 import { MachinePickerComponent } from './machine-picker.component';
 import { remainingSeconds, formatSeconds } from '../services/rest-clock';
-import { setupSummary,supersetNext } from '../services/training-flow';
+import { setupKey,setupSummary,supersetNext } from '../services/training-flow';
 import { validWorkoutUi,WorkoutResumeService } from '../services/workout-resume';
 import { IconComponent } from './icon.component';
 import { LoadProgressionComponent } from './load-progression.component';
@@ -81,7 +81,7 @@ export class ActiveWorkoutComponent {
  repChoices(){const e=this.selected(),top=Math.max(15,(e?.repsMax??0)+5,(this.reps||0)+2);return Array.from({length:Math.min(40,top)},(_,i)=>i+1);}
  setReps(n:number){this.reps=n;this.inputChanged();}
  /** Miglior massimale stimato (Epley, la formula dell'app) delle sedute concluse su questo esercizio, in kg. */
- readonly best1rm=computed(()=>{const e=this.selected();if(!e||e.loadMode==='bodyweight'||e.loadMode==='assisted')return 0;const d=this.s.data(),done=new Set(d.workouts.filter(w=>w.status==='completed'&&w.id!==e.workoutId).map(w=>w.id));const rows=new Set(d.workoutExercises.filter(r=>r.exerciseId===e.exerciseId&&r.loadMode===e.loadMode&&done.has(r.workoutId)).map(r=>r.id));let best=0;for(const set of d.sets)if(rows.has(set.workoutExerciseId)&&set.completed&&set.kind!=='warmup'&&set.weight>0&&set.reps>0)best=Math.max(best,epley(set.weight,set.reps));return best;});
+ readonly best1rm=computed(()=>{const e=this.selected();if(!e||e.loadMode==='bodyweight'||e.loadMode==='assisted')return 0;const d=this.s.data(),done=new Set(d.workouts.filter(w=>w.status==='completed'&&w.id!==e.workoutId).map(w=>w.id));const rows=new Set(d.workoutExercises.filter(r=>r.exerciseId===e.exerciseId&&r.loadMode===e.loadMode&&done.has(r.workoutId)&&setupKey(r.machineSetup)===setupKey(e.machineSetup)&&isComparableUnit(r.loadUnit)).map(r=>r.id));let best=0;for(const set of d.sets)if(rows.has(set.workoutExerciseId)&&set.completed&&set.kind!=='warmup'&&set.weight>0&&set.reps>0)best=Math.max(best,epley(set.weight,set.reps));return best;});
  dialRatio(){const rows=this.comparison();const best=rows.length?Math.max(...rows.map(row=>this.s.weightInput(row.weight))):0;return best>0&&this.weight>0?Math.min(1,this.weight/best):0;}
 private restWasRunning=false;
  /** Suono a fine recupero: controllato a ogni tick dell'orologio, una sola volta per recupero. */

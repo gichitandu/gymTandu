@@ -2,7 +2,7 @@ import { ThemeService } from '../services/theme';
 import { AthleteLevelComponent } from '../shared/athlete-level.component';
 import { ProfileLinkComponent } from '../shared/profile-link.component';
 import { DESIGN_DIRECTIVES } from '../design/design-directives';
-import {sessionVolume,exerciseRecords} from '../services/statistics';
+import {sessionVolume,exerciseRecords,personalRecords} from '../services/statistics';
 import {TodayService} from '../services/today';
 import {AppFeaturesService} from '../services/app-features';
 import {setupKey} from "../services/training-flow";
@@ -57,8 +57,8 @@ import { ActivatedRoute } from '@angular/router';
       <section class="su-card pg-chart" gtDesign="progress.weeklyChart"><div class="pg-card-head"><h2 gtDesign="progress.weeklyChart.title" gtDesignLabel="progress.weeklyChart.title" gtDesignLabelDefault="Volume per settimana">Volume per settimana</h2><small>{{s.settings().unit}}</small></div>
         <gt-progress-chart initialMetric="weekly" [showFilters]="false" [monthsFilter]="period()>0?period():0" [daysFilter]="period()<0?-period():undefined" [compact]="true" /></section>}
       <div class="su-sec pg-records-head"><h2>Record recenti</h2>@if(recentRecords().length){<small>nel periodo</small>}</div>
-      @if(recentRecords().length){<div class="su-list pg-records">@for(record of recentRecords();track record.exerciseId+record.date){<a class="su-row" [routerLink]="['/esercizio',record.exerciseId]"><gt-exercise-thumb class="su-thumb" [exercise]="s.exercise(record.exerciseId)"/><span class="su-tx"><strong>{{record.name}}</strong><small>{{s.formatWeight(record.weight)}} {{s.settings().unit}} × {{record.reps}} · {{shortDate(record.date)}}</small></span>@if(record.delta>0){<span class="su-badge amber">+{{s.formatWeight(record.delta)}} {{s.settings().unit}}</span>}@else{<span class="su-badge amber"><gt-icon name="trophy"/>Primo</span>}</a>}</div>}
-      @else{<p class="pg-empty pg-records">Qui compariranno i nuovi record quando superi un tuo carico.</p>}
+      @if(recentRecords().length){<div class="su-list pg-records">@for(record of recentRecords();track record.exerciseId+record.date){<a class="su-row" [routerLink]="['/esercizio',record.exerciseId]"><gt-exercise-thumb class="su-thumb" [exercise]="s.exercise(record.exerciseId)"/><span class="su-tx"><strong>{{record.name}}</strong><small>{{s.formatWeight(record.weight)}} {{s.settings().unit}} × {{record.reps}} · {{shortDate(record.date)}}</small></span><span class="su-badge amber">1RM +{{s.formatWeight(record.delta)}} {{s.settings().unit}}</span></a>}</div>}
+      @else{<p class="pg-empty pg-records">Qui compariranno i nuovi record quando superi il tuo 1RM stimato.</p>}
       <div class="su-sec pg-muscles-head"><h2>Muscoli allenati</h2><a routerLink="/focus-muscolare">Mappa<gt-icon name="chevron-right"/></a></div>
       <a class="su-card pg-muscles" routerLink="/focus-muscolare" aria-label="Apri la mappa muscolare">
         <span class="pg-figure" aria-hidden="true"><img src="/training/figures/muscle-front-v2.png" alt="" loading="lazy"/></span>
@@ -123,16 +123,10 @@ export class ProgressComponent {
   compactUnit(value:number){return value>=10000?(this.s.settings().unit==='kg'?'t':'k'+this.s.settings().unit):this.s.settings().unit;}
   shortDate(date:string){return new Date(date+'T12:00:00').toLocaleDateString('it-IT',{day:'numeric',month:'short'});}
   planDone(planId:string){return this.s.completed().filter(w=>w.planId===planId).length;}
-  /** Nuovi record nel periodo: serie con il carico più alto mai registrato per quell'esercizio (stessa modalità di carico). */
+  /** Nuovi record nel periodo: stessa definizione del livello e del riepilogo (massimale stimato). */
   recentRecords=computed(()=>{
-    const data=this.s.data(),done=data.workouts.filter(w=>w.status==='completed').sort((a,b)=>a.date.localeCompare(b.date)||(a.endedAt||'').localeCompare(b.endedAt||''));
-    const best=new Map<string,number>(),out:{exerciseId:string;name:string;weight:number;reps:number;delta:number;date:string}[]=[],from=this.cutoff();
-    for(const w of done){for(const row of data.workoutExercises.filter(r=>r.workoutId===w.id&&r.loadMode==='external')){
-      const sets=data.sets.filter(set=>set.workoutExerciseId===row.id&&set.completed&&set.kind!=='warmup'&&set.weight>0);if(!sets.length)continue;
-      const top=[...sets].sort((a,b)=>b.weight-a.weight||b.reps-a.reps)[0],previous=best.get(row.exerciseId);
-      if(previous===undefined||top.weight>previous){if((!from||w.date>=from)&&previous!==undefined)out.push({exerciseId:row.exerciseId,name:row.name,weight:top.weight,reps:top.reps,delta:top.weight-previous,date:w.date});best.set(row.exerciseId,top.weight);}
-    }}
-    return out.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
+    const from=this.cutoff();
+    return personalRecords(this.s.data()).filter(record=>!from||record.date>=from).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4).map(record=>({...record,delta:record.estimated-record.previous}));
   });
   muscleTop=computed(()=>muscleWork(this.s.data(),this.cutoff()||'0000-01-01',this.today).filter(group=>group.sets>0&&group.id!=='unmapped').slice(0,5));
   muscleMax=computed(()=>Math.max(1,...this.muscleTop().map(group=>group.sets)));

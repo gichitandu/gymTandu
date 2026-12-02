@@ -21,6 +21,50 @@ export function sessionVolume(data: DataSet, w: WorkoutLog): number {
   for(const set of data.sets)if(ids.has(set.workoutExerciseId)&&set.completed&&set.kind!=='warmup')total+=set.weight*set.reps;
   return total;
 }
+export interface PersonalRecord {
+  workoutId: string;
+  date: string;
+  exerciseId: string;
+  name: string;
+  /** Serie con il massimale stimato più alto della seduta. */
+  weight: number;
+  reps: number;
+  estimated: number;
+  /** Massimale stimato migliore delle sedute precedenti. */
+  previous: number;
+}
+/**
+ * Unica definizione di «nuovo record»: la seduta supera di oltre 0,01 il massimale stimato (Epley)
+ * di tutte le precedenti per lo stesso esercizio e la stessa configurazione macchina, con carico esterno
+ * e unità confrontabile.
+ * La prima seduta di un esercizio fa da riferimento e non è un record.
+ */
+export function personalRecords(data: DataSet, workouts: WorkoutLog[] = data.workouts.filter((w) => w.status === "completed")): PersonalRecord[] {
+  const ordered = [...workouts].sort((a, b) => a.date.localeCompare(b.date) || (a.startedAt || "").localeCompare(b.startedAt || ""));
+  const setsByRow = new Map<string, WorkoutLogSet[]>();
+  for (const set of data.sets) if (set.completed && set.kind !== "warmup") (setsByRow.get(set.workoutExerciseId) ?? setsByRow.set(set.workoutExerciseId, []).get(set.workoutExerciseId)!).push(set);
+  const rowsByWorkout = new Map<string, typeof data.workoutExercises>();
+  for (const row of data.workoutExercises) if (row.loadMode === "external" && isComparableUnit(row.loadUnit)) (rowsByWorkout.get(row.workoutId) ?? rowsByWorkout.set(row.workoutId, []).get(row.workoutId)!).push(row);
+  const names = new Map((data.exercises ?? []).map((e) => [e.id, e.name]));
+  const best = new Map<string, number>();
+  const found: PersonalRecord[] = [];
+  for (const workout of ordered) {
+    const top = new Map<string, { exerciseId: string; estimated: number; weight: number; reps: number; name: string }>();
+    for (const row of rowsByWorkout.get(workout.id) ?? []) {
+      for (const set of setsByRow.get(row.id) ?? []) {
+        const estimated = epley(set.weight, set.reps);
+        const key = `${row.exerciseId}|${setupKey(row.machineSetup)}`;
+        if (estimated > (top.get(key)?.estimated ?? 0)) top.set(key, { exerciseId: row.exerciseId, estimated, weight: set.weight, reps: set.reps, name: row.name });
+      }
+    }
+    for (const [key, set] of top) {
+      const previous = best.get(key);
+      if (previous !== undefined && set.estimated > previous + 0.01) found.push({ workoutId: workout.id, date: workout.date, exerciseId: set.exerciseId, name: names.get(set.exerciseId) ?? set.name, weight: set.weight, reps: set.reps, estimated: set.estimated, previous });
+      if (previous === undefined || set.estimated > previous) best.set(key, set.estimated);
+    }
+  }
+  return found;
+}
 export function exerciseRecords(data: DataSet, id: string,machine?:string) {
   const mode = data.exercises.find((e) => e.id === id)?.loadMode;
   const rows = data.workoutExercises.filter(
