@@ -29,9 +29,9 @@ pubblicazione del tema a tutti); **non verificabile** = dipende da funzioni atti
 | Pasti | `/alimentazione` | non verificabile |
 | Profilo e Impostazioni, pannelli | `/profilo` | fatta |
 | Tema e colori | pannello Tema del Profilo | solo testi/tocco |
-| Login, accesso, registrazione | schermata di accesso | **non toccata** |
-| Account e sicurezza, Backup e ripristino | pannelli del Profilo | **non toccata** |
-| Utenti, Registro, Design Studio | `/utenti`, `/registro`, `/design-studio` | **non toccata** |
+| Login, accesso, registrazione | schermata di accesso | solo testi/tocco (verificata a 390 e 320px; logica invariata) |
+| Account e sicurezza, Backup e ripristino | pannelli del Profilo | **non toccata** (nessuna approvazione) |
+| Utenti, Registro, Design Studio | `/utenti`, `/registro`, `/design-studio` | solo testi/tocco, **non verificata a vista** (accessibile solo a Super Admin) |
 
 ## Componenti, funzioni e token condivisi creati
 
@@ -61,7 +61,8 @@ Nessuna modifica a schema dati, formato di backup/sync, revisioni o API.
 
 - Il testo non segue la dimensione di sistema di iOS (il tema usa pixel): non è stato affrontato.
 - Gli errori GT-14 e GT-19 (raggio negativo su canvas) hanno solo una mitigazione, la causa non è stata trovata.
-- GT-15 (notifica push a schermo bloccato), GT-16 («Esci» senza conferma) e GT-17 (etichetta «OGGI») restano aperti.
+- GT-15 (notifica push a schermo bloccato) e GT-17 (etichetta «OGGI») restano aperti. GT-16: «Esci dall'app» nella
+  panoramica del Profilo ora chiede conferma (da verificare dopo la pubblicazione).
 - Il crash entrando nella gestione esercizi (GT-20) ha una causa probabile corretta (liste a pagine, niente
   sfocatura per riga) da confermare sul dispositivo dopo la pubblicazione.
 - Tecnico: ~1.377 `!important` e 20 fogli CSS globali sempre caricati non sono stati ridotti.
