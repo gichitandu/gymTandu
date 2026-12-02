@@ -151,6 +151,18 @@ export const ELEGANT_THEME_PRESETS: readonly ThemePalette[] = [
     finish: "mono",
   },
   {
+    id: "blu-notte",
+    name: "Blu notte",
+    background: "#05090F",
+    card: "#0C1522",
+    accent: "#DCE6F7",
+    text: "#F2F5FA",
+    muted: "#9AA6BA",
+    buttonText: "#07101F",
+    tone: "dark",
+    finish: "mono",
+  },
+  {
     id: "bianco",
     name: "Bianco",
     background: "#F7F6F3",

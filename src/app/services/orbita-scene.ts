@@ -5,7 +5,7 @@ import { safeRadius } from '../shared/canvas-safe';
  * ed effetti in primo piano (onda al tocco, scia, buco nero, supernova, comete, scintille).
  * Nessuno stato Angular: riceve colori e opzioni e disegna fuori dalla change detection.
  */
-export interface OrbitaColors { background: string; accent: string; light: boolean; }
+export interface OrbitaColors { background: string; accent: string; light: boolean; /** Palette Nero: stelle, nebulose e polvere senza dominante blu. */ neutral?: boolean; }
 export interface OrbitaOptions { colors: OrbitaColors; reducedMotion: boolean; particles: boolean; intensity: 'sobria' | 'standard' | 'piena'; }
 export interface Camera { x: number; y: number; s: number; r: number; }
 
@@ -19,7 +19,8 @@ export const REGIONS: Record<string, Camera> = {
   storico: { x: .7, y: .7, s: .95, r: -.3 }, servizio: { x: .4, y: .9, s: .75, r: .6 },
 };
 
-const STARCOL = ['225,240,255', '255,238,214', '196,216,255', '255,250,242', '214,236,255'];
+const STARCOL_COOL = ['225,240,255', '255,238,214', '196,216,255', '255,250,242', '214,236,255'];
+const STARCOL_NEUTRAL = ['245,245,246', '255,250,242', '236,236,240', '255,255,255', '240,240,242'];
 const DEFAULT_TONE = '176,138,62';
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 const rnd = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
@@ -56,7 +57,7 @@ export interface OrbitaScene {
 
 export function createOrbitaScene(sky: HTMLCanvasElement, fx: HTMLCanvasElement, initial: OrbitaOptions): OrbitaScene {
   const sx = sky.getContext('2d', { alpha: false })!, fxx = fx.getContext('2d')!;
-  let o = initial, light = o.colors.light, acc: [number, number, number] = [13, 217, 255];
+  let o = initial, light = o.colors.light, neutral = !!o.colors.neutral && !light, STARCOL = neutral ? STARCOL_NEUTRAL : STARCOL_COOL, acc: [number, number, number] = [13, 217, 255];
   // Con le palette chiare polvere e luci prendono l'accento scelto, scurito per restare visibile sul bianco.
   let GOLD = DEFAULT_TONE, TINT = '226,196,130', tone: [number, number, number] = [176, 138, 62];
   const coarse = matchMedia('(pointer: coarse)').matches;
@@ -73,6 +74,7 @@ export function createOrbitaScene(sky: HTMLCanvasElement, fx: HTMLCanvasElement,
   let quality = 2, frameSum = 0, frameN = 0, lastFrame = 0, slow = 0;
 
   function readAccent() {
+    neutral = !!o.colors.neutral && !light; STARCOL = neutral ? STARCOL_NEUTRAL : STARCOL_COOL;
     const h = o.colors.accent;
     acc = /^#[0-9a-f]{6}$/i.test(h) ? [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as [number, number, number] : [13, 217, 255];
     tone = acc.map((v) => Math.max(70, Math.round(v * .85))) as [number, number, number];
@@ -102,7 +104,7 @@ export function createOrbitaScene(sky: HTMLCanvasElement, fx: HTMLCanvasElement,
     const blob = (x: number, y: number, rad: number, col: string) => { const gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, VW, VH); };
     const [ar, ag, ab] = acc;
     if (light) { blob(VW * .95, VH * .05, VW * .95, `rgba(${TINT},.30)`); blob(0, VH * .55, VW * .85, `rgba(${TINT},.18)`); }
-    else { blob(VW * .92, VH * .07, VW * .95, `rgba(${ar},${ag},${ab},.10)`); blob(0, VH * .55, VW * .85, 'rgba(56,40,150,.22)'); blob(VW * .8, VH * .95, VW * .8, `rgba(${ar},${ag},${ab},.06)`); }
+    else { blob(VW * .92, VH * .07, VW * .95, `rgba(${ar},${ag},${ab},.10)`); blob(0, VH * .55, VW * .85, neutral ? 'rgba(255,255,255,.025)' : 'rgba(56,40,150,.22)'); blob(VW * .8, VH * .95, VW * .8, `rgba(${ar},${ag},${ab},.06)`); }
     // Grana fine, cotta nello sfondo: non costa nulla per fotogramma.
     const gn = document.createElement('canvas'); gn.width = gn.height = 256;
     const gc = gn.getContext('2d')!, d = gc.createImageData(256, 256), rr = rnd(3);
@@ -113,7 +115,7 @@ export function createOrbitaScene(sky: HTMLCanvasElement, fx: HTMLCanvasElement,
     const bratio = Math.min(ratio, 1.5), B = Math.hypot(VW, VH) * 1.4;
     band = document.createElement('canvas'); band.width = Math.round(B * bratio); band.height = Math.round(B * .5 * bratio);
     const b = band.getContext('2d')!; b.setTransform(bratio, 0, 0, bratio, 0, 0);
-    const bc = light ? GOLD : '150,190,255', bg = b.createLinearGradient(0, 0, 0, B * .5);
+    const bc = light ? GOLD : neutral ? '235,235,238' : '150,190,255', bg = b.createLinearGradient(0, 0, 0, B * .5);
     bg.addColorStop(0, `rgba(${bc},0)`); bg.addColorStop(.5, `rgba(${bc},${light ? .10 : .08})`); bg.addColorStop(1, `rgba(${bc},0)`);
     b.fillStyle = bg; b.fillRect(0, 0, B, B * .5);
     const gauss = () => (r() + r() + r() + r() - 2) / 2;
@@ -228,7 +230,7 @@ export function createOrbitaScene(sky: HTMLCanvasElement, fx: HTMLCanvasElement,
       d.x += d.vx - vx * .02; d.y += d.vy - vy * .02;
       if (d.x < -20) d.x += VW + 40; if (d.x > VW + 20) d.x -= VW + 40; if (d.y < -20) d.y += VH + 40; if (d.y > VH + 20) d.y -= VH + 40;
       const gr = sx.createRadialGradient(d.x, d.y, 0, d.x, d.y, d.s * 3);
-      gr.addColorStop(0, light ? `rgba(${GOLD},${d.a})` : `rgba(200,235,255,${d.a})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      gr.addColorStop(0, light ? `rgba(${GOLD},${d.a})` : (neutral ? `rgba(240,240,244,${d.a})` : `rgba(200,235,255,${d.a})`)); gr.addColorStop(1, 'rgba(0,0,0,0)');
       sx.fillStyle = gr; sx.fillRect(d.x - d.s * 3, d.y - d.s * 3, d.s * 6, d.s * 6);
     }
     // Stella cadente rara, mai durante la seduta
@@ -313,7 +315,7 @@ export function createOrbitaScene(sky: HTMLCanvasElement, fx: HTMLCanvasElement,
       p.x += p.vx; p.y += p.vy;
       if (p.dust) { p.vx *= .99; p.vy *= .985; } else { p.vx *= .94; p.vy = p.vy * .94 + .05; }
       p.life -= p.decay ?? .02; if (p.life <= 0) return false;
-      fxx.fillStyle = p.dust ? (light ? `rgba(${GOLD},${p.life * .55})` : `rgba(220,240,255,${p.life * .5})`) : `rgba(${r},${g},${b},${p.life})`;
+      fxx.fillStyle = p.dust ? (light ? `rgba(${GOLD},${p.life * .55})` : (neutral ? `rgba(244,244,246,${p.life * .5})` : `rgba(220,240,255,${p.life * .5})`)) : `rgba(${r},${g},${b},${p.life})`;
       fxx.beginPath(); fxx.arc(p.x, p.y, safeRadius(p.s * (p.dust ? 1 : p.life)), 0, 7); fxx.fill();
       if (!p.dust) { fxx.fillStyle = `rgba(255,255,255,${p.life * .8})`; fxx.beginPath(); fxx.arc(p.x, p.y, safeRadius(p.s * .4 * p.life), 0, 7); fxx.fill(); }
       return true;
@@ -328,7 +330,7 @@ export function createOrbitaScene(sky: HTMLCanvasElement, fx: HTMLCanvasElement,
 
   return {
     update(next) {
-      const rebuild = next.colors.light !== o.colors.light || next.colors.accent !== o.colors.accent || next.colors.background !== o.colors.background || next.intensity !== o.intensity || next.particles !== o.particles;
+      const rebuild = next.colors.light !== o.colors.light || !!next.colors.neutral !== !!o.colors.neutral || next.colors.accent !== o.colors.accent || next.colors.background !== o.colors.background || next.intensity !== o.intensity || next.particles !== o.particles;
       o = next; light = o.colors.light; readAccent();
       if (rebuild) resize(); else wake();
     },

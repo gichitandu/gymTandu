@@ -68,7 +68,7 @@ it("preserves the original blue/violet records and lists them first without dupl
     THEME_PALETTES.length,
   );
   // 23 palette storiche più Cobalto, aggiunta per lo stile «Rimodernizzato».
-  expect(THEME_PALETTES).toHaveLength(24);
+  expect(THEME_PALETTES).toHaveLength(25);
   expect(FACTORY_PRESETS).toHaveLength(12);
 });
 

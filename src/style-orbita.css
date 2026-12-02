@@ -12,18 +12,23 @@ body.orbita{
  --o-acc-lo:color-mix(in srgb,var(--accent) 80%,#000);
  --o-acc-text:color-mix(in srgb,var(--accent) 72%,#fff);
  --o-text:var(--text);--o-muted:var(--muted);
- --o-ink:color-mix(in srgb,var(--bg) 70%,#03141F);--o-deep:var(--o-ink);
+ --o-t1:rgba(18,34,54,.5);--o-t2:rgba(8,16,28,.6);--o-t-dock:rgba(10,20,34,.84);--o-t-plan:rgba(10,20,34,.6);--o-t-base:#03141F;--o-t-well:#0A1422;
+ --o-ink:color-mix(in srgb,var(--bg) 70%,var(--o-t-base));--o-deep:var(--o-ink);
  --o-pos:#6FE3B0;--o-warn:#E8A54B;--o-neg:var(--danger,#FF8E99);--o-neg-ink:#2A0912;
- --o-slab:linear-gradient(180deg,color-mix(in srgb,var(--card) 62%,rgba(18,34,54,.5)),color-mix(in srgb,var(--bg) 70%,rgba(8,16,28,.6)));
+ --o-slab:linear-gradient(180deg,color-mix(in srgb,var(--card) 62%,var(--o-t1)),color-mix(in srgb,var(--bg) 70%,var(--o-t2)));
  --o-slab-sh:0 1px 0 rgba(255,255,255,.08) inset,0 0 0 1px rgba(255,255,255,.05),10px 30px 60px -30px #000;
  --o-rim:rgba(255,255,255,.45);--o-line:rgba(255,255,255,.07);
  --o-ctl:rgba(255,255,255,.05);--o-ctl-sh:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.06);
  --o-ctl-on:rgba(255,255,255,.09);
  --o-ctl-down:rgba(0,0,0,.25);--o-well-sh:inset 0 1px 3px rgba(0,0,0,.3),inset 0 0 0 1px rgba(255,255,255,.05);
  --o-glow:color-mix(in srgb,var(--accent) 75%,transparent);--o-trk:255,255,255;--o-node:var(--bg);
- --o-dock:color-mix(in srgb,var(--card) 70%,rgba(10,20,34,.84));
+ --o-dock:color-mix(in srgb,var(--card) 70%,var(--o-t-dock));
  --o-pri-sh:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 6px rgba(0,0,0,.16),0 14px 30px -16px var(--o-glow),0 2px 6px -2px rgba(0,0,0,.45);
  --o-spring:cubic-bezier(.3,1.7,.5,1);--o-out:cubic-bezier(.16,1,.3,1);
+}
+/* Nero vero: nessuna dominante blu in vetri, barra e pozzetti («Blu notte» conserva le tinte blu) */
+body.orbita[data-theme-palette="nero"]:not(.light){
+ --o-t1:rgba(22,22,24,.55);--o-t2:rgba(5,5,6,.7);--o-t-dock:rgba(6,6,7,.9);--o-t-plan:rgba(6,6,7,.7);--o-t-base:#050505;--o-t-well:#050505;
 }
 /* Palette chiare: superfici bianche in vetro, accento e testi della palette scelta */
 body.orbita.light{
@@ -123,7 +128,7 @@ body.orbita:not(#o) gt-shell main :is(input[type=search],.su-search,.catalog-sea
   position:fixed!important;left:max(16px,calc(50% - 199px))!important;right:max(16px,calc(50% - 199px))!important;
   bottom:calc(16px + env(safe-area-inset-bottom,0px))!important;inset-block-end:calc(16px + env(safe-area-inset-bottom,0px))!important;top:auto!important;
   width:auto!important;max-width:none;height:68px!important;padding:6px!important;gap:0!important;border:0!important;border-radius:999px!important;
-  background:color-mix(in srgb,var(--card) 55%,color-mix(in srgb,var(--bg) 90%,#0A1422))!important;box-shadow:var(--o-slab-sh)!important;
+  background:color-mix(in srgb,var(--card) 55%,color-mix(in srgb,var(--bg) 90%,var(--o-t-well)))!important;box-shadow:var(--o-slab-sh)!important;
   transform:translate3d(0,0,0)!important;
  }
  body.orbita.light:not(#o) gt-shell .bottom-nav{background:color-mix(in srgb,var(--card) 96%,transparent)!important}
@@ -304,7 +309,7 @@ body.orbita:not(#o) gt-shell main .catalog-grid{gap:12px}
 /* ---------- 15. Schede: scheda attiva in vetro, mazzo di sedute ---------- */
 body.orbita:not(#o) gt-shell main .pl-active>.simple-days{order:5}
 body.orbita:not(#o) gt-shell main .pl-active>:is(gt-orbita-deck,.o-coachlink){order:4}
-body.orbita:not(#o) gt-shell main .pl-active>:is(.simple-plan-top,.pl-progress,.pl-actions){background:color-mix(in srgb,var(--card) 58%,rgba(10,20,34,.6))!important;color:var(--o-text)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+body.orbita:not(#o) gt-shell main .pl-active>:is(.simple-plan-top,.pl-progress,.pl-actions){background:color-mix(in srgb,var(--card) 58%,var(--o-t-plan))!important;color:var(--o-text)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 body.orbita.light:not(#o) gt-shell main .pl-active>:is(.simple-plan-top,.pl-progress,.pl-actions){background:color-mix(in srgb,var(--card) 92%,transparent)!important}
 body.orbita:not(#o) gt-shell main .pl-active>.pl-actions{box-shadow:var(--o-slab-sh)!important}
 body.orbita:not(#o) gt-shell main .pl-active :is(.simple-plan-title,.simple-plan-title strong,.pl-progress-row,.pl-progress-row b){color:var(--o-text)!important}

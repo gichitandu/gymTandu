@@ -127,7 +127,7 @@ export class ImmersiveService {
       const value = style.getPropertyValue(name).trim();
       return /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback;
     };
-    return { background: read('--bg', '#02060C'), accent: read('--accent', '#0DD9FF'), light: document.body.classList.contains('light') };
+    return { background: read('--bg', '#02060C'), accent: read('--accent', '#0DD9FF'), light: document.body.classList.contains('light'), neutral: document.body.dataset['themePalette'] === 'nero' };
   }
 
   private options() {
