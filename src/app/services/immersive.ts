@@ -2,7 +2,8 @@ import { DestroyRef, Injectable, NgZone, effect, inject, signal, untracked } fro
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { ThemeService } from './theme';
 import { isHubUrl } from '../hub/hub-access';
-import type { ImmersiveScene, SceneColors, SceneIntensity } from './immersive-scene';
+import type { OrbitaColors, OrbitaScene } from './orbita-scene';
+export type SceneIntensity = 'sobria' | 'standard' | 'piena';
 
 /** Preferenze dell'esperienza immersiva: legate al dispositivo, perché dipendono dalle sue prestazioni. */
 export interface ImmersiveSettings {
@@ -31,16 +32,36 @@ export function readImmersiveSettings(raw: string | null): ImmersiveSettings {
   }
 }
 
-const TRAIL: Record<SceneIntensity, { life: number; width: number; glow: number }> = {
-  sobria: { life: 170, width: 2.2, glow: 0.7 },
-  standard: { life: 240, width: 3, glow: 1 },
-  piena: { life: 320, width: 3.8, glow: 1.3 },
-};
-/** Zone in cui particelle e scia non compaiono mai: campi e registrazione delle serie. */
+/** Zone in cui scia e buco nero non compaiono mai: campi, bottoni, link e registrazione delle serie. */
 const QUIET = 'input,textarea,select,[contenteditable],gt-active-workout,[data-fx-quiet],dialog[open]';
+const INTERACTIVE = QUIET + ',button,a,label,summary,[role=button],[role=tab],[role=slider],[tabindex]:not([tabindex="-1"]),mat-slider,canvas[data-fx-own]';
+/** Pulsanti principali: al tocco liberano scintille dal cerchio d'azione. */
+const PRIMARY = '.su-primary,.x3-pri,.o-pri,button.primary,.entry-primary';
+
+/** Regione della galassia per ogni pagina dell'app. */
+export function sceneRegion(url: string): string {
+  const path = (url || '/').split(/[?#]/, 1)[0] || '/';
+  if (path === '/') return 'home';
+  if (/^\/sessione/.test(path)) return 'seduta';
+  if (/^\/(piani|piano\/|importa-excel|gruppo)/.test(path)) return 'schede';
+  if (/^\/anteprima-allenamento/.test(path)) return 'esercizio';
+  if (/^\/catalogo/.test(path)) return 'catalogo';
+  if (/^\/esercizio\//.test(path)) return 'esercizio';
+  if (/^\/calendario/.test(path)) return 'calendario';
+  if (/^\/(allenamenti|recupera-allenamenti)/.test(path)) return 'storico';
+  if (/^\/progressi/.test(path)) return 'progressi';
+  if (/^\/universo/.test(path)) return 'universo';
+  if (/^\/(analisi|focus-muscolare)/.test(path)) return 'analisi';
+  if (/^\/recupero/.test(path)) return 'benessere';
+  if (/^\/coach/.test(path)) return 'coach';
+  if (/^\/riepilogo\//.test(path)) return 'riepilogo';
+  if (/^\/alimentazione/.test(path)) return 'pasti';
+  if (/^\/profilo/.test(path)) return 'profilo';
+  return 'servizio';
+}
 
 /**
- * Sfondo spaziale, scia del puntatore e impulso al tocco dello stile «3D».
+ * Scena «Orbita» dello stile 3D: sfondo galattico, scia, onde, buco nero e comete.
  * Tutto gira fuori dalla change detection di Angular e si ferma quando la pagina non è visibile.
  */
 @Injectable({ providedIn: 'root' })
@@ -53,28 +74,38 @@ export class ImmersiveService {
   /** GT Hub e GT Garage hanno la propria cornice: lo stile 3D vale solo per GymTrack. */
   private readonly gym = signal(true);
   readonly reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  private scene: ImmersiveScene | null = null;
+  private scene: OrbitaScene | null = null;
   private loading: Promise<void> | null = null;
   private sceneCanvas: HTMLCanvasElement | null = null;
   private fxCanvas: HTMLCanvasElement | null = null;
-  private fx: CanvasRenderingContext2D | null = null;
-  private trail: { x: number; y: number; t: number }[] = [];
-  private pulses: { x: number; y: number; t: number; a: number }[] = [];
-  private fxFrame = 0;
   private focus = false;
-  private accent: [number, number, number] = [111, 166, 255];
+  private region = 'home';
   private listening = false;
+  private navFrom: DOMRect | null = null;
+  private topbar: HTMLElement | null = null;
 
   constructor() {
     if (typeof document === 'undefined') return;
     effect(() => {
       const on = this.theme.config().style === '3d' && this.gym(), settings = this.settings();
       this.theme.systemLight();
+      this.theme.config();
       untracked(() => this.sync(on, settings));
     });
     this.router?.events.subscribe((event) => {
-      if (event instanceof NavigationStart && event.url.startsWith('/sessione') && !this.focus && this.scene) { this.scene.warp(); this.flash(); }
-      if (event instanceof NavigationEnd) { this.gym.set(!isHubUrl(event.urlAfterRedirects)); this.setFocus(event.urlAfterRedirects.startsWith('/sessione')); }
+      if (event instanceof NavigationStart) {
+        this.navFrom = this.navIcon()?.getBoundingClientRect() ?? null;
+        if (event.url.startsWith('/sessione') && !this.focus && this.scene) this.scene.warp();
+      }
+      if (event instanceof NavigationEnd) {
+        const url = event.urlAfterRedirects;
+        this.gym.set(!isHubUrl(url));
+        this.setFocus(url.startsWith('/sessione'));
+        this.region = sceneRegion(url);
+        this.scene?.region(this.region);
+        this.navComet();
+        setTimeout(() => this.paintTopbar(), 60);
+      }
     });
     inject(DestroyRef).onDestroy(() => this.stop());
   }
@@ -89,45 +120,89 @@ export class ImmersiveService {
     try { return readImmersiveSettings(localStorage.getItem(IMMERSIVE_SETTINGS_KEY)); } catch { return { ...DEFAULT_IMMERSIVE }; }
   }
 
-  private colors(): SceneColors {
+  private colors(): OrbitaColors {
     const style = getComputedStyle(document.body);
     const read = (name: string, fallback: string) => {
       const value = style.getPropertyValue(name).trim();
       return /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback;
     };
-    return { background: read('--bg', '#060A12'), accent: read('--accent', '#6FA6FF'), text: read('--text', '#E8EDF5'), light: document.body.classList.contains('light') };
+    return { background: read('--bg', '#02060C'), accent: read('--accent', '#0DD9FF'), light: document.body.classList.contains('light') };
+  }
+
+  private options() {
+    const s = this.settings();
+    return { colors: this.colors(), reducedMotion: this.reducedMotion, particles: s.particles, intensity: s.intensity };
   }
 
   private sync(on: boolean, settings: ImmersiveSettings) {
     this.active.set(on);
+    document.body.classList.toggle('orbita', on);
     document.body.classList.toggle('immersive-space', on && settings.background);
     if (!on) { this.stop(); return; }
     this.zone.runOutsideAngular(() => {
       this.listen();
       this.boot();
-      const colors = this.colors();
-      this.accent = [1, 3, 5].map((i) => parseInt(colors.accent.slice(i, i + 2), 16)) as [number, number, number];
       if (!settings.background) { this.disposeScene(); return; }
-      const options = { colors, intensity: settings.intensity, particles: settings.particles, reducedMotion: this.reducedMotion, small: innerWidth < 760 || matchMedia('(pointer: coarse)').matches };
-      if (this.scene) { this.scene.update(options); return; }
-      if (this.loading) return;
-      const canvas = this.sceneCanvas ?? Object.assign(document.createElement('canvas'), { className: 'gt-space' });
-      canvas.setAttribute('aria-hidden', 'true');
-      this.sceneCanvas = canvas;
-      if (!canvas.isConnected) document.body.prepend(canvas);
-      this.loading = import('./immersive-scene').then(({ createImmersiveScene }) => {
-        this.loading = null;
+      // i colori del tema vengono applicati al body in modo sincrono: si leggono al fotogramma dopo
+      requestAnimationFrame(() => {
         if (!this.active() || !this.settings().background) return;
-        try {
-          this.scene = createImmersiveScene(canvas, { ...options, colors: this.colors() });
-          this.scene.setFocus(this.focus);
-          document.body.classList.remove('immersive-fallback');
-        } catch {
-          // WebGL non disponibile: resta lo sfondo CSS leggero.
-          document.body.classList.add('immersive-fallback');
-        }
-      }).catch(() => { this.loading = null; document.body.classList.add('immersive-fallback'); });
+        if (this.scene) { this.scene.update(this.options()); return; }
+        if (this.loading) return;
+        const sky = this.sceneCanvas ?? Object.assign(document.createElement('canvas'), { className: 'gt-space' });
+        const fx = this.fxCanvas ?? Object.assign(document.createElement('canvas'), { className: 'gt-trail' });
+        for (const c of [sky, fx]) c.setAttribute('aria-hidden', 'true');
+        this.sceneCanvas = sky; this.fxCanvas = fx;
+        if (!sky.isConnected) document.body.prepend(sky);
+        if (!fx.isConnected) document.body.append(fx);
+        this.loading = import('./orbita-scene').then(({ createOrbitaScene }) => {
+          this.loading = null;
+          if (!this.active() || !this.settings().background) return;
+          try {
+            this.scene = createOrbitaScene(sky, fx, this.options());
+            this.scene.region(this.region);
+            this.scene.setFocus(this.focus);
+            document.body.classList.remove('immersive-fallback');
+          } catch {
+            document.body.classList.add('immersive-fallback');
+          }
+        }).catch(() => { this.loading = null; document.body.classList.add('immersive-fallback'); });
+      });
     });
+  }
+
+  // ---------- Effetti richiamabili dalle pagine (no-op fuori dallo stile 3D o con movimento ridotto) ----------
+  /** Scintille in un punto dello schermo (tocco su un bottone, stella dei preferiti). */
+  sparks(x: number, y: number, n?: number) { if (!this.focus) this.scene?.sparks(x, y, n); }
+  sparksAt(element: Element | null | undefined, n?: number) { const r = element?.getBoundingClientRect(); if (r) this.sparks(r.left + r.width / 2, r.top + r.height / 2, n); }
+  /** Lampo, onda d'urto e frammenti: record e momenti importanti. */
+  supernova(x: number, y: number) { if (!this.focus) this.scene?.supernova(x, y); }
+  supernovaAt(element: Element | null | undefined) { const r = element?.getBoundingClientRect(); if (r && r.width) this.supernova(r.left + r.width / 2, r.top + r.height / 2); }
+  /** Polvere di magnesite che sale da un elemento (disco del riepilogo). */
+  chalk(element: Element | null | undefined) { const r = element?.getBoundingClientRect(); if (r && !this.focus) this.scene?.chalk(r); }
+  /** Comete piccole da un punto a un elemento: flussi dalla stella del coach alla risposta. */
+  flow(x0: number, y0: number, target: Element, n = 26) {
+    if (!this.scene || this.reducedMotion || this.focus) return;
+    const t = target.getBoundingClientRect();
+    for (let i = 0; i < n; i++) setTimeout(() => this.scene?.comet({ x0: x0 + (Math.random() - .5) * 20, y0: y0 + (Math.random() - .5) * 10, x1: t.left + 18 + Math.random() * Math.max(1, t.width - 36), y1: t.top + 8 + Math.random() * 12, q: true, s: .45 }), i * 28);
+  }
+  /** Buco nero guidato dal codice (Rigenera la proposta): si chiude con una supernova. */
+  collapse(x: number, y: number, ms = 1300) {
+    if (!this.scene || this.reducedMotion) return;
+    this.scene.well(x, y, 40); this.scene.holdStart(x, y, true);
+    setTimeout(() => this.scene?.holdEnd(), ms);
+  }
+
+  private navIcon() { return document.querySelector('gt-shell .bottom-nav a.selected :is(gt-icon,svg,.nav-icon)') as HTMLElement | null ?? document.querySelector('gt-shell .bottom-nav a.selected') as HTMLElement | null; }
+
+  /** Cometa che vola tra le voci della barra in basso al cambio sezione. */
+  private navComet() {
+    const from = this.navFrom; this.navFrom = null;
+    if (!from || !this.scene || this.focus || this.reducedMotion) return;
+    setTimeout(() => {
+      const to = this.navIcon()?.getBoundingClientRect();
+      if (!to || !to.width || Math.abs(to.left - from.left) < 4) return;
+      this.scene?.comet({ x0: from.left + from.width / 2, y0: from.top + from.height / 2, x1: to.left + to.width / 2, y1: to.top + to.height / 2 });
+    }, 60);
   }
 
   /** Lampo breve a metà del salto iperspaziale. */
@@ -189,7 +264,6 @@ export class ImmersiveService {
     this.focus = focus;
     document.body.classList.toggle('immersive-focus', focus);
     this.scene?.setFocus(focus);
-    if (focus) this.trail.length = 0;
   }
 
   private disposeScene() {
@@ -197,128 +271,124 @@ export class ImmersiveService {
     this.scene = null;
     this.sceneCanvas?.remove();
     this.sceneCanvas = null;
+    this.fxCanvas?.remove();
+    this.fxCanvas = null;
   }
 
   private stop() {
     this.disposeScene();
-    this.fxCanvas?.remove();
-    this.fxCanvas = null;
-    this.fx = null;
-    this.trail.length = 0;
-    this.pulses.length = 0;
-    document.body.classList.remove('immersive-space', 'immersive-fallback', 'immersive-focus');
+    document.body.classList.remove('orbita', 'immersive-space', 'immersive-fallback', 'immersive-focus');
+    this.topbar?.remove(); this.topbar = null;
   }
 
   private listen() {
     if (this.listening) return;
     this.listening = true;
     const quiet = (target: EventTarget | null) => !!(target as Element | null)?.closest?.(QUIET);
+    const interactive = (target: EventTarget | null) => !!(target as Element | null)?.closest?.(INTERACTIVE);
+    let down = false, gestureFx = false, holdTimer = 0;
+    const live = () => this.active() && !!this.scene && !this.focus && !this.reducedMotion;
     addEventListener('pointermove', (event) => {
-      if (!this.active()) return;
-      this.scene?.pointer(event.clientX, event.clientY);
-      if (event.pointerType === 'mouse' && !this.reducedMotion) this.tilt(event);
-      if (!this.trailOn()) return;
-      if (quiet(event.target)) { this.trail.length = 0; return; }
-      const now = performance.now();
-      for (const e of event.getCoalescedEvents?.() ?? [event]) this.trail.push({ x: e.clientX, y: e.clientY, t: now });
-      this.wakeFx();
+      if (!this.active() || !this.scene) return;
+      this.scene.parallax(event.clientX / innerWidth - .5, event.clientY / innerHeight - .5);
+      if (this.scene.holding()) { this.scene.holdMove(event.clientX, event.clientY); return; }
+      if (!live()) return;
+      if (down || event.pointerType === 'mouse') this.tilt(event);
+      if (!this.settings().particles) return;
+      if (down && gestureFx) this.scene.kick(event.clientX, event.clientY, 2.4, 70);
+      const trailOk = down ? gestureFx : event.pointerType === 'mouse' && !interactive(event.target);
+      if (!trailOk) { this.scene.clearTrail(); return; }
+      for (const e of event.getCoalescedEvents?.() ?? [event]) this.scene.trail(e.clientX, e.clientY);
     }, { passive: true });
-    // Lo scroll col dito genera pointercancel: la scia si ferma e non insegue lo scorrimento.
-    addEventListener('pointercancel', () => { this.trail.length = 0; }, { passive: true });
     addEventListener('pointerdown', (event) => {
-      if (!this.active() || !this.trailOn() || quiet(event.target)) return;
-      this.pulses.push({ x: event.clientX, y: event.clientY, t: performance.now(), a: Math.random() * Math.PI * 2 });
-      this.wakeFx();
+      down = true;
+      if (!live()) return;
+      gestureFx = !interactive(event.target);
+      if (!quiet(event.target) && this.settings().particles) this.scene!.ripple(event.clientX, event.clientY);
+      clearTimeout(holdTimer);
+      if (gestureFx && this.settings().particles) {
+        const x = event.clientX, y = event.clientY;
+        holdTimer = window.setTimeout(() => { if (down && live()) this.scene!.holdStart(x, y); }, 260);
+      }
+    }, { passive: true });
+    const release = (cancel: boolean) => {
+      down = false; gestureFx = false; clearTimeout(holdTimer);
+      this.untilt();
+      if (cancel) this.scene?.clearTrail();
+      if (this.scene?.holding()) this.scene.holdEnd();
+    };
+    addEventListener('pointerup', () => release(false), { passive: true });
+    // Lo scroll col dito genera pointercancel: la scia si ferma e non insegue lo scorrimento.
+    addEventListener('pointercancel', () => release(true), { passive: true });
+    addEventListener('click', (event) => {
+      if (!live()) return;
+      const target = event.target as Element | null;
+      // flash della fotocamera su «Fotografa il pasto»
+      if (target?.closest?.('[data-o-flash]')) {
+        const flash = Object.assign(document.createElement('div'), { className: 'o-flash' });
+        flash.setAttribute('aria-hidden', 'true'); document.body.append(flash);
+        flash.animate([{ opacity: .9 }, { opacity: 0 }], { duration: 500 }).onfinish = () => flash.remove();
+      }
+      // scintilla sulla stella dei preferiti
+      const star = target?.closest?.('.favorite-button,.catalog-favorite,.ex-favorite,[data-o-star],button[aria-label*="preferit" i]');
+      if (star) { this.sparksAt(star, 10); (star as HTMLElement).animate?.([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 450, easing: 'cubic-bezier(.3,1.7,.5,1)' }); }
+      const primary = target?.closest?.(PRIMARY) as HTMLElement | null;
+      if (!primary || (primary as HTMLButtonElement).disabled) return;
+      this.sparksAt(primary.querySelector('.o-go,gt-icon') ?? primary);
+    }, { passive: true, capture: true });
+    addEventListener('deviceorientation', (event) => {
+      if (event.gamma == null || !this.scene || this.focus) return;
+      this.scene.parallax(Math.max(-1, Math.min(1, event.gamma / 30)) * .5, Math.max(-1, Math.min(1, ((event.beta ?? 45) - 45) / 30)) * .5);
+    }, { passive: true });
+    // Barra compatta sfocata con il titolo della pagina quando si scorre.
+    let ticking = false;
+    addEventListener('scroll', () => {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(() => { ticking = false; this.paintTopbar(); });
     }, { passive: true });
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { this.scene?.pause(); cancelAnimationFrame(this.fxFrame); this.fxFrame = 0; this.trail.length = 0; }
+      if (document.hidden) this.scene?.pause();
       else this.scene?.resume();
     });
   }
 
+  private paintTopbar() {
+    const show = this.active() && !this.focus && scrollY > 90 && this.region !== 'universo';
+    if (!show && !this.topbar) return;
+    if (!this.topbar) {
+      this.topbar = Object.assign(document.createElement('div'), { className: 'o-topbar' });
+      this.topbar.setAttribute('aria-hidden', 'true');
+      this.topbar.append(document.createElement('span'));
+      document.body.append(this.topbar);
+    }
+    if (show) {
+      const title = (document.querySelector('gt-shell main [data-o-title]')?.getAttribute('data-o-title') || document.querySelector('gt-shell main h1')?.textContent || '').replace(/\s+/g, ' ').trim();
+      this.topbar.firstElementChild!.textContent = title;
+    }
+    this.topbar.classList.toggle('on', show);
+  }
+
   private tilted: HTMLElement | null = null;
-  /** Inclinazione 3D del pannello sotto il puntatore (massimo 3,5°) con riflesso che lo segue. */
+  /** Inclinazione 3D del pannello sotto il dito o il puntatore, con riflesso che lo segue. */
   private tilt(event: PointerEvent) {
     const target = event.target as Element | null;
-    const panel = target?.closest?.(QUIET) ? null : target?.closest?.('gt-shell main :is(.x3-panel,.su-card,.card,.rc3-card,.ref-card)') as HTMLElement | null;
-    if (this.tilted && this.tilted !== panel) {
-      this.tilted.classList.remove('x3-live');
-      this.tilted.style.removeProperty('--x3-rx');
-      this.tilted.style.removeProperty('--x3-ry');
-      this.tilted = null;
-    }
+    const panel = target?.closest?.(QUIET) ? null : target?.closest?.('gt-shell main :is(.x3-panel,.o-slab,.su-card,.card,.rc3-card,.ref-card,.o-tile,.o-portal)') as HTMLElement | null;
+    if (this.tilted && this.tilted !== panel) this.untilt();
     if (!panel) return;
     const box = panel.getBoundingClientRect(), x = (event.clientX - box.left) / box.width, y = (event.clientY - box.top) / box.height;
+    if (x < 0 || x > 1 || y < 0 || y > 1) { this.untilt(); return; }
     panel.classList.add('x3-live');
-    panel.style.setProperty('--x3-rx', ((0.5 - y) * 5).toFixed(2) + 'deg');
+    panel.style.setProperty('--x3-rx', ((0.5 - y) * 6).toFixed(2) + 'deg');
     panel.style.setProperty('--x3-ry', ((x - 0.5) * 7).toFixed(2) + 'deg');
     panel.style.setProperty('--x3-mx', (x * 100).toFixed(1) + '%');
     panel.style.setProperty('--x3-my', (y * 100).toFixed(1) + '%');
     this.tilted = panel;
   }
-
-  private trailOn() { return !this.reducedMotion && this.settings().particles && !this.focus; }
-
-  private ensureFx() {
-    if (this.fx) return this.fx;
-    const canvas = Object.assign(document.createElement('canvas'), { className: 'gt-trail' });
-    canvas.setAttribute('aria-hidden', 'true');
-    document.body.append(canvas);
-    const size = () => {
-      const ratio = Math.min(devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.5 : 2);
-      canvas.width = innerWidth * ratio; canvas.height = innerHeight * ratio;
-      this.fx?.setTransform(ratio, 0, 0, ratio, 0, 0);
-    };
-    this.fxCanvas = canvas;
-    this.fx = canvas.getContext('2d');
-    size();
-    addEventListener('resize', size, { passive: true });
-    return this.fx;
-  }
-
-  private wakeFx() { if (!this.fxFrame && !document.hidden) this.fxFrame = requestAnimationFrame((now) => this.drawFx(now)); }
-
-  private drawFx(now: number) {
-    this.fxFrame = 0;
-    const g = this.ensureFx();
-    if (!g) return;
-    const config = TRAIL[this.settings().intensity], light = document.body.classList.contains('light'), [r, gr, b] = this.accent;
-    const rgba = (a: number) => `rgba(${r},${gr},${b},${a})`;
-    g.clearRect(0, 0, innerWidth, innerHeight);
-    g.globalCompositeOperation = light ? 'source-over' : 'lighter';
-    const trail = this.trail;
-    while (trail.length && now - trail[0].t > config.life) trail.shift();
-    if (trail.length > 1) {
-      // Stella cadente: testa luminosa, coda affusolata; lunghezza e intensità crescono con la velocità.
-      const head = trail[trail.length - 1], prev = trail[Math.max(0, trail.length - 4)];
-      const speed = Math.min(1, Math.hypot(head.x - prev.x, head.y - prev.y) / Math.max(1, head.t - prev.t) / 1.6);
-      g.lineCap = 'round';
-      for (let i = 1; i < trail.length; i++) {
-        const a = trail[i - 1], q = trail[i], f = Math.pow(Math.max(0, 1 - (now - q.t) / config.life), 1.6);
-        g.strokeStyle = rgba((light ? 0.6 : 0.8) * f * (0.35 + 0.65 * speed));
-        g.lineWidth = Math.max(0.4, config.width * f * (0.45 + 0.55 * speed));
-        g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(q.x, q.y); g.stroke();
-      }
-      const radius = (5 + 7 * speed) * config.glow, fresh = 1 - Math.min(1, (now - head.t) / config.life);
-      const glow = g.createRadialGradient(head.x, head.y, 0, head.x, head.y, radius);
-      glow.addColorStop(0, light ? rgba(0.6 * fresh) : `rgba(255,255,255,${0.9 * fresh})`);
-      glow.addColorStop(0.35, rgba(0.45 * fresh));
-      glow.addColorStop(1, rgba(0));
-      g.fillStyle = glow; g.beginPath(); g.arc(head.x, head.y, radius, 0, Math.PI * 2); g.fill();
-    }
-    for (let i = this.pulses.length - 1; i >= 0; i--) {
-      const p = this.pulses[i], t = (now - p.t) / 420;
-      if (t >= 1) { this.pulses.splice(i, 1); continue; }
-      const e = 1 - Math.pow(1 - t, 3), alpha = (1 - t) * (light ? 0.55 : 0.65);
-      g.strokeStyle = rgba(alpha); g.lineWidth = 1.25;
-      g.beginPath(); g.arc(p.x, p.y, 6 + 20 * e, 0, Math.PI * 2); g.stroke();
-      g.lineWidth = 1.1; g.lineCap = 'round';
-      for (let s = 0; s < 5; s++) {
-        const angle = p.a + s * (Math.PI * 2 / 5), r0 = 8 + 16 * e, r1 = r0 + 6 * (1 - t);
-        g.beginPath(); g.moveTo(p.x + Math.cos(angle) * r0, p.y + Math.sin(angle) * r0); g.lineTo(p.x + Math.cos(angle) * r1, p.y + Math.sin(angle) * r1); g.stroke();
-      }
-    }
-    if (trail.length > 1 || this.pulses.length) this.wakeFx();
-    else g.clearRect(0, 0, innerWidth, innerHeight);
+  private untilt() {
+    if (!this.tilted) return;
+    this.tilted.classList.remove('x3-live');
+    this.tilted.style.removeProperty('--x3-rx');
+    this.tilted.style.removeProperty('--x3-ry');
+    this.tilted = null;
   }
 }

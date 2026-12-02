@@ -142,7 +142,7 @@ export async function coachAiApi(request,env,user,now=Date.now()){
   const dailyLimit=coachAiDailyLimit(env);
   if(request.method==='GET'){
    const used=await coachAiUsed(env,user,now);
-   return mealScanReply({available:!!credentials||status.available,blocked:!credentials&&status.available&&status.blocked,provider:credentials?'gemini':status.available?'cloudflare':'',dailyLimit,used,remaining:Math.max(0,dailyLimit-used),resetAt:status.resetAt});
+   return mealScanReply({available:!!credentials||status.available,blocked:!credentials&&status.available&&status.blocked,provider:credentials?'gemini':status.available?'cloudflare':'',dailyLimit,used,remaining:Math.max(0,dailyLimit-used),resetAt:status.resetAt,usedPercent:status.usedPercent,thresholdPercent:status.thresholdPercent});
   }
   if(!status.available&&!credentials)return mealScanReply({error:status.setup==='migration'?'Database da aggiornare: applica le migrazioni prima di usare il Coach con l’AI.':'Coach con l’AI non configurato su questo server.',code:'AI_UNAVAILABLE'},503);
   // I dati vengono controllati prima di contare la richiesta: una richiesta errata non consuma il limite.

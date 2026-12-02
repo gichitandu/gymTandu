@@ -1,3 +1,5 @@
+import { CoachOrbitaComponent } from './coach-orbita.component';
+import { ThemeService } from '../services/theme';
 import { CommonModule } from '@angular/common';
 import { Component, HostListener, ViewEncapsulation, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -16,9 +18,10 @@ interface Source { id: string; title: string; authors?: string; year: number; ur
 @Component({
   selector: 'gt-coach-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, CoachOrbitaComponent],
   // Shadow DOM: i temi globali dell'app (pulsanti, campi, schede) non devono alterare la veste chiara del coach.
   encapsulation: ViewEncapsulation.ShadowDom,
+  host: { '[class.orbita]': 'orbita()' },
   templateUrl: './coach-page.component.html',
   styleUrl: './coach-page.component.css',
 })
@@ -156,6 +159,14 @@ export class CoachPageComponent {
   toggleEquipment(id: Equipment) {
     this.draft.equipment = this.draft.equipment.includes(id) ? this.draft.equipment.filter(x => x !== id) : [...this.draft.equipment, id];
     this.markDirty();
+  }
+  /** Stile 3D «Orbita»: parte alta del coach con stella guida, Coach Ombra e domande all'AI. */
+  private theme = inject(ThemeService, { optional: true });
+  readonly orbita = computed(() => this.theme?.config().style === '3d');
+  /** Correzione di un gruppo sotto le 10 serie: diventa prioritario e la proposta si rigenera. */
+  prioritizeMuscle(id: string) {
+    if (!this.draft.priorities.includes(id as Muscle)) this.draft.priorities = [...this.draft.priorities, id as Muscle];
+    this.regenerate();
   }
   toggleMuscle(id: Muscle) {
     this.draft.priorities = this.draft.priorities.includes(id) ? this.draft.priorities.filter(x => x !== id) : [...this.draft.priorities, id];

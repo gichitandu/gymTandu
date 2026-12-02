@@ -6,7 +6,9 @@ import { RouterLink } from "@angular/router";
 import { IconComponent } from "../shared/icon.component";
 import { moveDate, parseLocalDate } from "../services/calendar";
 import { ActivatedRoute } from "@angular/router";
-import { Component, HostListener, effect, inject, signal } from '@angular/core';
+import { Component, HostListener, computed, effect, inject, signal } from '@angular/core';
+import { ThemeService } from '../services/theme';
+import { OrbitaOrbsComponent } from '../shared/orbita-widgets.component';
 import { FormsModule } from '@angular/forms';
 import { Store } from '../services/store';
 import { Meal, MealIngredient, localDate, now, uid } from '../models/domain';
@@ -24,7 +26,7 @@ interface MealFormDraft {
  grams:number;calories:number;protein:number;carbs:number;fat:number;notes:string;foodId:string;source:Meal['source'];
  photo?:Blob;pendingPhoto?:Blob;ingredients:MealIngredient[];composedName:string;followDay:boolean;followMealDate:boolean;
 }
-@Component({standalone:true,styleUrls:["./feature-polish.css","./nutrition-simple.css", "./nutrition-redesign.css"],imports: [ProfileLinkComponent,DateFieldComponent,RouterLink,FormsModule,StatusComponent,IconComponent],template:`
+@Component({standalone:true,styleUrls:["./feature-polish.css","./nutrition-simple.css", "./nutrition-redesign.css"],imports:[OrbitaOrbsComponent,ProfileLinkComponent,DateFieldComponent,RouterLink,FormsModule,StatusComponent,IconComponent],template:`
 <header class="meals-heading su-head"><h1>Pasti</h1><div class="su-actions"><gt-profile-link/></div></header>
 <div class="nutrition-day-selector"><button class="icon-btn ghost" aria-label="Giorno precedente" (click)="moveDay(-1)"><gt-icon name="back"/></button><label class="nutrition-date-heading"><strong>{{day===today?'Oggi · ':''}}{{dayLabel()}}</strong><gt-date-field aria-label="Data alimentazione" [ngModel]="day" (ngModelChange)="selectDay($event)"></gt-date-field></label><button class="icon-btn ghost" aria-label="Giorno successivo" (click)="moveDay(1)">›</button></div><gt-status/>
 <input #camera hidden type="file" accept="image/*" capture="environment" (change)="takePhoto($event)"/><input #gallery hidden type="file" accept="image/*" (change)="takePhoto($event)"/>
@@ -33,13 +35,14 @@ interface MealFormDraft {
  <div class="meal-calories"><strong>{{totals().calories.toLocaleString('it-IT',{maximumFractionDigits:0})}}</strong>@if(s.settings().goals?.calories){<span> / {{s.settings().goals?.calories?.toLocaleString('it-IT')}} kcal</span>}@else{<span> kcal</span>}</div>
  @if(s.settings().goals?.calories){<div class="meal-progress" role="progressbar" aria-label="Obiettivo calorie" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="calorieProgress()"><span [style.width.%]="calorieProgress()"></span></div>}
  <p class="meal-macros" aria-label="Macronutrienti">P {{totals().protein.toLocaleString('it-IT',{maximumFractionDigits:0})}} g · C {{totals().carbs.toLocaleString('it-IT',{maximumFractionDigits:0})}} g · G {{totals().fat.toLocaleString('it-IT',{maximumFractionDigits:0})}} g</p>
+ @if(orbita()){<gt-orbita-orbs [items]="orbitaOrbs()"/>}
  <div class="meal-macro-bars" aria-hidden="true"><i [style.width.%]="macroPct('protein')"></i><i [style.width.%]="macroPct('carbs')"></i><i [style.width.%]="macroPct('fat')"></i></div>
  <a class="meal-goal-link" routerLink="/profilo" [queryParams]="{section:'goals'}">{{s.settings().goals?.calories?'Modifica obiettivo':'Imposta obiettivo'}}</a>
 </section>
 @if(aiBlocked()){<p class="meal-ai-wait" role="status"><gt-icon name="clock"/><span><b>Attendere ripristino</b>{{aiWaitDetail()}}</span></p>}
 <div class="meal-list-heading"><h2>Diario</h2><span>{{meals().length}} {{meals().length===1?'pasto':'pasti'}}</span></div>
 @for(group of mealGroups();track group.key){<p class="meal-group-title">{{group.label}}</p><div class="meal-diary-list">@for(m of group.meals;track m.id){<article class="card meal-diary-row">@if(m.photo){<img [src]="url(m.photo)" alt="" loading="lazy"/>}@else{<span class="meal-fallback"><gt-icon name="nutrition"/></span>}<button class="meal-diary-main" (click)="edit(m)"><strong>{{m.name||mealTypeLabel(m.mealType)}}</strong><span>P {{m.protein.toLocaleString('it-IT',{maximumFractionDigits:0})}} · C {{m.carbs.toLocaleString('it-IT',{maximumFractionDigits:0})}} · G {{m.fat.toLocaleString('it-IT',{maximumFractionDigits:0})}}@if(m.source==='photo-suggestion'){ · <em class="meal-ai">da foto</em>}</span></button><span class="meal-kcal">{{m.calories.toLocaleString('it-IT',{maximumFractionDigits:0})}}</span></article>}</div>}@empty{<div class="card empty meal-empty"><h3>Nessun pasto per questa data</h3><p>Fotografa il piatto o un’etichetta: alimenti e valori vengono proposti da soli. Oppure scrivi il pasto a mano.</p></div>}
-<div class="meal-add su-sticky"><div class="su-btns"><button type="button" class="su-btn su-primary" (click)="captureMenu.set(false);camera.click()" [disabled]="saving()||photoBusy()||!draftReady()"><gt-icon name="camera"/>Fotografa</button><button type="button" class="su-btn meal-write" (click)="openNew()" [disabled]="saving()||photoBusy()||!draftReady()"><gt-icon name="edit"/>Scrivi</button><button type="button" class="su-iconbtn meal-gallery" (click)="gallery.click()" [disabled]="saving()||photoBusy()||!draftReady()" aria-label="Scegli una foto dalla galleria"><gt-icon name="plus"/></button></div></div>
+<div class="meal-add su-sticky"><div class="su-btns"><button type="button" class="su-btn su-primary" data-o-flash (click)="captureMenu.set(false);camera.click()" [disabled]="saving()||photoBusy()||!draftReady()"><gt-icon name="camera"/>Fotografa</button><button type="button" class="su-btn meal-write" (click)="openNew()" [disabled]="saving()||photoBusy()||!draftReady()"><gt-icon name="edit"/>Scrivi</button><button type="button" class="su-iconbtn meal-gallery" (click)="gallery.click()" [disabled]="saving()||photoBusy()||!draftReady()" aria-label="Scegli una foto dalla galleria"><gt-icon name="plus"/></button></div></div>
 @if(aiMeter();as meter){<div class="meal-ai-meter" role="status"><span>{{meter.text}}</span><div class="meal-ai-meter-bar" aria-hidden="true"><i [style.width.%]="meter.percent"></i></div></div>}
 } @else {
 <section class="card meal-editor" [attr.aria-busy]="saving()" [attr.inert]="saving()?'':null">@if(photo){<ol class="scan-steps" aria-label="Scansione pasto"><li class="done">1 · Foto acquisita</li><li class="active" aria-current="step">{{analysisState()==='running'?'2 · Analisi in corso':'2 · Controlla e salva'}}</li></ol>}<div class="card-head"><h2>{{editing?'Modifica pasto':photo?'Controlla e conferma':'Registra un pasto'}}</h2><button class="icon-btn ghost" aria-label="Torna al diario" (click)="closeForm()" [disabled]="saving()">×</button></div>
@@ -136,6 +139,8 @@ export class NutritionComponent {
  private todayService=inject(TodayService,{optional:true});private lastToday=localDate();private followDay=true;private followMealDate=true;
  get today(){return this.todayService?.date()||localDate();}
  captureMenu=signal(false);
+ private theme=inject(ThemeService,{optional:true});readonly orbita=computed(()=>this.theme?.config().style==='3d');
+ readonly orbitaOrbs=computed(()=>{const t=this.totals(),g=this.s.settings().goals;return [{label:'Proteine',value:t.protein,goal:g?.protein,unit:'g'},{label:'Carboidrati',value:t.carbs,goal:g?.carbs,unit:'g'},{label:'Grassi',value:t.fat,goal:g?.fat,unit:'g'}];});
  macroPct(key:'protein'|'carbs'|'fat'){const t=this.totals();const sum=t.protein+t.carbs+t.fat;return sum?Math.max(6,Math.round(t[key]/sum*100)):0;}
  calorieProgress(){const goal=this.s.settings().goals?.calories;return goal?Math.min(100,Math.max(0,this.totals().calories/goal*100)):0;}
  showForm=signal(false);mealType:NonNullable<Meal['mealType']>=mealTypeForHour(new Date().getHours());

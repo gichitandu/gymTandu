@@ -439,3 +439,31 @@ input[type=number]:disabled{opacity:.55}
 .select-check svg{width:14px;height:14px;stroke-width:3}
 .select-check.on{background:var(--deep);border-color:var(--deep);color:var(--lime)}
 .exercise-row[aria-pressed]{width:100%}
+
+/* ---------- Stile 3D «Orbita»: stessa pagina, materiali in vetro sulla scena galattica ----------
+   Le variabili --o-* arrivano già risolte dal body; quelle locali del coach vengono riallineate. */
+:host(.orbita){
+  --ink:var(--o-text);--ink-2:var(--o-text);--muted:var(--o-muted);--soft-ink:var(--o-muted);
+  --green:var(--o-acc-text);--green-2:var(--o-acc);--green-3:var(--o-acc-lo);--deep:var(--o-ink);--deep-2:var(--o-ink);
+  --lime:var(--o-acc-hi);--mint:var(--o-acc);--leaf:color-mix(in srgb,var(--o-acc) 14%,transparent);--leaf-2:color-mix(in srgb,var(--o-acc) 22%,transparent);
+  --ground:transparent;--card:transparent;--chip:var(--o-ctl);--line:var(--o-line);--line-2:var(--o-line);
+  --amber-bg:color-mix(in srgb,var(--o-warn) 14%,transparent);--amber-line:color-mix(in srgb,var(--o-warn) 40%,transparent);--amber-ink:var(--o-warn);
+  --shadow:var(--o-slab-sh);color-scheme:normal;color:var(--o-text);background:none;font-family:"Inter Orbita",Inter,system-ui,sans-serif;min-height:0;
+}
+:host(.orbita) .coach-shell{padding:0 0 24px}
+:host(.orbita) .panel{background:linear-gradient(90deg,transparent,var(--o-rim),transparent) no-repeat 24px 0/52% 1px,var(--o-slab);border:0;box-shadow:var(--o-slab-sh);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+:host(.orbita) .hero{background:none;border:0;box-shadow:none;padding:0;min-height:0;margin-top:14px}
+:host(.orbita) :is(.hero-grid,.mascot-halo,.hero-mascot,.hero-copy>.eyebrow,.hero-copy>h1,.hero-copy>.hero-text){display:none}
+:host(.orbita) .hero-copy{padding:0}
+:host(.orbita) .hero-footnote{color:var(--o-muted)}
+:host(.orbita) .hero-stats{background:none;border:0;box-shadow:none}
+:host(.orbita) .hero-stats strong{color:var(--o-text)}
+:host(.orbita) .button.primary,:host(.orbita) .hero-cta{border-radius:999px;color:var(--o-ink);background:linear-gradient(180deg,var(--o-acc-hi) 0%,var(--o-acc) 46%,var(--o-acc-lo) 100%);box-shadow:var(--o-pri-sh)}
+:host(.orbita) :is(.button.secondary,.button.dark){border-radius:999px;border:0;color:var(--o-text);background:var(--o-ctl);box-shadow:var(--o-ctl-sh)}
+:host(.orbita) .cta-orb{background:var(--o-ink);color:var(--o-acc-hi)}
+:host(.orbita) :is(input,select,textarea){color:var(--o-text);background:var(--o-ctl-down);border-color:transparent;box-shadow:var(--o-well-sh)}
+:host(.orbita) .coach-nav{background:var(--o-ctl-down);border:0;box-shadow:inset 0 1px 3px rgba(0,0,0,.25);border-radius:999px}
+:host(.orbita) .coach-nav button{color:var(--o-muted);background:none;border-radius:999px}
+:host(.orbita) .coach-nav button.active{color:var(--o-text);background:var(--o-ctl-on);box-shadow:var(--o-ctl-sh)}
+:host(.orbita) .coach-back{color:var(--o-acc-text)}
+:host(.orbita) .message{background:var(--o-ctl);border-color:transparent;color:var(--o-text)}

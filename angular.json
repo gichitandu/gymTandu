@@ -37,6 +37,7 @@
               "src/ui-polish.css",
               "src/style-cronografo.css",
               "src/style-3d.css",
+              "src/style-orbita.css",
               "src/ui-review-fixes.css"
             ],
             "outputPath": "dist/gymtrack"

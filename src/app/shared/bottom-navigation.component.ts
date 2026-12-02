@@ -26,7 +26,7 @@ export function navigationSection(url: string): string {
   const path = (url || "/").split(/[?#]/, 1)[0] || "/";
   if (/^\/(piani|piano\/|anteprima-allenamento|importa-excel|catalogo|coach|esercizio\/|sessione|gruppo)/.test(path)) return "/piani";
   if (/^\/(calendario|allenamenti|riepilogo\/|recupera-allenamenti)/.test(path)) return "/calendario";
-  if (/^\/(progressi|analisi|focus-muscolare|recupero|sonno|riposo)/.test(path)) return "/progressi";
+  if (/^\/(progressi|analisi|focus-muscolare|recupero|sonno|riposo|universo)/.test(path)) return "/progressi";
   if (/^\/alimentazione/.test(path)) return "/alimentazione";
   if (/^\/(profilo|utenti|design-studio)/.test(path)) return "/profilo";
   return path === "/" ? "/" : "";

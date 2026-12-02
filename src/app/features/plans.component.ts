@@ -1,3 +1,5 @@
+import { ThemeService } from '../services/theme';
+import { OrbitaDeckComponent } from '../shared/orbita-widgets.component';
 import { CoachVisibleTextPipe } from '../shared/coach-visible-text.pipe';
 import { coachVisibleText, replaceCoachVisibleText } from '../services/coach-expert-adapter';
 import { ProfileLinkComponent } from '../shared/profile-link.component';
@@ -47,7 +49,7 @@ export function estimatedMinutes(seconds:number){const minutes=seconds/60;return
 @Component({
   standalone: true,
   styleUrls: ["./feature-polish.css", "./plans-simple.css", "./plans-reference.css", "./plans-redesign.css", "./plans-editor.css"],
-  imports: [CoachVisibleTextPipe,ProfileLinkComponent,NgTemplateOutlet,ExerciseReplacementComponent,...DESIGN_DIRECTIVES,DateFieldComponent,
+  imports:[OrbitaDeckComponent,CoachVisibleTextPipe,ProfileLinkComponent,NgTemplateOutlet,ExerciseReplacementComponent,...DESIGN_DIRECTIVES,DateFieldComponent,
     A11yModule,ExerciseScopeComponent,
     ExerciseThumbComponent,
     ReactiveFormsModule,
@@ -90,6 +92,7 @@ export function estimatedMinutes(seconds:number){const minutes=seconds/60;return
             @if(p.completedAt){<span class="su-badge muted">Conclusa</span>}@else if(p.active){<span class="su-badge green"><gt-icon name="check"/>Attiva</span>}
           </div>
           @if(p.active&&!p.completedAt&&!p.archived&&s.days(p.id).length){<div class="pl-progress"><div class="pl-progress-row">@if(p.program){<span><b>Settimana {{currentWeek(p)}}</b> di {{p.program.weeks}}</span>}@else{<span><b>{{completedForPlan(p.id)}}</b> {{completedForPlan(p.id)===1?'allenamento fatto':'allenamenti fatti'}}</span>}<small>{{completedForPlan(p.id)}} di {{s.days(p.id).length}}</small></div><div class="su-bar"><i [style.width.%]="planProgress(p)"></i></div></div>}
+          @if(orbita()&&p.active&&!p.completedAt&&!p.archived&&s.days(p.id).length){@let od=orbitaDeck(p);<gt-orbita-deck [days]="od.days" [weeks]="od.weeks"/><a class="o-link o-coachlink" routerLink="/coach"><gt-icon name="sparkle"/><div class="t"><small>Coach</small><b>Rivedi la scheda con il coach</b></div><gt-icon class="o-chev" name="chevron-right"/></a>}
           @if(expanded()===p.id){
             @if(coachBlock(p);as block){@if(block.ended||block.week===block.weeks){<section class="notice coach-block" role="status" aria-label="Blocco del Coach"><strong>{{block.ended?'Blocco di '+block.weeks+' settimane concluso':'Ultima settimana del blocco'}} · {{block.sessions}} di circa {{block.expected}} sedute</strong>@if(block.progress.length){<p>@for(item of block.progress.slice(0,3);track item.name){<span>{{item.name}} {{item.percent>0?'+':item.percent<0?'−':''}}{{item.percent<0?-item.percent:item.percent}}%</span>@if(!$last){ · }}</p><small>Massimale stimato tra la prima e l’ultima seduta del blocco.</small>}<p>{{block.advice}}</p>@if(block.ended){<a class="button ghost" routerLink="/coach">Apri il Coach</a>}</section>}}
             @if(p.description){@if(p.program){<details class="program-description"><summary>Note del programma</summary><p class="simple-plan-description">{{p.description | coachText}}</p></details>}@else{<p class="simple-plan-description">{{p.description | coachText}}</p>}}
@@ -274,6 +277,16 @@ export class PlansComponent {
   startBuilding(id:string){this.editing.set(id);this.expanded.set(id);this.openDay(id);}
   toggleEditing(id:string){const next=this.editing()===id?'':id;this.editing.set(next);if(next)this.expanded.set(id);}
   async copyPlan(id:string){await this.s.duplicatePlan(id);this.newPlanStep.set('');}
+  private orbitaTheme=inject(ThemeService,{optional:true});readonly orbita=computed(()=>this.orbitaTheme?.config().style==='3d');
+  /** Stile 3D: sedute della settimana in corso come mazzo, dalla prossima; giorno dal calendario reale. */
+  orbitaDeck(plan:TrainingPlan){
+    const week=plan.program?this.currentWeek(plan):0,all=this.s.days(plan.id),days=week?all.filter(d=>!d.week||d.week===week):all;
+    const names=this.s.data().exercises,next=this.s.nextDay(),short=['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
+    const when=(id:string)=>{const e=this.s.data().scheduledWorkouts.filter(x=>x.dayId===id&&x.date>=this.today&&!x.workoutId&&(x.kind??'workout')==='workout').sort((a,b)=>a.date.localeCompare(b.date))[0];return !e?'':e.date===this.today?'Oggi':short[new Date(e.date+'T12:00:00').getDay()];};
+    const mapped=days.slice(0,12).map((d,i)=>{const rows=this.s.planExercises(d.id);return {id:d.id,name:d.name,letter:String.fromCharCode(65+i),when:when(d.id),sets:rows.reduce((t,r)=>t+r.sets,0),exercises:rows.map(r=>({name:names.find(x=>x.id===r.exerciseId)?.name??'Esercizio',scheme:r.sets+' × '+(r.repsMin===r.repsMax?r.repsMin:r.repsMin+'–'+r.repsMax)}))};});
+    const start=Math.max(0,mapped.findIndex(d=>d.id===next?.id));
+    return {days:[...mapped.slice(start),...mapped.slice(0,start)],weeks:plan.program?{current:week,total:plan.program.weeks}:null};
+  }
   currentWeek(plan:TrainingPlan){const next=this.s.days(plan.id).find(day=>day.sessionDate&&this.dayDate(day)>=this.today&&!this.completedDayWorkout(day));return next?.week||(plan.program&&plan.program.endDate<this.today?plan.program.weeks:1);}
   planProgress(plan:TrainingPlan){const total=this.s.days(plan.id).length;return total?Math.min(100,Math.round(this.completedForPlan(plan.id)/total*100)):0;}
   overlaps=computed(()=>planOverlaps(this.s.data()));
