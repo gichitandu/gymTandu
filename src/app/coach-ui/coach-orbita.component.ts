@@ -105,7 +105,7 @@ button:disabled{opacity:.5;cursor:default}
 .pri:active,.sec:active,.chip:active{transform:translateY(1px) scale(.97);transition-duration:.08s}
 .pri{flex:1;min-width:0;height:48px;padding:0 6px 0 20px;font-size:15px;font-weight:640;color:var(--o-ink);background:linear-gradient(180deg,var(--o-acc-hi) 0%,var(--o-acc) 46%,var(--o-acc-lo) 100%);box-shadow:var(--o-pri-sh)}
 .pri span:first-child{overflow:hidden;text-overflow:ellipsis}
-.go{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--o-ink);color:var(--o-acc-hi)}
+.go{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--o-deep);color:var(--o-acc-hi)}
 .go svg,.send svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .ghost{height:48px;padding:0 16px;background:none;color:var(--o-muted);font-size:15px}
 .h2s{font-size:13px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--o-muted);margin:22px 2px 8px}

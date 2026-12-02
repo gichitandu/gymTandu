@@ -12,7 +12,7 @@ body.orbita{
  --o-acc-lo:color-mix(in srgb,var(--accent) 80%,#000);
  --o-acc-text:color-mix(in srgb,var(--accent) 72%,#fff);
  --o-text:var(--text);--o-muted:var(--muted);
- --o-ink:color-mix(in srgb,var(--bg) 70%,#03141F);
+ --o-ink:color-mix(in srgb,var(--bg) 70%,#03141F);--o-deep:var(--o-ink);
  --o-pos:#6FE3B0;--o-warn:#E8A54B;--o-neg:var(--danger,#FF8E99);--o-neg-ink:#2A0912;
  --o-slab:linear-gradient(180deg,color-mix(in srgb,var(--card) 62%,rgba(18,34,54,.5)),color-mix(in srgb,var(--bg) 70%,rgba(8,16,28,.6)));
  --o-slab-sh:0 1px 0 rgba(255,255,255,.08) inset,0 0 0 1px rgba(255,255,255,.05),10px 30px 60px -30px #000;
@@ -28,7 +28,7 @@ body.orbita{
 /* Palette chiare: superfici bianche in vetro, accento e testi della palette scelta */
 body.orbita.light{
  --o-acc-hi:color-mix(in srgb,var(--accent) 55%,#fff);--o-acc-lo:color-mix(in srgb,var(--accent) 85%,#000);
- --o-acc-text:var(--accent-text);--o-ink:var(--accent-ink);--o-pos:#2F7A55;--o-warn:#A86A12;--o-neg-ink:#fff;
+ --o-acc-text:var(--accent-text);--o-ink:var(--accent-ink);--o-deep:color-mix(in srgb,var(--accent) 22%,#0b1118);--o-pos:#2F7A55;--o-warn:#A86A12;--o-neg-ink:#fff;
  --o-slab:linear-gradient(180deg,color-mix(in srgb,var(--card) 94%,transparent),color-mix(in srgb,var(--card) 80%,transparent));
  --o-slab-sh:0 1px 0 #fff inset,0 0 0 1px color-mix(in srgb,var(--text) 8%,transparent),10px 30px 60px -34px color-mix(in srgb,var(--text) 30%,transparent);
  --o-rim:#fff;--o-line:color-mix(in srgb,var(--text) 8%,transparent);
