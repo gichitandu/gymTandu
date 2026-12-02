@@ -1,10 +1,11 @@
 import {DataSet,localDate} from '../models/domain';
 import {machineKey} from './training-flow';
+import {isComparableUnit} from './statistics';
 export function buildWorkoutSummary(data:DataSet,id:string){
  const workout=data.workouts.find(w=>w.id===id&&w.status==='completed');
  const rows=data.workoutExercises.filter(e=>e.workoutId===id).sort((a,b)=>a.order-b.order),ids=new Set(rows.map(e=>e.id));
  const all=data.sets.filter(s=>ids.has(s.workoutExerciseId)),done=all.filter(s=>s.completed),work=done.filter(s=>s.kind!=='warmup');
- const known=(unit?:string)=>!unit||!/da verificare|da confermare|unknown|sconosciut/i.test(unit);
+ const known=isComparableUnit;
  const comparable=new Set(rows.filter(e=>e.loadMode==='external'&&known(e.loadUnit)).map(e=>e.id));
  const volume=work.filter(s=>comparable.has(s.workoutExerciseId)).reduce((sum,s)=>sum+s.weight*s.reps,0);
  const previous=workout?data.workouts.filter(w=>w.status==='completed'&&w.id!==id&&(w.date<workout.date||w.date===workout.date&&w.startedAt<workout.startedAt)):[];

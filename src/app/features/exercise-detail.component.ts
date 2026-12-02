@@ -2,6 +2,7 @@ import {Component,computed,inject} from '@angular/core';
 import {ActivatedRoute,RouterLink} from '@angular/router';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {Store} from '../services/store';
+import {epley} from '../services/statistics';
 import {IconComponent} from '../shared/icon.component';
 import {ExerciseThumbComponent} from '../shared/exercise-thumb.component';
 import {ExerciseMotionComponent} from '../shared/exercise-motion.component';
@@ -66,7 +67,7 @@ export class ExerciseDetailComponent{
  record=computed(()=>[...this.history()].sort(this.better)[0]);
  last=computed(()=>this.history().at(-1));
  /** 1RM stimato solo per il carico esterno: su assistenza o zavorra senza peso corporeo il numero non avrebbe senso. */
- oneRm=computed(()=>{if(this.exercise()?.loadMode!=='external')return undefined;const best=this.history().filter(h=>h.weight>0&&h.reps>0&&h.reps<=12).map(h=>h.weight*(1+h.reps/30));return best.length?Math.round(Math.max(...best)*2)/2:undefined;});
+ oneRm=computed(()=>{if(this.exercise()?.loadMode!=='external')return undefined;const best=this.history().map(h=>epley(h.weight,h.reps)).filter(v=>v>0);return best.length?Math.round(Math.max(...best)*2)/2:undefined;});
  trend=computed(()=>{
   const rows=this.history().slice(-12);if(rows.length<2)return undefined;
   const values=rows.map(r=>r.weight),min=Math.min(...values),max=Math.max(...values),span=max-min||1;

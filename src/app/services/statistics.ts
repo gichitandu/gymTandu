@@ -4,6 +4,10 @@ export function epley(weight: number, reps: number): number {
   // Con una sola ripetizione il massimale stimato coincide con il carico sollevato.
   return weight > 0 && reps > 0 ? (reps === 1 ? weight : weight * (1 + reps / 30)) : 0;
 }
+/** Un carico con unità «da verificare» o sconosciuta non entra in volumi, record e grafici. */
+export function isComparableUnit(unit?: string): boolean {
+  return !/da verificare|da confermare|sconosciut|unknown/i.test(unit || "");
+}
 export function volume(sets: WorkoutLogSet[], mode: LoadMode): number {
   return mode === "external"
     ? sets.filter((s) => s.completed&&s.kind!=="warmup").reduce((v, s) => v + s.weight * s.reps, 0)
@@ -12,7 +16,7 @@ export function volume(sets: WorkoutLogSet[], mode: LoadMode): number {
 export function sessionVolume(data: DataSet, w: WorkoutLog): number {
   // One pass over the sets rather than a full scan for every exercise.
   // Preserves the historical definition: completed working sets, external load only.
-  const ids=new Set(data.workoutExercises.filter(e=>e.workoutId===w.id&&e.loadMode==='external'&&!/da verificare|da confermare|sconosciut|unknown/i.test(e.loadUnit||'')).map(e=>e.id));
+  const ids=new Set(data.workoutExercises.filter(e=>e.workoutId===w.id&&e.loadMode==='external'&&isComparableUnit(e.loadUnit)).map(e=>e.id));
   let total=0;
   for(const set of data.sets)if(ids.has(set.workoutExerciseId)&&set.completed&&set.kind!=='warmup')total+=set.weight*set.reps;
   return total;
@@ -48,10 +52,12 @@ export function exerciseRecords(data: DataSet, id: string,machine?:string) {
           .reduce(
             (v, e) =>
               v +
-              volume(
-                data.sets.filter((s) => s.workoutExerciseId === e.id),
-                e.loadMode,
-              ),
+              (isComparableUnit(e.loadUnit)
+                ? volume(
+                    data.sets.filter((s) => s.workoutExerciseId === e.id),
+                    e.loadMode,
+                  )
+                : 0),
             0,
           ),
       ),
@@ -129,7 +135,7 @@ export function chartSeries(
       return [];
     if (
       (metric === "volume" || metric === "rm") &&
-      entries.some((e) => e.loadMode !== "external")
+      entries.some((e) => e.loadMode !== "external" || !isComparableUnit(e.loadUnit))
     )
       return [];
     const value =

@@ -1,4 +1,5 @@
 import {DataSet,WellnessLog} from '../models/domain';
+import {isComparableUnit} from './statistics';
 export function validWellness(row:WellnessLog):boolean {
  const date=row?.date,d=typeof date==='string'?new Date(date+'T12:00:00Z'):null;
  return !!row&&typeof row.id==='string'&&row.id.length>0&&row.id.length<=150&&!!d&&Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===date&&/^\d{4}-\d{2}-\d{2}$/.test(date)
@@ -19,7 +20,7 @@ export function muscleWork(data:DataSet,from:string,to:string):MuscleWork[]{
   const id=catalog.get(row.exerciseId)?.muscleGroupId||'unmapped';
   let group=stats.get(id);if(!group){group={id,name:'Non assegnato',sets:0,volume:0,lastDate:''};stats.set(id,group);}
   group.sets++;
-  if(row.loadMode==='external'&&!/da verificare|da confermare|sconosciut|unknown/i.test(row.loadUnit||''))group.volume+=set.weight*set.reps;
+  if(row.loadMode==='external'&&isComparableUnit(row.loadUnit))group.volume+=set.weight*set.reps;
   const date=workouts.get(row.workoutId)!.date;if(date>group.lastDate)group.lastDate=date;
  }
  return [...stats.values()].sort((a,b)=>b.sets-a.sets||a.name.localeCompare(b.name));
