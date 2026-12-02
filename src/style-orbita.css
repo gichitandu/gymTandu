@@ -419,3 +419,15 @@ body.orbita:not(#o) gt-shell main .catalog-exercise-card .favorite-button{-webki
 body.orbita:not(#o) gt-shell main .catalog-more{display:flex;width:100%;margin:16px 0 8px}
 body.orbita:not(#o) gt-shell main .hx3-session{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.orbita:not(#o) gt-shell main .history-more{display:flex;width:100%;margin:16px 0 8px}
+/* Modal del Catalogo, del Profilo e del video: stesso aspetto degli sheet (lastra, campi incavati, capsule) */
+body.orbita:not(#o) .modal-backdrop{background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none}
+body.orbita:not(#o) .modal{background:color-mix(in srgb,var(--card) 94%,var(--bg));border:0;border-radius:28px;box-shadow:var(--o-slab-sh);color:var(--o-text)}
+body.orbita:not(#o) .modal h2{font-weight:700;letter-spacing:-.03em}
+body.orbita:not(#o) .modal :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border:0;border-radius:16px;background:var(--o-ctl-down);box-shadow:var(--o-well-sh);color:var(--o-text)}
+body.orbita:not(#o) .modal button:not(.primary):not(.danger){border:0;border-radius:999px;background:var(--o-ctl);box-shadow:var(--o-ctl-sh);color:var(--o-text)}
+body.orbita:not(#o) .modal button.primary{border:0;border-radius:999px;color:var(--o-ink);background:linear-gradient(180deg,var(--o-acc-hi) 0%,var(--o-acc) 46%,var(--o-acc-lo) 100%);box-shadow:var(--o-pri-sh)}
+body.orbita:not(#o) .modal .modal-head button{min-width:44px;min-height:44px}
+@media(max-width:600px){
+ body.orbita:not(#o) .modal-backdrop{align-items:flex-end;padding:0}
+ body.orbita:not(#o) .modal{border-radius:28px 28px 0 0;max-height:92dvh;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+}
