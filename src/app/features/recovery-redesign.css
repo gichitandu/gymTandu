@@ -13,7 +13,7 @@
   letter-spacing: 2.2px;
 }
 
-:host :is(.wellness-hero, .wellness-metrics > *, .sleep-summary, .sleep-chart, .rest-hero, .card) {
+:host :is(.wellness-hero, .wellness-metrics > *, .card) {
   border: 1px solid var(--line);
   border-radius: 24px;
   background: linear-gradient(160deg, color-mix(in srgb, var(--text) 6.5%, transparent), color-mix(in srgb, var(--text) 1.8%, transparent));
@@ -57,3 +57,7 @@
 @media (prefers-reduced-motion: reduce) {
   :host *, :host *::before, :host *::after { animation: none !important; transition: none !important; }
 }
+.wellness-rating{display:grid;gap:8px}
+.wellness-rating>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.wellness-rating .su-chip{width:100%;padding:0}
+.wellness-rating small{font-size:12px;color:var(--muted)}
