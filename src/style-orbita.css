@@ -400,3 +400,6 @@ body.orbita .su-field{border:0;border-radius:16px;background:var(--o-ctl-down);b
 body.orbita .su-field[aria-invalid=true]{box-shadow:var(--o-well-sh),0 0 0 2px var(--o-neg)}
 body.orbita:not(#o) gt-shell .offline-note{display:flex;align-items:center;gap:8px;min-height:36px;margin:0 0 12px;padding:0;border:0;font-size:13px;line-height:1.4;color:var(--o-warn)}
 body.orbita:not(#o) gt-shell .offline-note::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:currentColor}
+body.orbita gt-workout-start-options dialog{background:color-mix(in srgb,var(--card) 94%,var(--bg));border:0;box-shadow:var(--o-slab-sh);border-radius:26px;color:var(--o-text)}
+body.orbita gt-workout-start-options .reuse-choice{border:0;background:var(--o-ctl-down);box-shadow:var(--o-well-sh);border-radius:18px}
+body.orbita gt-workout-start-options .dialog-cancel{border:0;border-radius:999px;background:var(--o-ctl);box-shadow:var(--o-ctl-sh);color:var(--o-text)}
