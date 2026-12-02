@@ -35,7 +35,7 @@
 :host .recovery-focus-body>img{display:none}
 :host .recovery-focus-body .subtle{font-size:12px;margin:0;color:var(--muted)}
 :host .recovery-focus-body .muscle-volume-bars{margin:13px 0 0;gap:7px}
-:host .recovery-focus-body .muscle-volume-bars a{grid-template-columns:75px minmax(0,1fr) 25px;min-height:32px;font-size:12px}
+:host .recovery-focus-body .muscle-volume-bars :is(a,button){grid-template-columns:75px minmax(0,1fr) 25px;min-height:44px;font-size:12px}
 :host .recovery-focus-body>div>.button{display:none}
 :host .wellness-form{margin:0 0 20px;gap:14px;scroll-margin-top:20px}
 :host .wellness-form .card-head h2{font-size:17px}
@@ -79,14 +79,14 @@
 :host .anatomy-visual img{object-fit:cover;object-position:50% 50%}
 :host .anatomy-visual .anatomy-caption{display:none}
 :host .muscle-focus-layout .muscle-selector{gap:7px;max-height:345px;overflow:auto;scrollbar-width:thin;justify-content:flex-start;padding:5px 2px 5px 0}
-:host .muscle-selector button{gap:5px;min-height:42px!important;padding:9px 8px!important;flex-shrink:0;border-radius:12px;text-align:left}
+:host .muscle-selector button{gap:5px;min-height:44px!important;padding:9px 8px!important;flex-shrink:0;border-radius:12px;text-align:left}
 :host .muscle-selector button>gt-icon{width:14px;height:14px;flex-shrink:0;color:var(--accent-text)}
 :host .muscle-selector button>span{flex:1;font-size:12px;overflow-wrap:anywhere}
 :host .muscle-selector button strong{font-size:12px}
 :host .muscle-selector button small{display:none}
 :host .card.muscle-detail{padding:16px;margin-bottom:15px}
 :host .muscle-detail .card-head h2{font-size:18px}
-:host .muscle-detail .card-head a{font-size:12px;min-height:35px;padding:6px 0;border:0;color:var(--accent-text)}
+:host .muscle-detail .card-head a{font-size:12px;min-height:44px;display:inline-flex;align-items:center;padding:6px 0;border:0;color:var(--accent-text)}
 :host .muscle-detail .card-head gt-icon{width:14px;height:14px}
 :host .muscle-detail .neon-stat-grid{gap:0;margin:15px 0}
 :host .muscle-detail .neon-stat-grid>div{background:transparent;border:0;border-radius:0;padding:6px 5px;gap:7px}
@@ -98,7 +98,7 @@
 :host .muscle-feeling>gt-icon{width:20px;height:20px}
 :host .muscle-feeling strong{font-size:12px;line-height:1.5}
 :host .muscle-feeling p{font-size:12px}
-:host .muscle-feeling .button{min-height:36px;width:auto;font-size:12px;padding:7px 10px}
+:host .muscle-feeling .button{min-height:44px;width:auto;font-size:12px;padding:7px 10px}
 @media(min-width:768px){:host .wellness-dashboard{display:grid;grid-template-columns:minmax(230px,.85fr) minmax(0,1.3fr);gap:30px;align-items:center}:host .wellness-dashboard .wellness-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}:host .wellness-metrics>.card{min-height:150px;padding:18px 14px!important;gap:12px}:host .wellness-route-links{grid-template-columns:1fr 1fr}:host .wellness-hero .neon-ring{width:210px;height:210px}:host .muscle-focus-layout .anatomy-visual{min-height:450px}:host .muscle-focus-layout .muscle-selector{max-height:450px;justify-content:center;gap:10px}:host .muscle-selector button{min-height:49px!important;font-size:13px}:host .muscle-selector button>span{font-size:13px}:host .muscle-selector button strong{font-size:14px}:host .muscle-selector button small{display:inline}:host .muscle-detail .neon-stat-grid strong{font-size:27px}:host .muscle-detail .neon-stat-grid>div:last-child strong{font-size:18px;line-height:33px}}
 @media(max-width:360px){:host .wellness-metrics>.card{padding:12px 8px!important}:host .wellness-metrics>.card>strong{font-size:16px}:host .sleep-facts strong{font-size:12px}:host .card.muscle-focus-layout{gap:8px;grid-template-columns:minmax(0,1fr) minmax(132px,1fr)}:host .muscle-selector button{padding:8px 6px!important}:host .muscle-selector button>span{font-size:12px}}
 
