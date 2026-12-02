@@ -76,7 +76,7 @@ body.custom-light gt-shell.photo-controls .ref-badge.warning{background:#fff1d7;
 @media(max-width:800px),(max-width:1100px) and (pointer:coarse){
  body.theme-ready gt-shell.photo-controls .topbar{height:calc(61px + var(--safe-top));padding-inline:max(18px,var(--safe-left))}
  body.theme-ready gt-shell.photo-controls .topbar .avatar{width:37px;height:37px}
- body.theme-ready gt-shell.photo-controls .header-data-status .data-status>summary{width:37px;min-height:37px}
+ body.theme-ready gt-shell.photo-controls .header-data-status .data-status>summary{width:44px;min-height:44px}
  body.theme-ready gt-shell.photo-controls main{padding-top:12px}
  body.theme-ready gt-shell.photo-controls .ref-page-header h1{font-size:26px}
  body.theme-ready gt-shell.photo-controls .bottom-nav{min-height:calc(70px + var(--safe-bottom));padding-top:5px;background:color-mix(in srgb,var(--bg) 96%,transparent);border-top:1px solid var(--ref-line);box-shadow:0 -3px 14px #00000018}

@@ -99,7 +99,7 @@ body.orbita:not(#o) gt-shell .su-iconbtn{
  background:var(--o-ctl)!important;box-shadow:var(--o-ctl-sh)!important;color:var(--o-text)!important;
 }
 body.orbita:not(#o) gt-shell :is(.su-chip,.o-chip){
- min-height:36px;border:0!important;border-radius:999px;padding:0 15px;font-size:14px;font-weight:600;
+ min-height:44px;border:0!important;border-radius:999px;padding:0 15px;font-size:14px;font-weight:600;
  background:var(--o-ctl)!important;box-shadow:var(--o-ctl-sh)!important;color:var(--o-text)!important;
 }
 body.orbita:not(#o) gt-shell :is(.su-chip,.o-chip):is(.on,.active,.selected,[aria-pressed=true],[aria-selected=true]){color:var(--o-ink)!important;background:var(--o-text)!important;box-shadow:none!important}
@@ -109,7 +109,7 @@ body.orbita:not(#o) gt-shell .su-seg{
  padding:4px;border-radius:999px;border:0;background:var(--o-ctl-down)!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.25)!important;
 }
 body.orbita.light:not(#o) gt-shell .su-seg{box-shadow:var(--o-well-sh)!important}
-body.orbita:not(#o) gt-shell .su-seg>:is(a,button){min-height:38px;border-radius:999px;border:0;font-size:14px;font-weight:600;color:var(--o-muted)!important;background:none!important;box-shadow:none!important}
+body.orbita:not(#o) gt-shell .su-seg>:is(a,button){min-height:44px;border-radius:999px;border:0;font-size:14px;font-weight:600;color:var(--o-muted)!important;background:none!important;box-shadow:none!important}
 body.orbita:not(#o) gt-shell .su-seg>:is(a,button):is(.on,.active,.selected,[aria-current],[aria-pressed=true],[aria-selected=true]){color:var(--o-text)!important;background:var(--o-ctl-on)!important;box-shadow:var(--o-ctl-sh)!important}
 /* campi incavati */
 body.orbita:not(#o) gt-shell main :is(input[type=search],.su-search,.catalog-search input,.o-well){
@@ -406,3 +406,5 @@ body.orbita gt-workout-start-options .dialog-cancel{border:0;border-radius:999px
 body.orbita gt-exercise-replacement dialog{background:color-mix(in srgb,var(--card) 94%,var(--bg));border:0;box-shadow:var(--o-slab-sh);border-radius:26px;color:var(--o-text)}
 body.orbita gt-exercise-replacement .original{border:0;background:var(--o-ctl-down);box-shadow:var(--o-well-sh);border-radius:18px}
 body.orbita gt-exercise-replacement :is(input[type=search],select){border:0;border-radius:16px;background:var(--o-ctl-down);box-shadow:var(--o-well-sh);color:var(--o-text)}
+body.orbita:not(#o) gt-shell .segmented>button{min-height:44px}
+body.orbita:not(#o) gt-shell main>gt-data-status .data-status>summary{min-height:44px;font-size:12px}
