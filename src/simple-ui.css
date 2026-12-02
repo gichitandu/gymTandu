@@ -45,7 +45,7 @@ body{
 .su-row>.su-chev{width:16px;height:16px;color:var(--muted);opacity:.7;flex:none}
 .su-row>.su-val{font-size:12.5px;color:var(--muted);font-weight:650;white-space:nowrap;flex:none}
 .su-row.danger strong{color:var(--su-red)}
-.su-group{margin:22px 4px 8px;font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.su-group{margin:22px 4px 8px;font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
 .su-sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:24px 2px 10px}
 .su-sec h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.4px}
 .su-sec a,.su-sec button.su-link{display:inline-flex;align-items:center;gap:3px;border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:700;color:var(--accent-text,var(--accent));text-decoration:none;cursor:pointer}
@@ -63,7 +63,7 @@ body{
 .su-bubble.red{background:color-mix(in srgb,var(--su-red) 16%,transparent);color:var(--su-red)}
 
 /* badge */
-.su-badge{display:inline-flex;align-items:center;gap:4px;min-height:22px;padding:0 8px;border-radius:8px;font-size:11px;font-weight:800;white-space:nowrap;flex:none}
+.su-badge{display:inline-flex;align-items:center;gap:4px;min-height:22px;padding:0 8px;border-radius:8px;font-size:12px;font-weight:800;white-space:nowrap;flex:none}
 .su-badge gt-icon{width:12px;height:12px}
 .su-badge.green{background:color-mix(in srgb,var(--su-green) 17%,transparent);color:var(--su-green)}
 .su-badge.pink{background:color-mix(in srgb,var(--accent) 17%,transparent);color:var(--accent-text,var(--accent))}
@@ -90,7 +90,7 @@ body{
 .su-stat{border-radius:16px;padding:11px 12px;background:color-mix(in srgb,var(--text) 4.5%,transparent);border:var(--su-stroke);min-width:0}
 .su-stat strong{display:block;font-size:20px;font-weight:850;letter-spacing:-.6px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
 .su-stat strong small{font-size:12px;font-weight:700;color:var(--muted);margin-left:2px}
-.su-stat span{display:block;margin-top:2px;font-size:11.5px;color:var(--muted)}
+.su-stat span{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
 .su-up{color:var(--su-green);font-weight:750}
 .su-down{color:var(--su-red);font-weight:750}
 .su-bar{height:7px;border-radius:5px;background:color-mix(in srgb,var(--text) 9%,transparent);overflow:hidden}

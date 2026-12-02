@@ -41,7 +41,7 @@ export interface OrbitaColumn { value: number; label: string; }
 @keyframes oc-grow{from{transform:scaleY(0)}}
 .oc-glow{animation:oc-pulse 2.6s ease-in-out infinite}
 @keyframes oc-pulse{0%,100%{opacity:.4}50%{opacity:1}}
-.oc-x{display:flex;justify-content:space-between;font-size:11px;color:var(--o-muted,var(--muted));margin-top:8px}
+.oc-x{display:flex;justify-content:space-between;font-size:12px;color:var(--o-muted,var(--muted));margin-top:8px}
 @media (prefers-reduced-motion:reduce){.oc-col,.oc-glow{animation:none}}
 :host-context(body.immersive-focus) :is(.oc-col,.oc-glow){animation:none}
 `],

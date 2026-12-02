@@ -2,7 +2,7 @@
 .recording-progress{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:11px;margin:14px 0 6px;}
 :host .focus-heading{margin:12px 0;}
 :host .focus-heading h2{font-size:19px;line-height:1.25;}
-:host .focus-heading .subtle{margin:3px 0 0;font-size:11px;}
+:host .focus-heading .subtle{margin:3px 0 0;font-size:12px;}
 :host .training-list-row .exercise-state:not(.complete){width:auto;min-width:66px;padding:0 9px;border-radius:8px;font-size:11px;}
 .recording-pad{width:100%;max-width:620px;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:14px;}
 .recording-top{display:flex;align-items:center;gap:10px;}

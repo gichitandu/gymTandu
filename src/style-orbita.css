@@ -408,3 +408,5 @@ body.orbita gt-exercise-replacement .original{border:0;background:var(--o-ctl-do
 body.orbita gt-exercise-replacement :is(input[type=search],select){border:0;border-radius:16px;background:var(--o-ctl-down);box-shadow:var(--o-well-sh);color:var(--o-text)}
 body.orbita:not(#o) gt-shell .segmented>button{min-height:44px}
 body.orbita:not(#o) gt-shell main>gt-data-status .data-status>summary{min-height:44px;font-size:12px}
+body.orbita:not(#o) gt-shell :is(.mobile-brand,.topbar .avatar){min-height:44px}
+body.orbita:not(#o) gt-shell .topbar .avatar{min-width:44px;width:44px;height:44px}

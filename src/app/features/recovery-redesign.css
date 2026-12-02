@@ -8,7 +8,7 @@
 
 :host .neon-page-heading .eyebrow {
   color: var(--accent-text);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 2.2px;
 }

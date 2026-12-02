@@ -1382,7 +1382,7 @@ body.custom-light .sidebar,body.custom-light .day,body.custom-light input,body.c
  .home-hero h1 { font-size:28px; }
  .home-hero .eyebrow { font-size:8px;letter-spacing:1.1px; }
  .home-hero > div:first-child { max-width:76%; }
- .home-hero .subtle { max-width:180px;font-size:11px; }
+ .home-hero .subtle { max-width:180px;font-size:12px; }
  .hero-quote { max-width:175px;padding:9px 12px;margin-top:24px; }
  .hero-quote p { font-size:11px; }
  .stats-grid { margin-top:16px; }
@@ -1608,7 +1608,7 @@ input[type=date],input[type=time],select {min-inline-size:0;max-inline-size:100%
 .nutrition-date-heading:focus-within {outline:2px solid var(--blue);outline-offset:3px;}
 .nutrition-dashboard {text-align:center;padding:15px 0 2px;}
 .calorie-ring {--ring-size:188px;}
-.nutrition-dashboard>.subtle {font-size:11px;margin-top:-3px;}
+.nutrition-dashboard>.subtle {font-size:12px;margin-top:-3px;}
 .nutrition-dashboard .macro-grid {margin-top:18px;}
 .nutrition-dashboard .macro-grid gt-ring {--ring-size:90px;}
 .meal-diary-list {display:grid;gap:10px;}
@@ -1655,7 +1655,7 @@ input[type=date],input[type=time],select {min-inline-size:0;max-inline-size:100%
  .session-header .page-heading {gap:8px;}
  .session-header .eyebrow {display:none;}
  .session-header h1 {font-size:17px;letter-spacing:-.3px;}
- .session-header .subtle {font-size:10px;}
+ .session-header .subtle {font-size:12px;}
  .session-header .page-heading>.primary {width:auto;min-height:38px;font-size:10px;}
  .focus-heading h2 {font-size:16px;}
  .exercise-feature-image {--thumb-height:165px;}
@@ -1695,7 +1695,7 @@ button,.button,.icon-btn {min-height:44px;}
 .plan-card:not(.is-open)>p {display:none;}
 .plan-card.is-open>p {margin-top:14px;}
 .plan-card.is-open>.actions {margin-top:16px;}
-.plan-card>.card-head>div>.pill {font-size:9px;}
+.plan-card>.card-head>div>.pill {font-size:12px;}
 .last-session-inline {background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0;}
 .last-session-inline>span {font-size:12px;color:var(--muted);}
 .last-session-inline .previous-values {margin:12px 0;gap:8px;}

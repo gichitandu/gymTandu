@@ -48,7 +48,7 @@
 .us3-identity p { margin: 2px 0 0; color: var(--muted); font-size: 12px; white-space:normal;overflow-wrap:break-word}
 .us3-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
 .us3-pill {
-  display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+  display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 800;
   background: color-mix(in srgb, var(--text) 10%, transparent); color: color-mix(in srgb, var(--text) 85%, var(--muted));
 }
 .us3-pill[data-role="SuperAdmin"] { background: color-mix(in srgb, #a78bfa 16%, transparent); color: #c4b5fd; }
@@ -79,7 +79,7 @@
 .us3-close { display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; padding: 0; border-radius: 14px; }
 .us3-close gt-icon { width: 18px; height: 18px; }
 .us3-form { margin-top: 12px; gap: 12px; }
-.us3-form label { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.us3-form label { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .us3-form label input, .us3-form label select { margin-top: 6px; border-radius: 14px; font-size: 16px; letter-spacing: 0; text-transform: none; color: var(--text); }
 .us3-form .password-toggle { display: flex; align-items: center; gap: 10px; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--text); }
 .us3-form .actions { display: flex; gap: 8px; }
