@@ -33,7 +33,7 @@ import {summarizeTraining,trainingTimeline,trainingReportCsv,workoutReminderIcs}
   </div>
   @if(s.draft();as workout){<section class="card"><h3>Prossimi carichi · sessione in corso</h3>
    <p class="insights-note">Analisi della seduta precedente confrontabile. Gli aumenti non vengono applicati automaticamente.</p>
-   @for(row of progression();track row.id){<div class="insights-progression"><strong>{{row.name}}</strong><p>{{row.title}} · {{row.reason}}</p>@if(row.eligible&&row.nextWeight!==undefined){<small>Proposta da confermare in sessione: {{s.formatWeight(row.nextWeight)}} {{s.settings().unit}}</small>}</div>}
+   @for(group of progressionGroups();track group.key){@let row=group.first;<div class="insights-progression"><strong>{{group.names.join(' · ')}}</strong><p>{{row.title}} · {{row.reason}}</p>@if(row.eligible&&row.nextWeight!==undefined){<small>Proposta da confermare in sessione: {{s.formatWeight(row.nextWeight)}} {{s.settings().unit}}</small>}</div>}
    <a class="button primary" routerLink="/sessione">Valuta le proposte nella sessione <gt-icon name="arrow"/></a></section>}
  </section>
  <section class="insights-section insights-export" aria-labelledby="export-heading">
@@ -91,6 +91,8 @@ export class TrainingInsightsComponent {
  readonly sessionTimeline=computed(()=>this.timeline().map(row=>({label:row.label,value:row.sessions})));
  readonly volumeTimeline=computed(()=>this.timeline().map(row=>({label:row.label,value:this.s.weight(row.volume)})));
  readonly volumeDisplay=computed(()=>this.s.formatVolume(this.summary().current.externalVolume));
+ /** Esercizi con lo stesso esito e la stessa spiegazione si leggono una volta sola. */
+ readonly progressionGroups=computed(()=>{const groups:{key:string;names:string[];first:ProgressionRow}[]=[];for(const row of this.progression()){const key=[row.title,row.reason,row.eligible?row.nextWeight:''].join('|'),group=groups.find(item=>item.key===key);if(group)group.names.push(row.name);else groups.push({key,names:[row.name],first:row});}return groups;});
  readonly progression=computed(()=>this.s.draft()?this.s.workoutExercises(this.s.draft()!.id).map(row=>({id:row.id,name:row.name,...this.s.progression(row.id,this.s.data().exercisePreferences.find(pref=>pref.id===row.exerciseId)?.weightStep??2.5)})):[]);
  readonly nextWorkout=computed(()=>this.s.data().scheduledWorkouts
   .filter(e=>(e.kind??'workout')==='workout'&&e.date>=this.clock.date()&&!e.done&&!this.s.completed().some(w=>w.id===e.workoutId))
@@ -111,3 +113,4 @@ export class TrainingInsightsComponent {
  printReport(){window.print();}
  periodDate(value:string){const date=new Date(value+'T12:00:00');return Number.isFinite(date.getTime())?date.toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):value;}
 }
+type ProgressionRow=ReturnType<TrainingInsightsComponent['progression']>[number];
