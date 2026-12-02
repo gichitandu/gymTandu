@@ -41,7 +41,7 @@ export interface OrbitaColumn { value: number; label: string; }
 @keyframes oc-grow{from{transform:scaleY(0)}}
 .oc-glow{animation:oc-pulse 2.6s ease-in-out infinite}
 @keyframes oc-pulse{0%,100%{opacity:.4}50%{opacity:1}}
-.oc-x{display:flex;justify-content:space-between;font-size:11px;color:var(--o-muted,var(--muted));margin-top:8px}
+.oc-x{display:flex;justify-content:space-between;font-size:12px;color:var(--o-muted,var(--muted));margin-top:8px}
 @media (prefers-reduced-motion:reduce){.oc-col,.oc-glow{animation:none}}
 :host-context(body.immersive-focus) :is(.oc-col,.oc-glow){animation:none}
 `],
@@ -71,8 +71,9 @@ export class OrbitaColumnsComponent {
   readonly geo = computed(() => {
     const vals = this.values().map((v) => v.value), n = Math.max(1, vals.length), W = 320, base = 138, dx = 6, dy = -5;
     const w = Math.max(6, Math.min(16, (W - dx) / n * .55)), gap = n > 1 ? (W - dx - n * w) / (n - 1) : 0;
-    const max = Math.max(1, ...vals), min = Math.min(...vals), lo = Math.max(0, min - (max - min) * .6);
-    const H = (v: number) => v <= 0 ? 2 : 8 + (v - lo) / Math.max(1, max - lo) * 110;
+    // Base a zero: l'altezza è proporzionale al valore, così un +5% non sembra un raddoppio.
+    const max = Math.max(1, ...vals);
+    const H = (v: number) => v <= 0 ? 2 : Math.max(4, v / max * 118);
     const cols = vals.map((v, i) => {
       const h = H(v), x = i * (w + gap), y = base - h, last = i === n - 1;
       return { x, y, h, last, op: last ? 1 : .45 + .45 * i / n, side: `M${x + w},${y} l${dx},${dy} v${h} l${-dx},${-dy}Z`, top: `M${x},${y} l${dx},${dy} h${w} l${-dx},${-dy}Z` };
@@ -110,7 +111,7 @@ export class UniverseMiniComponent {
       for (let j = 0; j < Math.min(120, s * 3); j++) { const q = r() * 6.28, d = r() * R; g.fillStyle = `rgba(${cr},${cg},${cb},${.4 + r() * .5})`; g.fillRect(x + Math.cos(q) * d, y + Math.sin(q) * d * .8, 1, 1); }
       g.strokeStyle = `rgba(${cr},${cg},${cb},.25)`; g.lineWidth = .6; g.beginPath(); g.moveTo(cx, cy); g.quadraticCurveTo((cx + x) / 2 + 6, (cy + y) / 2 - 6, x, y); g.stroke();
     });
-    const gr = g.createRadialGradient(cx, cy, 0, cx, cy, 12); gr.addColorStop(0, c.light ? 'rgba(176,138,62,.95)' : 'rgba(255,255,255,.95)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(cx - 12, cy - 12, 24, 24);
+    const gr = g.createRadialGradient(cx, cy, 0, cx, cy, 12); gr.addColorStop(0, c.light ? `rgba(${cr},${cg},${cb},.95)` : 'rgba(255,255,255,.95)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(cx - 12, cy - 12, 24, 24);
   }
 }
 
@@ -136,8 +137,8 @@ export class UniverseMiniComponent {
     <ellipse cx="195" cy="158" rx="150" ry="46" fill="url(#pl-t)"/>
     @for(k of rings; track $index){<ellipse cx="195" cy="158" [attr.rx]="150 * k[0]" [attr.ry]="46 * k[0]" fill="none" stroke="#fff" [attr.stroke-opacity]="light ? k[1] * 1.6 : k[1] * .5" stroke-width="1.2"/>}
     <g clip-path="url(#pl-c)"><rect class="pl-sweep" x="-75" y="112" width="90" height="92" fill="url(#pl-w)"/></g>
-    <ellipse cx="195" cy="158" rx="30" ry="9.2" [attr.fill]="light ? '#D9C08A' : '#0C1626'" stroke="#fff" stroke-opacity=".4"/>
-    <ellipse cx="195" cy="161" rx="16.5" ry="5" [attr.fill]="light ? '#6E5420' : '#02060C'"/>
+    <ellipse cx="195" cy="158" rx="30" ry="9.2" [attr.fill]="oc ? oc.HI : '#0C1626'" stroke="#fff" stroke-opacity=".4"/>
+    <ellipse cx="195" cy="161" rx="16.5" ry="5" [attr.fill]="oc ? oc.LO : '#02060C'"/>
     <path d="M45,158 A150,46 0 0 1 225,112.9" fill="none" stroke="url(#pl-r)" stroke-width="2.4"/>
   </svg>
   <div class="pv o-num"><b [gtCountUp]="value()"></b><small>{{caption()}}</small></div>
@@ -165,7 +166,8 @@ export class OrbitaPlateComponent {
   private box = viewChild.required<ElementRef<HTMLElement>>('box');
   private fx = inject(ImmersiveService);
   readonly light = typeof document !== 'undefined' && document.body.classList.contains('light');
-  readonly st = this.light ? ['#E9DDBF', '#C9A866', '#8C6A28'] : ['#3A4D63', '#16243A', '#0A1320'];
+  readonly oc = this.light ? orbitColors() : null;
+  readonly st = this.oc ? [this.oc.HI, this.oc.ACC, this.oc.LO] : ['#3A4D63', '#16243A', '#0A1320'];
   readonly rings: [number, number][] = [[.86, .35], [.7, .22], [.56, .3]];
   constructor() {
     afterNextRender(() => {
@@ -211,7 +213,8 @@ export class OrbitaOrbsComponent {
   private zone = inject(NgZone);
   private reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   readonly light = typeof document !== 'undefined' && document.body.classList.contains('light');
-  readonly cols = this.light ? [['#E8D29C', '#B08A3E'], ['#D6B66E', '#B08A3E'], ['#9C7A34', '#7A5C20']] : [['var(--o-acc-hi)', 'var(--o-acc)'], ['#9FF4FF', '#2CC9EE'], ['#56D0F0', '#0A8FB8']];
+  private oc = this.light ? orbitColors() : null;
+  readonly cols = this.oc ? [[this.oc.HI, this.oc.ACC], [this.oc.HI, this.oc.ACC], [this.oc.ACC, this.oc.LO]] : [['var(--o-acc-hi)', 'var(--o-acc)'], ['#9FF4FF', '#2CC9EE'], ['#56D0F0', '#0A8FB8']];
   private loop = 0;
   fmt = (v: number) => formatNumber(Math.round(v));
   constructor() {

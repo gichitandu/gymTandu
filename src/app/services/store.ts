@@ -33,6 +33,7 @@ import { exportBackup, repairRecordTimes } from "./backup";
 import { TodayService } from "./today";
 import { CREATINE_MAX_DAILY_GRAMS, roundGrams } from "./creatine";
 import { ExcelProgramDraft } from '../models/excel-import';
+import { isTransientStorageError, retryStorage, STORAGE_INTERRUPTED_MESSAGE } from './storage-retry';
 import { autoCompletePlan,effectiveProgramRange,excelProgramConflicts,missingProgramEvents,normalizedExerciseName,prescriptionDetails,scheduleConflicts,validateExcelProgram } from './plan-program';
 /** Oltre questa soglia il tempo trascorso non è una durata attendibile dell'allenamento. */
 export const MAX_AUTOMATIC_DURATION_MINUTES=240;
@@ -173,7 +174,7 @@ export class Store {
     const initialization = ++this.initialization;
     try {
       await this.queue;
-      let d = await this.repo.read();
+      let d = await retryStorage(() => this.repo.read());
       if(initialization!==this.initialization)return;
       this.conflicted.set(false);
       this.resume.rebase(this.archiveKey(),this.archiveRevision(),this.archiveRevision());
@@ -278,7 +279,7 @@ export class Store {
             }
           }
         }
-        const revision=this.archiveRevision();await this.repo.replace(next);this.resume.rebase(this.archiveKey(),revision,this.archiveRevision());
+        const revision=this.archiveRevision();await retryStorage(()=>this.repo.replace(next));this.resume.rebase(this.archiveKey(),revision,this.archiveRevision());
         this.data.set(next);this.lastLocalSave.set(Date.now());this.localSaveFailed.set(false);
         this.cloud?.changed(next, historyReductions(previous, next));
         this.applyTheme();
@@ -291,7 +292,9 @@ export class Store {
           e instanceof Error
             ? e.name === "QuotaExceededError"
               ? "Spazio locale esaurito. Esporta un backup e libera spazio prima di riprovare."
-              : e.message
+              : isTransientStorageError(e)
+                ? STORAGE_INTERRUPTED_MESSAGE
+                : e.message
             : "Salvataggio non riuscito. I dati precedenti sono stati conservati.",
         );
         return false;
@@ -372,13 +375,15 @@ export class Store {
     return this.settings().unit === "lb" ? display / 2.2046226218 : display;
   }
   /** Carico di una serie: in kg conserva i quarti di disco (71,25), in lb basta un decimale. */
-  formatWeight(kg: number) {
+  formatWeight(kg: number | null | undefined) {
+    if (typeof kg !== "number" || !Number.isFinite(kg)) return "—";
     return this.weight(kg).toLocaleString("it-IT", {
       maximumFractionDigits: this.settings().unit === "lb" ? 1 : 2,
     });
   }
   /** Volume (somma carico × ripetizioni): intero, i decimali non aggiungono informazione. */
-  formatVolume(kg: number) {
+  formatVolume(kg: number | null | undefined) {
+    if (typeof kg !== "number" || !Number.isFinite(kg)) return "—";
     return Math.round(this.weight(kg)).toLocaleString("it-IT");
   }
   previous(exerciseId: string, exclude?: string, machineSetup?:MachineSetup, latestDate?:string) {

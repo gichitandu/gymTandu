@@ -1,5 +1,5 @@
 import { DataSet, localDate } from '../models/domain';
-import { epley, sessionVolume } from './statistics';
+import { epley, personalRecords, sessionVolume } from './statistics';
 
 /**
  * Livello e rango: derivano solo da allenamenti già registrati e si ricalcolano
@@ -82,7 +82,7 @@ export function formatNumber(value: number, decimals = 0): string {
 export const levelFor = (points: number) => Math.floor(Math.sqrt(Math.max(0, points) / PROGRESSION_RULES.levelDivisor));
 export const pointsForLevel = (level: number) => Math.ceil(PROGRESSION_RULES.levelDivisor * level * level);
 
-export function computeProgression(data: DataSet, today = localDate()): Progression {
+export function computeProgression(data: DataSet, today = localDate(), unit: 'kg' | 'lb' = 'kg'): Progression {
   const goal = data.settings[0]?.goals?.workoutsPerWeek ?? 3;
   const workouts = data.workouts.filter((w) => w.status === 'completed' && w.date <= today).sort((a, b) => a.date.localeCompare(b.date) || a.startedAt.localeCompare(b.startedAt));
   // Costanza: settimane con l'obiettivo raggiunto e serie consecutiva più recente.
@@ -110,27 +110,21 @@ export function computeProgression(data: DataSet, today = localDate()): Progress
   for (const e of data.exercises) for (const lift of Object.keys(LIFTS) as (keyof typeof LIFTS)[]) if (LIFTS[lift].test(e.name.trim())) liftOf.set(e.id, lift);
   const liftBest: Record<keyof typeof LIFTS, number> = { bench: 0, squat: 0, deadlift: 0 };
   const liftDate: Partial<Record<keyof typeof LIFTS, string>> = {};
-  const recordDates: string[] = [];
+  const found = personalRecords(data, workouts);
+  const records = found.length;
+  const recordDates = found.map((r) => r.date);
+  const recent: Progression['recent'] = found.map(({ exerciseId, name, date, weight, reps, estimated }) => ({ exerciseId, name, date, weight, reps, estimated })).reverse();
   const best = new Map<string, number>();
-  let records = 0;
-  const recent: Progression['recent'] = [];
-  const names = new Map(data.exercises.map((e) => [e.id, e.name]));
   for (const w of workouts) {
-    const seen = new Map<string, { top: number; weight: number; reps: number }>();
+    const seen = new Map<string, { top: number }>();
     for (const e of byWorkout.get(w.id) ?? []) {
       for (const s of setsByExercise.get(e.id) ?? []) {
         const top = epley(s.weight, s.reps);
-        if (top > (seen.get(e.exerciseId)?.top ?? 0)) seen.set(e.exerciseId, { top, weight: s.weight, reps: s.reps });
+        if (top > (seen.get(e.exerciseId)?.top ?? 0)) seen.set(e.exerciseId, { top });
       }
     }
     for (const [id, set] of seen) {
-      const previous = best.get(id);
-      if (previous !== undefined && set.top > previous + 0.01) {
-        records++;
-        recordDates.push(w.date);
-        recent.unshift({ exerciseId: id, name: names.get(id) ?? 'Esercizio', date: w.date, weight: set.weight, reps: set.reps, estimated: set.top });
-      }
-      if (previous === undefined || set.top > previous) best.set(id, set.top);
+      if (set.top > (best.get(id) ?? 0)) best.set(id, set.top);
       const lift = liftOf.get(id);
       if (lift && set.top > liftBest[lift]) {
         liftBest[lift] = set.top;
@@ -186,16 +180,17 @@ export function computeProgression(data: DataSet, today = localDate()): Progress
   return {
     points, parts, goalWeeks, streak, totalKg, records, bodyWeight, ratios, level, nextLevelPoints: pointsForLevel(level + 1),
     rank: `${rank.name} ${GRADES[grade]}`, rankIndex, grade, next, progress, recent: recent.slice(0, 6), lastWeeks,
-    ...milestonesFor({ workouts, perWeek, goal, today, streak, recordDates, bodyWeight, liftBest, liftDate }),
+    ...milestonesFor({ workouts, perWeek, goal, today, streak, recordDates, bodyWeight, liftBest, liftDate, unit }),
   };
 }
 
 /** Traguardi dallo storico: per ogni famiglia quelli raggiunti, con la data, e il prossimo con l'avanzamento. */
 function milestonesFor(input: {
   workouts: DataSet['workouts']; perWeek: Map<string, number>; goal: number; today: string; streak: number;
-  recordDates: string[]; bodyWeight?: number; liftBest: Record<keyof typeof LIFTS, number>; liftDate: Partial<Record<keyof typeof LIFTS, string>>;
+  recordDates: string[]; bodyWeight?: number; liftBest: Record<keyof typeof LIFTS, number>; liftDate: Partial<Record<keyof typeof LIFTS, string>>; unit: 'kg' | 'lb';
 }): { milestones: Milestone[]; milestonesTotal: number } {
-  const { workouts, perWeek, goal, today, streak, recordDates, bodyWeight, liftBest, liftDate } = input;
+  const { workouts, perWeek, goal, today, streak, recordDates, bodyWeight, liftBest, liftDate, unit } = input;
+  const factor = unit === 'lb' ? 2.2046226218 : 1;
   const done: Milestone[] = [], next: Milestone[] = [];
   const ladder = (kind: MilestoneKind, steps: readonly number[], value: number, dateAt: (step: number) => string | undefined, title: (step: number) => string, detail: (step: number) => string) => {
     for (const step of steps) {
@@ -231,7 +226,7 @@ function milestonesFor(input: {
       const target = goalLift.multiple * bodyWeight, value = liftBest[goalLift.lift];
       const id = `lift-${goalLift.lift}`;
       if (liftDate[goalLift.lift]) done.push({ id, kind: 'lift', title: goalLift.title, detail: '', achieved: true, date: liftDate[goalLift.lift], progress: 1 });
-      else if (value > 0) next.push({ id, kind: 'lift', title: goalLift.title, detail: `1RM stimato ${formatNumber(Math.round(value))} di ${formatNumber(Math.round(target))} kg`, achieved: false, progress: Math.min(0.99, value / target) });
+      else if (value > 0) next.push({ id, kind: 'lift', title: goalLift.title, detail: `1RM stimato ${formatNumber(Math.round(value * factor))} di ${formatNumber(Math.round(target * factor))} ${unit}`, achieved: false, progress: Math.min(0.99, value / target) });
     }
   }
   done.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));

@@ -33,7 +33,7 @@ import {summarizeTraining,trainingTimeline,trainingReportCsv,workoutReminderIcs}
   </div>
   @if(s.draft();as workout){<section class="card"><h3>Prossimi carichi · sessione in corso</h3>
    <p class="insights-note">Analisi della seduta precedente confrontabile. Gli aumenti non vengono applicati automaticamente.</p>
-   @for(row of progression();track row.id){<div class="insights-progression"><strong>{{row.name}}</strong><p>{{row.title}} · {{row.reason}}</p>@if(row.eligible&&row.nextWeight!==undefined){<small>Proposta da confermare in sessione: {{s.formatWeight(row.nextWeight)}} {{s.settings().unit}}</small>}</div>}
+   @for(group of progressionGroups();track group.key){@let row=group.first;<div class="insights-progression"><strong>{{group.names.join(' · ')}}</strong><p>{{row.title}} · {{row.reason}}</p>@if(row.eligible&&row.nextWeight!==undefined){<small>Proposta da confermare in sessione: {{s.formatWeight(row.nextWeight)}} {{s.settings().unit}}</small>}</div>}
    <a class="button primary" routerLink="/sessione">Valuta le proposte nella sessione <gt-icon name="arrow"/></a></section>}
  </section>
  <section class="insights-section insights-export" aria-labelledby="export-heading">
@@ -51,7 +51,7 @@ import {summarizeTraining,trainingTimeline,trainingReportCsv,workoutReminderIcs}
  .insights-periods .insight-selected{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
  .insights-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
  .insights-stats .card{padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
- .insights-stats span{font-size:12px;color:var(--muted)}.insights-stats strong{font-size:clamp(21px,3vw,30px);font-weight:800;overflow-wrap:anywhere}.insights-stats small{font-size:11px;color:var(--muted)}
+ .insights-stats span{font-size:12px;color:var(--muted)}.insights-stats strong{font-size:clamp(21px,3vw,30px);font-weight:800;overflow-wrap:anywhere}.insights-stats small{font-size:12px;color:var(--muted)}
  .insights-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}.insights-charts .card{min-width:0}.insights-charts h3{font-size:14px;margin:0 0 12px}.insights-advice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
  .insights-advice .card{display:flex;align-items:flex-start;gap:12px;padding:18px}
  .insights-advice gt-icon{color:var(--accent-text)}.insights-advice h3{font-size:14px;margin:0 0 8px}.insights-advice p{font-size:12px;color:var(--muted);line-height:1.6;margin:0}
@@ -63,8 +63,8 @@ import {summarizeTraining,trainingTimeline,trainingReportCsv,workoutReminderIcs}
 
  /* Analisi v3 (anteprima 12) */
  :host{max-width:none}
- .insights-heading{margin-bottom:14px}.insights-heading>a{min-height:40px;margin-bottom:14px;border-radius:13px;padding:0 12px 0 8px}.insights-heading .eyebrow{display:block;font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--accent-text)}.insights-heading h1{font-size:26px;font-weight:900;letter-spacing:-.02em;margin:4px 0}
- .insights-section{margin:18px 0}.insights-section>h2{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 4px 10px}
+ .insights-heading{margin-bottom:14px}.insights-heading>a{min-height:40px;margin-bottom:14px;border-radius:13px;padding:0 12px 0 8px}.insights-heading .eyebrow{display:block;font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--accent-text)}.insights-heading h1{font-size:26px;font-weight:900;letter-spacing:-.02em;margin:4px 0}
+ .insights-section{margin:18px 0}.insights-section>h2{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 4px 10px}
  .card{border:1px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:20px;background:linear-gradient(180deg,color-mix(in srgb,var(--text) 6%,var(--card)),var(--card));box-shadow:inset 0 1px color-mix(in srgb,#fff 5%,transparent)}
  .insights-periods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:color-mix(in srgb,var(--bg) 60%,transparent);border:1px solid color-mix(in srgb,var(--text) 9%,transparent);margin-bottom:12px}
  .insights-periods button{min-height:40px;border:0;border-radius:12px;background:transparent;color:var(--muted);font-size:14px;font-weight:700;padding:0}
@@ -73,7 +73,7 @@ import {summarizeTraining,trainingTimeline,trainingReportCsv,workoutReminderIcs}
  .insights-stats span{display:flex;align-items:center;gap:8px;font-size:12px}.insights-stats strong{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
  .ins-ic{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:9px}.ins-ic gt-icon{width:15px;height:15px}
  .ins-a{color:var(--accent-text);background:color-mix(in srgb,var(--accent) 16%,transparent)}.ins-b{color:#a78bfa;background:color-mix(in srgb,#a78bfa 16%,transparent)}.ins-c{color:var(--green);background:color-mix(in srgb,var(--green) 16%,transparent)}.ins-d{color:#fb923c;background:color-mix(in srgb,#fb923c 16%,transparent)}
- .insights-charts{gap:8px;margin-top:8px}.insights-charts .card{padding:14px}.insights-charts h3{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+ .insights-charts{gap:8px;margin-top:8px}.insights-charts .card{padding:14px}.insights-charts h3{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
  .insights-advice{gap:8px}.insights-advice .card{padding:14px}
  .insights-advice gt-icon{flex:none;width:38px;height:38px;padding:9px;box-sizing:border-box;border-radius:12px;color:var(--accent-text);background:color-mix(in srgb,var(--accent) 14%,transparent)}
  .insights-advice [data-kind=recovery] gt-icon{color:#f472b6;background:color-mix(in srgb,#f472b6 14%,transparent)}.insights-advice [data-kind=schedule] gt-icon{color:#a78bfa;background:color-mix(in srgb,#a78bfa 14%,transparent)}
@@ -91,6 +91,8 @@ export class TrainingInsightsComponent {
  readonly sessionTimeline=computed(()=>this.timeline().map(row=>({label:row.label,value:row.sessions})));
  readonly volumeTimeline=computed(()=>this.timeline().map(row=>({label:row.label,value:this.s.weight(row.volume)})));
  readonly volumeDisplay=computed(()=>this.s.formatVolume(this.summary().current.externalVolume));
+ /** Esercizi con lo stesso esito e la stessa spiegazione si leggono una volta sola. */
+ readonly progressionGroups=computed(()=>{const groups:{key:string;names:string[];first:ProgressionRow}[]=[];for(const row of this.progression()){const key=[row.title,row.reason,row.eligible?row.nextWeight:''].join('|'),group=groups.find(item=>item.key===key);if(group)group.names.push(row.name);else groups.push({key,names:[row.name],first:row});}return groups;});
  readonly progression=computed(()=>this.s.draft()?this.s.workoutExercises(this.s.draft()!.id).map(row=>({id:row.id,name:row.name,...this.s.progression(row.id,this.s.data().exercisePreferences.find(pref=>pref.id===row.exerciseId)?.weightStep??2.5)})):[]);
  readonly nextWorkout=computed(()=>this.s.data().scheduledWorkouts
   .filter(e=>(e.kind??'workout')==='workout'&&e.date>=this.clock.date()&&!e.done&&!this.s.completed().some(w=>w.id===e.workoutId))
@@ -111,3 +113,4 @@ export class TrainingInsightsComponent {
  printReport(){window.print();}
  periodDate(value:string){const date=new Date(value+'T12:00:00');return Number.isFinite(date.getTime())?date.toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):value;}
 }
+type ProgressionRow=ReturnType<TrainingInsightsComponent['progression']>[number];

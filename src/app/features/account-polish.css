@@ -45,7 +45,7 @@
   gap: 12px;
   margin-bottom: 28px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 1.5px;
   line-height: 1.7;
   font-weight: 650;
@@ -56,7 +56,7 @@
   align-items: center;
   gap: 6px;
   letter-spacing: 0.4px;
-  font-size: 10px;
+  font-size: 12px;
 }
 .identity-status i {
   width: 5px;
@@ -110,7 +110,7 @@
   min-width: 0;
 }
 .identity-name > .eyebrow {
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 1.5px;
   margin: 0 0 8px;
   color: var(--signal-cyan);
@@ -134,7 +134,7 @@
   overflow-wrap: anywhere;
 }
 .identity-meta .pill {
-  font-size: 9px !important;
+  font-size: 12px !important;
   letter-spacing: 0.5px;
   padding: 5px 8px;
 }
@@ -151,11 +151,11 @@
   line-height: 1.2;
 }
 .identity-card .profile-key-stats small {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0;
 }
 .identity-card .profile-key-stats span {
-  font-size: 11px;
+  font-size: 12px;
   display: block;
   margin-top: 7px;
 }
@@ -165,7 +165,7 @@
   align-items: center;
   padding-top: 18px;
   border-top: 1px solid var(--line);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .identity-signature gt-icon {
@@ -200,7 +200,7 @@
   border-top: 1px solid var(--line);
 }
 .identity-goal > span {
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 1.5px;
   color: var(--signal-cyan);
@@ -221,7 +221,7 @@
   gap: 10px;
   justify-content: space-between;
   align-items: center;
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.5;
   letter-spacing: 1.2px;
   color: var(--muted);
@@ -232,7 +232,7 @@
   color: var(--text);
 }
 .account-section-label > span:last-child {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0;
   text-align: right;
 }
@@ -280,7 +280,7 @@
 }
 .profile-menu-group .profile-menu small {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
   margin-top: 5px;
   color: var(--muted);
@@ -314,7 +314,7 @@
 .archive-signal > div > span {
   display: block;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 1px;
   font-weight: 650;
   line-height: 1.5;
@@ -442,7 +442,7 @@
   letter-spacing: -0.5px;
 }
 .history-session .card-head p {
-  font-size: 11px;
+  font-size: 12px;
   margin-top: 5px;
   line-height: 1.6;
   color: var(--muted);
@@ -462,13 +462,13 @@
   line-height: 1.1;
 }
 .history-date small {
-  font-size: 8px;
+  font-size: 12px;
   color: var(--muted);
   letter-spacing: 0.5px;
   white-space: nowrap;
 }
 .history-session .card-head > button {
-  font-size: 11px;
+  font-size: 12px;
   padding: 10px;
   min-height: 44px;
   flex-shrink: 0;
@@ -482,7 +482,7 @@
   padding-top: 14px;
   border-top: 1px solid var(--line);
   gap: 8px 18px !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
 }
 .history-session .next-meta > span {
   display: inline-flex;
@@ -540,7 +540,7 @@
 }
 .catalog-intro .eyebrow {
   display: block;
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 1.5px;
   line-height: 1.5;
   margin: 0 0 8px;
@@ -559,7 +559,7 @@
   letter-spacing: -0.3px;
 }
 .catalog-intro p {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
   color: var(--muted);
   margin: 8px 0 0;
@@ -620,7 +620,7 @@
   gap: 5px;
 }
 .catalog-exercise-card .card-head > .inline-actions > button {
-  font-size: 11px;
+  font-size: 12px;
   min-width: 44px;
   min-height: 44px;
   padding: 8px;
@@ -643,7 +643,7 @@
   background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 10%, transparent), transparent);
 }
 .account-admin-signal .eyebrow {
-  font-size: 9px;
+  font-size: 12px;
   display: block;
   margin: 0 0 10px;
   letter-spacing: 1.5px;
@@ -673,7 +673,7 @@
 .account-panel-index {
   display: block;
   color: var(--signal-blue);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 1.5px;
   font-weight: 750;
   margin-bottom: 14px;
@@ -709,13 +709,13 @@
   margin: 0;
 }
 .user-identity .subtle {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
   margin: 5px 0;
 }
 .user-identity .pill {
   margin-top: 7px;
-  font-size: 9px;
+  font-size: 12px;
 }
 .users-panels .user-row > button {
   min-height: 44px;
@@ -756,7 +756,7 @@
     font-size: 14px;
   }
   .profile-menu-group .profile-menu small {
-    font-size: 11px;
+    font-size: 12px;
   }
   .identity-goal {
     max-width: 640px;
@@ -800,21 +800,21 @@
     font-size: 24px;
   }
   .identity-name > .eyebrow {
-    font-size: 8px;
+    font-size: 12px;
     letter-spacing: 1px;
   }
   .identity-topline {
-    font-size: 8px;
+    font-size: 12px;
     letter-spacing: 1px;
   }
   .identity-status {
-    font-size: 9px;
+    font-size: 12px;
   }
   .identity-card .profile-key-stats strong {
     font-size: 24px;
   }
   .identity-card .profile-key-stats span {
-    font-size: 10px;
+    font-size: 12px;
   }
   .account-section-label > span:last-child {
     display: none;
@@ -832,7 +832,7 @@
     font-size: 14px;
   }
   .profile-menu-group .profile-menu small {
-    font-size: 11px;
+    font-size: 12px;
   }
   .profile-menu-group .profile-menu gt-icon {
     align-self: center;
@@ -845,7 +845,7 @@
     padding-left: 16px;
   }
   .archive-signal > div > span {
-    font-size: 8px;
+    font-size: 12px;
   }
   .archive-signal strong {
     font-size: 28px;
@@ -869,7 +869,7 @@
     font-size: 16px !important;
   }
   .history-session .card-head > button {
-    font-size: 10px;
+    font-size: 12px;
     padding: 8px;
   }
   .history-session .card-head > button gt-icon {
@@ -892,11 +892,11 @@
     font-size: 13px;
   }
   .catalog-intro .eyebrow {
-    font-size: 8px;
+    font-size: 12px;
     letter-spacing: 1px;
   }
   .catalog-intro p {
-    font-size: 10px;
+    font-size: 12px;
   }
   .catalog-exercise-card {
     padding: 17px !important;
@@ -938,7 +938,7 @@
   line-height: 1.2;
   letter-spacing: -.8px;
 }
-.profile-page-heading .icon-btn { width: 42px; min-width: 42px; height: 42px; min-height: 42px; padding: 10px; }
+.profile-page-heading .icon-btn { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 10px; }
 .profile-page-heading .profile-settings-button { color: var(--accent-text); background: var(--card); border-color: var(--line); }
 .identity-card.profile-dashboard {
   background: transparent;
@@ -966,10 +966,10 @@
 .identity-card .profile-key-stats > div { padding: 0 8px; min-width: 0; }
 .identity-card .profile-key-stats strong { font-size: 24px; letter-spacing: -.6px; white-space: normal; overflow-wrap: anywhere; }
 .identity-card .profile-key-stats strong small { display: inline; font-size: 12px; color: var(--text); }
-.identity-card .profile-key-stats span { font-size: 11px; margin-top: 6px; color: var(--muted); }
+.identity-card .profile-key-stats span { font-size: 12px; margin-top: 6px; color: var(--muted); }
 .profile-goal-note { color: var(--muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; margin: 12px 2px 0; }
 .profile-menu-group { margin-top: 23px; }
-.profile-menu-group .account-section-label { justify-content: flex-start; padding: 0 1px; margin: 0 0 10px; letter-spacing: 1.3px; font-size: 10px; }
+.profile-menu-group .account-section-label { justify-content: flex-start; padding: 0 1px; margin: 0 0 10px; letter-spacing: 1.3px; font-size: 12px; }
 .profile-menu-group .account-section-label > span:first-child { color: var(--muted); font-size: inherit; text-align: left; letter-spacing: inherit; font-weight: 600; }
 .profile-menu-group .profile-menu { grid-template-columns: 1fr; gap: 9px; margin-top: 0; }
 .profile-menu-group .profile-menu > a,
@@ -985,7 +985,7 @@
 .profile-menu-group .profile-menu > a::after,
 .profile-menu-group .profile-menu > button::after { content: none; }
 .profile-menu-group .profile-menu strong { font-size: 14px; font-weight: 650; }
-.profile-menu-group .profile-menu small { font-size: 11px; margin-top: 4px; }
+.profile-menu-group .profile-menu small { font-size: 12px; margin-top: 4px; }
 .profile-menu-group .profile-menu gt-icon { align-self: center; margin: 0; color: var(--accent-text); width: 23px; height: 23px; }
 .profile-menu-group .profile-menu .profile-recovery-link { background: linear-gradient(125deg, var(--accent-soft), var(--card)); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
 .settings-shortcuts { margin-top: 20px; }
@@ -1013,7 +1013,7 @@
 .settings-disclosure summary strong,
 .settings-disclosure summary small { display: block; }
 .settings-disclosure summary strong { font-size: 14px; font-weight: 650; }
-.settings-disclosure summary small { color: var(--muted); font-size: 11px; line-height: 1.5; margin-top: 4px; }
+.settings-disclosure summary small { color: var(--muted); font-size: 12px; line-height: 1.5; margin-top: 4px; }
 .disclosure-chevron { font-size: 20px; color: var(--muted); transition: transform .15s; }
 .settings-disclosure[open] > summary .disclosure-chevron { transform: rotate(90deg); }
 .settings-disclosure[open] > summary { border-bottom: 1px solid var(--line); }
@@ -1044,7 +1044,7 @@
   .identity-card .identity-name h2 { font-size: 20px; margin-bottom: 6px; }
   .identity-card .profile-key-stats { padding: 13px 0; }
   .identity-card .profile-key-stats strong { font-size: 22px; }
-  .identity-card .profile-key-stats span { font-size: 10px; margin-top: 5px; }
+  .identity-card .profile-key-stats span { font-size: 12px; margin-top: 5px; }
   .profile-menu-group { margin-top: 21px; }
   .profile-menu-group .profile-menu > a,
   .profile-menu-group .profile-menu > button,
@@ -1052,7 +1052,7 @@
   .profile-menu-group .profile-menu strong,
   .settings-disclosure summary strong { font-size: 13px; }
   .profile-menu-group .profile-menu small,
-  .settings-disclosure summary small { font-size: 10px; line-height: 1.5; margin-top: 3px; }
+  .settings-disclosure summary small { font-size: 12px; line-height: 1.5; margin-top: 3px; }
   .profile-menu-group .profile-menu gt-icon,
   .settings-disclosure > summary > gt-icon { width: 21px; height: 21px; }
   .settings-disclosure-body { padding: 15px; }

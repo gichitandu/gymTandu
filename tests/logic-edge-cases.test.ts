@@ -134,7 +134,11 @@ describe('riepilogo della seduta', () => {
     expect(summary.volume).toBe(412.5);
     expect(summary.reps).toBe(5);
     expect(summary.comparisons).toEqual([{ name: 'Panca', before: 70, after: 82.5, kind: 'load', date: '2026-10-20' }]);
-    expect(summary.improvements).toEqual([{ name: 'Panca', before: 80, after: 82.5, kind: 'load' }]);
+    // Record = massimale stimato (Epley): 80×5 → 93,33; 82,5×5 → 96,25.
+    expect(summary.improvements).toHaveLength(1);
+    expect(summary.improvements[0]).toMatchObject({ name: 'Panca', kind: 'e1rm' });
+    expect(summary.improvements[0].before).toBeCloseTo(93.333, 3);
+    expect(summary.improvements[0].after).toBeCloseTo(96.25, 3);
   });
   it('non confronta macchine diverse né sedute successive', () => {
     const d = data(

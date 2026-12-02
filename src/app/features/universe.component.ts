@@ -1,3 +1,4 @@
+import { safeRadius } from '../shared/canvas-safe';
 import { Component, DestroyRef, ElementRef, NgZone, afterNextRender, computed, effect, inject, signal, untracked, viewChild, Injector } from '@angular/core';
 import { Location } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
@@ -68,7 +69,7 @@ export function universeData(data: Parameters<typeof muscleWork>[0], today: stri
         @case('w'){
           @let w = u().workouts[sel()!.i];
           <p class="o-eyebrow">{{w.label}}</p><h2>{{w.title}}</h2>
-          <div class="u-kv o-num"><div><small>Durata</small><b>{{w.minutes ? w.minutes + ' min' : '—'}}</b></div><div><small>Volume</small><b>{{w.volume ? fmt(w.volume) + ' kg' : '—'}}</b></div><div><small>Serie</small><b>{{w.sets}}</b></div></div>
+          <div class="u-kv o-num"><div><small>Durata</small><b>{{w.minutes ? w.minutes + ' min' : '—'}}</b></div><div><small>Volume</small><b>{{w.volume ? s.formatVolume(w.volume) + ' ' + s.settings().unit : '—'}}</b></div><div><small>Serie</small><b>{{w.sets}}</b></div></div>
           <a class="o-link u-more" [routerLink]="['/riepilogo', w.id]"><div class="t"><small>Riepilogo</small><b>Apri la seduta</b></div><gt-icon class="o-chev" name="chevron-right"/></a>
         }
         @default{
@@ -121,7 +122,7 @@ export class UniverseComponent {
   private reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   fmt = (v: number) => formatNumber(v);
-  fmtT = (kg: number) => kg >= 1000 ? formatNumber(kg / 1000, 1) + ' t' : formatNumber(kg) + ' kg';
+  fmtT = (kg: number) => this.s.settings().unit === 'lb' ? this.s.formatVolume(kg) + ' lb' : kg >= 1000 ? formatNumber(kg / 1000, 1) + ' t' : formatNumber(kg) + ' kg';
   trend(m: UniverseMuscle) {
     if (!m.previous) return 'nuovo';
     const d = Math.round((m.sets - m.previous) / m.previous * 100);
@@ -195,8 +196,8 @@ export class UniverseComponent {
         gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, R * 1.8); gr.addColorStop(0, `rgba(${cr},${cg},${cb},${.35 * dm})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
         g.fillStyle = gr; g.fillRect(p.x - R * 2, p.y - R * 2, R * 4, R * 4);
         for (const q of clouds[i]) { const a = q.a + k * q.sp * (1 - q.d / R / 2), x = p.x + Math.cos(a) * q.d * p.sc, y = p.y + Math.sin(a) * q.d * p.sc * .75; g.fillStyle = `rgba(${q.d < R * .35 ? (light ? '120,90,30' : '255,255,255') : `${cr},${cg},${cb}`},${q.al * dm})`; g.fillRect(x, y, q.s, q.s); }
-        if (m.sets < UNIVERSE_MIN_SETS) { g.strokeStyle = `rgba(${ink},${.35 * dm})`; g.setLineDash([3, 4]); g.beginPath(); g.arc(p.x, p.y, R + 8, 0, 7); g.stroke(); g.setLineDash([]); }
-        if (sel?.t === 'm' && sel.i === i) { g.strokeStyle = `rgba(${cr},${cg},${cb},.9)`; g.lineWidth = 1.5; g.beginPath(); g.arc(p.x, p.y, R + 12 + Math.sin(k * 3) * 2, 0, 7); g.stroke(); g.lineWidth = 1; }
+        if (m.sets < UNIVERSE_MIN_SETS) { g.strokeStyle = `rgba(${ink},${.35 * dm})`; g.setLineDash([3, 4]); g.beginPath(); g.arc(p.x, p.y, safeRadius(R + 8), 0, 7); g.stroke(); g.setLineDash([]); }
+        if (sel?.t === 'm' && sel.i === i) { g.strokeStyle = `rgba(${cr},${cg},${cb},.9)`; g.lineWidth = 1.5; g.beginPath(); g.arc(p.x, p.y, safeRadius(R + 12 + Math.sin(k * 3) * 2), 0, 7); g.stroke(); g.lineWidth = 1; }
         p.R = R;
       });
       g.globalCompositeOperation = 'source-over';

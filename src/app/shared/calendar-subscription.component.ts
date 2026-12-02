@@ -32,7 +32,7 @@ interface CalendarSubscription {configured:boolean;enabled:boolean;url?:string;u
   @if(notice()){<p role="status">{{notice()}}</p>}
   @if(failed()){<button type="button" (click)="load()" [disabled]="busy()">Riprova</button>}
  }
-</details>`,styles:[`.calendar-link{margin-top:16px;padding:16px}.calendar-link summary{min-height:32px;align-content:center;cursor:pointer;font-weight:650}.calendar-link p{font-size:13px;color:var(--muted);line-height:1.6;margin:12px 0}.calendar-link button,.calendar-link a{margin:4px 6px 4px 0;min-height:44px;white-space:normal}.calendar-link .subtle{font-size:12px}.calendar-manual{margin:12px 0;min-width:0}.calendar-manual summary{font-size:13px}.calendar-manual label{font-size:12px}.calendar-manual input{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin-top:6px;font-size:13px}`]})
+</details>`,styles:[`.calendar-link{margin-top:16px;padding:16px}.calendar-link summary{min-height:44px;align-content:center;cursor:pointer;font-weight:650}.calendar-link p{font-size:13px;color:var(--muted);line-height:1.6;margin:12px 0}.calendar-link button,.calendar-link a{margin:4px 6px 4px 0;min-height:44px;white-space:normal}.calendar-link .subtle{font-size:12px}.calendar-manual{margin:12px 0;min-width:0}.calendar-manual summary{font-size:13px}.calendar-manual label{font-size:12px}.calendar-manual input{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin-top:6px;font-size:13px}`]})
 export class CalendarSubscriptionComponent{
  auth=inject(AuthService);private store=inject(Store);private cloud=inject(ArchiveSyncService);private sanitizer=inject(DomSanitizer);private confirmation=confirmationForContext();
  serviceKey='';panelOpen=signal(false);manual=signal(false);

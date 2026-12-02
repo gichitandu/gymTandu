@@ -23,11 +23,11 @@
 .us3-filters { display: flex; gap: 6px; margin: 0 0 12px; overflow-x: auto; scrollbar-width: none; }
 .us3-filters::-webkit-scrollbar { display: none; }
 .us3-filters button {
-  flex: none; min-width: 0; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 0;
+  flex: none; min-width: 0; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 0;
   background: color-mix(in srgb, var(--text) 9%, transparent); color: color-mix(in srgb, var(--text) 85%, var(--muted)); font-size: 13px; font-weight: 700;
 }
 .us3-filters button.active { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 70%, #fff), var(--accent)); color: var(--accent-ink); }
-.us3-filters .us3-refresh { margin-left: auto; width: 34px; padding: 0; display: grid; place-items: center; }
+.us3-filters .us3-refresh { margin-left: auto; width: 44px; padding: 0; display: grid; place-items: center; }
 .us3-refresh gt-icon { width: 15px; height: 15px; }
 
 .us3-list { display: flex; flex-direction: column; gap: 8px; }
@@ -48,7 +48,7 @@
 .us3-identity p { margin: 2px 0 0; color: var(--muted); font-size: 12px; white-space:normal;overflow-wrap:break-word}
 .us3-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
 .us3-pill {
-  display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+  display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 800;
   background: color-mix(in srgb, var(--text) 10%, transparent); color: color-mix(in srgb, var(--text) 85%, var(--muted));
 }
 .us3-pill[data-role="SuperAdmin"] { background: color-mix(in srgb, #a78bfa 16%, transparent); color: #c4b5fd; }
@@ -57,7 +57,7 @@
 .us3-pill[data-role="Admin"] { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-text); }
 .us3-pill.on { background: color-mix(in srgb, var(--green) 12%, transparent); color: var(--green); }
 .us3-pill.off { background: color-mix(in srgb, var(--danger, #fb7185) 12%, transparent); color: color-mix(in srgb, var(--danger, #fb7185) 85%, var(--text)); }
-.us3-edit, .us3-lock { display: grid; place-items: center; flex: none; width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 12px; color: var(--muted); }
+.us3-edit, .us3-lock { display: grid; place-items: center; flex: none; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 12px; color: var(--muted); }
 .us3-edit { border: 1px solid color-mix(in srgb, var(--text) 14%, transparent); background: transparent; }
 .us3-edit gt-icon, .us3-lock gt-icon { width: 17px; height: 17px; }
 .us3-empty { margin: 8px 4px; }
@@ -79,7 +79,7 @@
 .us3-close { display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; padding: 0; border-radius: 14px; }
 .us3-close gt-icon { width: 18px; height: 18px; }
 .us3-form { margin-top: 12px; gap: 12px; }
-.us3-form label { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.us3-form label { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .us3-form label input, .us3-form label select { margin-top: 6px; border-radius: 14px; font-size: 16px; letter-spacing: 0; text-transform: none; color: var(--text); }
 .us3-form .password-toggle { display: flex; align-items: center; gap: 10px; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--text); }
 .us3-form .actions { display: flex; gap: 8px; }

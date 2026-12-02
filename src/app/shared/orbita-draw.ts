@@ -1,3 +1,4 @@
+import { safeRadius } from './canvas-safe';
 /** Colori correnti dello stile «Orbita», letti dalle variabili CSS del body, per disegni SVG e canvas. */
 export interface OrbitColors {
   ACC: string; HI: string; LO: string; MU: string; TXT: string; NODE: string; BG: string; TRK: string;
@@ -14,8 +15,13 @@ const mix = (a: [number, number, number], b: [number, number, number], t: number
 export function orbitColors(): OrbitColors {
   const cs = getComputedStyle(document.body), V = (n: string) => cs.getPropertyValue(n).trim();
   const light = document.body.classList.contains('light');
-  if (light) return { ACC: '#B08A3E', HI: '#E8D29C', LO: '#8C6A28', MU: '#6B665D', TXT: '#806024', NODE: '#F6F4EF', BG: '#F6F4EF', TRK: '#3A2C10', rgb: [176, 138, 62], light };
-  const acc = V('--accent'), rgb = hexToRgb(acc), bg = V('--bg') || '#02060C', mu = V('--muted') || '#9DB6CB';
+  const acc = V('--accent'), bg = V('--bg') || '#02060C', mu = V('--muted') || '#9DB6CB';
+  if (light) {
+    // Palette chiara: stessi disegni, con l'accento scelto (la variante «testo» resta leggibile sul bianco).
+    const text = V('--accent-text'), rgb = hexToRgb(/^#[0-9a-f]{6}$/i.test(text) ? text : acc), base = hexToRgb(acc);
+    return { ACC: toHex(base), HI: mix(base, [255, 255, 255], .45), LO: mix(base, [0, 0, 0], .15), MU: /^#/.test(mu) ? mu : '#6B665D', TXT: toHex(rgb), NODE: /^#/.test(bg) ? bg : '#F6F4EF', BG: /^#/.test(bg) ? bg : '#F6F4EF', TRK: '#20232B', rgb, light };
+  }
+  const rgb = hexToRgb(acc);
   return {
     ACC: toHex(rgb), HI: mix(rgb, [255, 255, 255], .5), LO: mix(rgb, [0, 0, 0], .2), MU: /^#/.test(mu) ? mu : '#9DB6CB',
     TXT: mix(rgb, [255, 255, 255], .28), NODE: /^#/.test(bg) ? bg : '#02060C', BG: bg, TRK: '#ffffff', rgb, light,
@@ -200,8 +206,8 @@ function drawPlanet(el: Element, st: LogoState, now: number, still: boolean) {
     if (a < .04) continue;
     const col = p.warm ? `${Math.min(255, wr + 40)},${Math.min(255, wg + 40)},${Math.min(255, wb + 40)}` : c.light ? '255,250,235' : `${Math.min(255, ar + 60)},${Math.min(255, ag + 30)},${Math.min(255, ab + 20)}`;
     g.fillStyle = `rgba(${col},${a})`;
-    g.beginPath(); g.arc(cx + x, cy + y, p.s, 0, 7); g.fill();
-    if (p.s > .6 && lit > .35) { g.fillStyle = `rgba(255,255,255,${a * .9})`; g.beginPath(); g.arc(cx + x, cy + y, p.s * .45, 0, 7); g.fill(); }
+    g.beginPath(); g.arc(cx + x, cy + y, safeRadius(p.s), 0, 7); g.fill();
+    if (p.s > .6 && lit > .35) { g.fillStyle = `rgba(255,255,255,${a * .9})`; g.beginPath(); g.arc(cx + x, cy + y, safeRadius(p.s * .45), 0, 7); g.fill(); }
   }
   g.globalCompositeOperation = 'source-over';
   // ombra degli anelli sul pianeta
@@ -229,7 +235,7 @@ function drawPlanet(el: Element, st: LogoState, now: number, still: boolean) {
     const a = h.a + (still ? 0 : Math.sin(t * .3 + h.tw) * .03), tw = still ? .7 : .45 + .55 * Math.abs(Math.sin(t * h.sp + h.tw));
     const lit = Math.max(.15, Math.cos(a + 2.35));
     g.fillStyle = `rgba(${ar},${ag},${ab},${(.75 * tw * lit).toFixed(3)})`;
-    g.beginPath(); g.arc(cx + Math.cos(a) * h.d, cy + Math.sin(a) * h.d, h.s, 0, 7); g.fill();
+    g.beginPath(); g.arc(cx + Math.cos(a) * h.d, cy + Math.sin(a) * h.d, safeRadius(h.s), 0, 7); g.fill();
   }
   g.globalCompositeOperation = 'source-over';
 }

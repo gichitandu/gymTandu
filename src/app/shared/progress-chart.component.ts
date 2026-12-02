@@ -86,7 +86,7 @@ import { ExerciseFilterComponent } from "./exercise-filter.component";
         >
       </div>
     }
-@if(!compact()){<p class="subtle" style="font-size:11px;margin-top:12px">I carichi di macchine o configurazioni diverse possono non essere confrontabili. Usa il filtro quando disponibile.</p><div class="chart-footer">
+@if(!compact()){<p class="subtle" style="font-size:12px;margin-top:12px">I carichi di macchine o configurazioni diverse possono non essere confrontabili. Usa il filtro quando disponibile.</p><div class="chart-footer">
       <span>{{
         metric() === "rm"
           ? "Stima Epley · non è un massimale testato"

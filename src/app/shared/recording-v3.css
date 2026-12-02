@@ -73,7 +73,7 @@
   border: 0;
   background: none;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: .14em;
   text-transform: uppercase;
@@ -161,7 +161,7 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: .06em;
   line-height: 1;
@@ -266,13 +266,13 @@
 :host .rec3 .rec3-label {
   margin: 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: .14em;
   text-transform: uppercase;
 }
 
-:host .rec3 .rec3-label small { font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+:host .rec3 .rec3-label small { font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
 
 :host .rec3 .rec3-goal { color: var(--muted); font-size: 12px; font-weight: 600; text-align: right; }
 :host .rec3 .rec3-goal b { color: var(--green); font-weight: 800; }
@@ -416,7 +416,7 @@
   position: absolute;
   bottom: 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
@@ -479,7 +479,7 @@
   position: absolute;
   top: 18px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   transform: translateX(-50%);
@@ -611,7 +611,7 @@
   display: block;
   margin-bottom: 8px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -693,7 +693,7 @@
 :host .inline-recovery.rec3-timer .rec3-timer-text small {
   display: block;
   color: var(--accent-text);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: .14em;
   text-transform: uppercase;
@@ -774,7 +774,7 @@
 :host .det3-hero-text { flex: 1; min-width: 0; }
 :host .det3-kicker {
   display: inline-flex; gap: 2px; min-width: 0; min-height: 26px; margin: -4px 0 -2px; padding: 0; border: 0; background: none;
-  color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
 }
 :host .det3-kicker gt-icon { width: 13px; height: 13px; }
 :host .det3-hero h2 { margin: 2px 0 0; font-size: 19px; font-weight: 900; letter-spacing: -.01em; line-height: 1.2; overflow-wrap: anywhere; }
@@ -792,7 +792,7 @@
   padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--text) 12%, transparent); border-radius: 20px; background: var(--card);
 }
 :host .det3-last-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-:host .det3-last-head > span { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+:host .det3-last-head > span { color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 :host .det3-last-head button {
   gap: 5px; min-width: 0; min-height: 34px; padding: 0 10px; border-radius: 11px;
   border: 1px solid color-mix(in srgb, var(--accent-text) 45%, transparent); background: color-mix(in srgb, var(--accent) 9%, transparent);
@@ -888,7 +888,7 @@
 :host .aw-dots b.f{background:var(--green,#4ff0b0)}
 :host .aw-list .exercise-state.complete{display:grid;place-items:center;width:30px;min-width:30px;height:30px;padding:0;border-radius:50%;background:color-mix(in srgb,var(--green,#4ff0b0) 18%,transparent);color:var(--green,#4ff0b0)}
 :host .aw-list .exercise-state.complete gt-icon{width:16px;height:16px}
-:host .aw-list .exercise-state.aw-now{min-width:auto;padding:4px 9px;border-radius:8px;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent-text);font-size:11px;font-weight:800}
+:host .aw-list .exercise-state.aw-now{min-width:auto;padding:4px 9px;border-radius:8px;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent-text);font-size:12px;font-weight:800}
 :host .aw-chev{width:16px;height:16px;color:var(--muted);flex:none}
 :host .aw-continue{position:sticky;bottom:calc(var(--safe-bottom,0px) + 12px);z-index:5;margin-top:14px;padding-top:10px;background:linear-gradient(180deg,transparent,var(--bg) 40%)}
 :host .aw-continue .su-btn{white-space:normal;overflow-wrap:break-word}
@@ -917,7 +917,7 @@
   background: color-mix(in srgb, var(--text) 5%, transparent); color: var(--text);
 }
 :host .rec3 .rec3-last > span { display: flex; flex-direction: column; min-width: 0; }
-:host .rec3 .rec3-last small { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+:host .rec3 .rec3-last small { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 :host .rec3 .rec3-last b { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
 :host .rec3 .rec3-last b i { font-style: normal; }
 :host .rec3 .rec3-last em { flex: none; font-style: normal; font-size: 13px; font-weight: 800; color: var(--accent-text); }
@@ -925,7 +925,7 @@
 
 :host .rec3 .rec3-superset { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 :host .rec3 .rec3-superset small { color: var(--muted); font-size: 12px; flex: 1 1 140px; min-width: 0; }
-:host .rec3 .rec3-superset .rec3-ss-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 800; }
+:host .rec3 .rec3-superset .rec3-ss-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 800; }
 :host .rec3 .rec3-superset gt-icon { width: 16px; height: 16px; flex: none; }
 :host .rec3 .rec3-superset.on {
   padding: 10px 10px 10px 12px; border-radius: 16px; flex-wrap: nowrap;
@@ -943,7 +943,7 @@
 :host .rec3 .rec3-drop { display: flex; flex-direction: column; gap: 10px; margin: 4px 0; }
 :host .rec3 .rec3-drop:not(.on) { flex-direction: row; align-items: center; flex-wrap: wrap; }
 :host .rec3 .rec3-drop small { color: var(--muted); font-size: 12px; flex: 1 1 140px; min-width: 0; }
-:host .rec3 .rec3-drop-add { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 800; }
+:host .rec3 .rec3-drop-add { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 800; }
 :host .rec3 .rec3-drop-add gt-icon { width: 16px; height: 16px; flex: none; }
 :host .rec3 .rec3-drop.on { padding: 12px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--accent-text) 40%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 :host .rec3 .rec3-drop-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 700; }

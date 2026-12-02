@@ -8,8 +8,9 @@ import { matchesExercise } from '../services/exercise-search';
 import { NgTemplateOutlet } from '@angular/common';
 import { confirmationForContext } from '../services/confirmation';
 import { Component, computed, HostListener, inject, input, output, signal } from '@angular/core';
-import { epley } from '../services/statistics';
+import { epley, isComparableUnit } from '../services/statistics';
 import { UiSoundService } from '../services/ui-sound';
+import { alertRestEnd } from '../services/rest-alert';
 import { ThemeService } from '../services/theme';
 import { ImmersiveService } from '../services/immersive';
 import { FormsModule } from '@angular/forms';
@@ -21,7 +22,7 @@ import { MuscleMapComponent } from './muscle-map.component';
 import { MachineSetupComponent } from './machine-setup.component';
 import { MachinePickerComponent } from './machine-picker.component';
 import { remainingSeconds, formatSeconds } from '../services/rest-clock';
-import { setupSummary,supersetNext } from '../services/training-flow';
+import { setupKey,setupSummary,supersetNext } from '../services/training-flow';
 import { validWorkoutUi,WorkoutResumeService } from '../services/workout-resume';
 import { IconComponent } from './icon.component';
 import { LoadProgressionComponent } from './load-progression.component';
@@ -68,23 +69,26 @@ export class ActiveWorkoutComponent {
  private repsKey='';
  /** La fila delle ripetizioni si apre centrata sul valore della serie. */
  private centerReps(){const key=this.immersive()&&this.step()==='record'?this.setId():'';if(key===this.repsKey)return;this.repsKey=key;if(!key||typeof document==='undefined')return;setTimeout(()=>{const row=document.querySelector<HTMLElement>('gt-active-workout .o-reps'),on=row?.querySelector<HTMLElement>('.on');if(row&&on)row.scrollLeft=on.offsetLeft-(row.clientWidth-on.offsetWidth)/2;},60);}
- readonly oToast=signal('');private oToastTimer=0;
+ /** Passi rapidi del peso nell'unità scelta: dischi piccoli da 0,5 kg o 1 lb, salto da 5. */
+ readonly quickSteps=computed(()=>this.s.settings().unit==='lb'?[-1,1,-5,5]:[-0.5,0.5,-5,5]);
+ readonly oToast=signal('');readonly oToastTitle=signal('Serie registrata');private oToastTimer=0;
+ private showHint(title:string,label:string){clearTimeout(this.oToastTimer);this.oToastTitle.set(title);this.oToast.set(label);this.oToastTimer=window.setTimeout(()=>this.oToast.set(''),4000);}
  async register(event:MouseEvent){
   const id=this.setId(),e=this.selected(),label=(e&&e.loadMode!=='bodyweight'?this.fmt(this.weight)+' '+this.s.settings().unit+' × ':'')+this.reps+(e?.loadMode==='bodyweight'?' rip.':'');
   const was=this.currentSet()?.completed===true;
   await this.complete(event);
   if(!this.immersive()||was||!this.s.data().sets.find(x=>x.id===id)?.completed)return;
-  clearTimeout(this.oToastTimer);this.oToast.set(label);this.oToastTimer=window.setTimeout(()=>this.oToast.set(''),4000);
+  this.showHint('Serie registrata',label);
  }
  undoToast(){this.oToast.set('');void this.undoLast();}
  repChoices(){const e=this.selected(),top=Math.max(15,(e?.repsMax??0)+5,(this.reps||0)+2);return Array.from({length:Math.min(40,top)},(_,i)=>i+1);}
  setReps(n:number){this.reps=n;this.inputChanged();}
  /** Miglior massimale stimato (Epley, la formula dell'app) delle sedute concluse su questo esercizio, in kg. */
- readonly best1rm=computed(()=>{const e=this.selected();if(!e||e.loadMode==='bodyweight'||e.loadMode==='assisted')return 0;const d=this.s.data(),done=new Set(d.workouts.filter(w=>w.status==='completed'&&w.id!==e.workoutId).map(w=>w.id));const rows=new Set(d.workoutExercises.filter(r=>r.exerciseId===e.exerciseId&&r.loadMode===e.loadMode&&done.has(r.workoutId)).map(r=>r.id));let best=0;for(const set of d.sets)if(rows.has(set.workoutExerciseId)&&set.completed&&set.kind!=='warmup'&&set.weight>0&&set.reps>0)best=Math.max(best,epley(set.weight,set.reps));return best;});
+ readonly best1rm=computed(()=>{const e=this.selected();if(!e||e.loadMode==='bodyweight'||e.loadMode==='assisted')return 0;const d=this.s.data(),done=new Set(d.workouts.filter(w=>w.status==='completed'&&w.id!==e.workoutId).map(w=>w.id));const rows=new Set(d.workoutExercises.filter(r=>r.exerciseId===e.exerciseId&&r.loadMode===e.loadMode&&done.has(r.workoutId)&&setupKey(r.machineSetup)===setupKey(e.machineSetup)&&isComparableUnit(r.loadUnit)).map(r=>r.id));let best=0;for(const set of d.sets)if(rows.has(set.workoutExerciseId)&&set.completed&&set.kind!=='warmup'&&set.weight>0&&set.reps>0)best=Math.max(best,epley(set.weight,set.reps));return best;});
  dialRatio(){const rows=this.comparison();const best=rows.length?Math.max(...rows.map(row=>this.s.weightInput(row.weight))):0;return best>0&&this.weight>0?Math.min(1,this.weight/best):0;}
 private restWasRunning=false;
  /** Suono a fine recupero: controllato a ogni tick dell'orologio, una sola volta per recupero. */
- private restCue(){const running=this.restEnd()>0&&!this.paused()&&this.remaining()>0;if(this.restWasRunning&&!running&&this.restEnd()>0&&!this.paused())this.sound?.play('rest');this.restWasRunning=running;}
+ private restCue(){const running=this.restEnd()>0&&!this.paused()&&this.remaining()>0;if(this.restWasRunning&&!running&&this.restEnd()>0&&!this.paused()){this.sound?.play('rest');alertRestEnd({title:'Recupero finito',body:`${this.selected()?.name||'Allenamento'} · pronto per la prossima serie`});}this.restWasRunning=running;}
  step=signal<WorkoutUiState['step']>('list');tab=signal<WorkoutUiState['tab']>('sets');exerciseId=signal('');setId=signal('');clock=signal(Date.now());restEnd=signal(0);paused=signal(false);pausedSeconds=signal(0);restTotal=signal(90);
  weight=0;reps=8;rpe:number|undefined;setNotes='';kind:'work'|'warmup'='work';rpes=[1,2,3,4,5,6,6.5,7,7.5,8,8.5,9,9.5,10];
  gymMode=signal(this.s.settings().gymMode!==false);
@@ -271,7 +275,8 @@ private restWasRunning=false;
  restDefault(){const value=this.currentSet()?.rest??this.selected()?.rest;return value&&value>0?value:90;}
  restShown(){return this.restPick()??this.restDefault();}
  pickRest(value:number){this.restPick.set(this.restPick()===value?undefined:value);}
- fmt(value:number){return value.toLocaleString('it-IT',{maximumFractionDigits:1});}
+ /** Con il campo svuotato il valore è null: si mostra un trattino invece di andare in errore. */
+ fmt(value:number|null|undefined){return typeof value==='number'&&Number.isFinite(value)?value.toLocaleString('it-IT',{maximumFractionDigits:1}):'—';}
  setSummary(set:{completed:boolean;weight:number;reps:number;drop?:unknown}){if(!set.completed)return '—';return (this.selected()?.loadMode==='bodyweight'?String(set.reps):this.s.formatWeight(set.weight)+'×'+set.reps)+(set.drop?'↓':'');}
  setRpe(value:number){this.rpe=this.rpe===value?undefined:value;this.inputChanged();}
  rirHint(){return this.rpe===undefined?'':Math.max(0,Math.round(10-this.rpe))+' rip. in riserva';}
@@ -279,7 +284,7 @@ private restWasRunning=false;
  deltaLabel(){const e=this.selected(),last=this.lastWorkSet();if(!e||e.loadMode==='bodyweight'||!last)return '';const delta=+(this.weight-this.s.weight(last.weight)).toFixed(2);return delta===0?'= ultima volta':(delta>0?'+':'−')+this.fmt(Math.abs(delta))+' vs ultima volta';}
  deltaUp(){const last=this.lastWorkSet();return !!last&&this.weight>this.s.weight(last.weight);}
  usePreviousWeight(){const last=this.lastWorkSet();if(!last)return;this.weight=this.s.weightInput(last.weight);this.inputChanged();}
- est1rm(){const e=this.selected();if(!e||e.loadMode==='bodyweight'||!(this.weight>0)||!(this.reps>=1))return 0;return this.reps===1?this.weight:this.weight*(1+this.reps/30);}
+ est1rm(){const e=this.selected();if(!e||e.loadMode==='bodyweight'||!(this.weight>0)||!(this.reps>=1))return 0;return epley(this.weight,this.reps);}
  volumeNow(){const e=this.selected();return !e||e.loadMode==='bodyweight'||!(this.weight>0)||!(this.reps>=1)?0:this.weight*this.reps;}
  repsProgress(){const e=this.selected(),target=e?.repsMax??e?.repsMin??10;return Math.min(100,Math.max(0,this.reps/Math.max(1,target)*100));}
  newBest(){const e=this.selected(),rows=this.comparison();if(!e||e.loadMode==='bodyweight'||e.loadMode==='assisted'||!rows.length||!(this.weight>0))return false;return this.weight>Math.max(...rows.map(row=>this.s.weightInput(row.weight)))+0.005;}
@@ -367,6 +372,7 @@ private restWasRunning=false;
    const others=[...this.inputDrafts.keys()].filter(id=>id!==set.id);
    if(!(await Promise.all(others.map(id=>this.flushSet(id,true)))).every(Boolean))return;
    if(!await this.s.removeSet(set.id))return;
+   if(this.immersive()&&this.s.undoLabel())this.showHint('Serie eliminata','Serie '+set.number);
    this.inputDrafts.delete(set.id);this.draftsChanged();
    if(current){
     this.setId.set('');

@@ -60,7 +60,7 @@
 /* Gruppi di menu: una riga per voce (icona, testo, badge, freccia). Le due colonne strette
    schiacciavano il testo fino a una lettera per riga e spingevano l'icona in fondo alla card. */
 :host .profile-menu-group { margin-top: 30px; gap: 12px; }
-:host .profile-menu-group .account-section-label { padding: 0 6px; font-size: 11px; letter-spacing: 1.6px; }
+:host .profile-menu-group .account-section-label { padding: 0 6px; font-size: 12px; letter-spacing: 1.6px; }
 :host .profile-menu-group .profile-menu {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

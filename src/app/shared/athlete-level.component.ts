@@ -149,7 +149,7 @@ export class AthleteLevelComponent {
   readonly compact = input(false);
   readonly rules = PROGRESSION_RULES;
   readonly ranks = RANKS;
-  readonly p = computed(() => this.store.ready() ? computeProgression(this.store.data()) : null);
+  readonly p = computed(() => this.store.ready() ? computeProgression(this.store.data(), undefined, this.store.settings().unit) : null);
   readonly pct = computed(() => Math.round((this.p()?.progress ?? 0) * 100));
   readonly celebrate = signal(false);
   private immersiveFx = inject(ImmersiveService, { optional: true });

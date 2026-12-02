@@ -52,7 +52,7 @@ body.theme-ready gt-shell.design-v2 .app-main main>gt-data-status{margin-bottom:
 @media(prefers-reduced-motion:reduce){body.theme-ready gt-shell.design-v2 *{transition:none;animation:none}}
 /* The archive indicator keeps its complete, accessible details in the app bar. */
 gt-shell .header-data-status{display:block;position:relative;margin:0;z-index:55}
-gt-shell .header-data-status .data-status>summary{width:36px;min-height:40px;justify-content:center;border:1px solid var(--experience-border);border-radius:12px;background:var(--card);padding:0}
+gt-shell .header-data-status .data-status>summary{width:44px;min-height:44px;justify-content:center;border:1px solid var(--experience-border);border-radius:12px;background:var(--card);padding:0}
 gt-shell .header-data-status .data-status>summary span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 gt-shell .header-data-status .data-status>summary i{width:7px;height:7px;box-shadow:0 0 8px color-mix(in srgb,var(--green) 30%,transparent)}
 gt-shell .header-data-status .status-details{position:absolute;top:45px;right:-46px;width:min(350px,calc(100vw - 36px));max-height:calc(100dvh - 170px);overflow:auto;box-shadow:0 16px 40px #0008;text-align:left}

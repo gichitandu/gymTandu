@@ -6,7 +6,7 @@
   width: 44px; min-width: 44px; height: 44px; border-radius: 14px; border: 1px solid var(--line);
   background: color-mix(in srgb, var(--text) 4%, transparent);
 }
-:host .dashboard-heading p { margin: 0 0 2px; font-size: 10px; font-weight: 800; letter-spacing: .14em; }
+:host .dashboard-heading p { margin: 0 0 2px; font-size: 12px; font-weight: 800; letter-spacing: .14em; }
 :host .dashboard-heading h1 { font-size: 22px; font-weight: 900; letter-spacing: -.02em; }
 
 :host .card {
@@ -38,7 +38,7 @@
 :host .pd3-ring .fill { stroke: var(--accent-text); stroke-linecap: round; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent-text) 50%, transparent)); }
 :host .pd3-ring strong { position: relative; font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; }
 :host .pd3-hero-text { flex: 1; min-width: 0; }
-:host .pd3-hero-text .pill { font-size: 11px; }
+:host .pd3-hero-text .pill { font-size: 12px; }
 :host .pd3-hero-text h2 { margin: 8px 0 0; font-size: 20px; font-weight: 900; letter-spacing: -.02em; line-height: 1.2; }
 :host .pd3-hero-text p { margin: 3px 0 0; color: color-mix(in srgb, var(--text) 80%, var(--muted)); font-size: 12px; line-height: 1.45; }
 :host .pd3-hero-text .pd3-count { color: var(--muted); }
@@ -69,7 +69,7 @@
 /* Grafici e liste */
 :host .plan-chart, :host .exercise-records, :host .sessions-list { padding: 14px; }
 :host .plan-chart h2, :host .exercise-records h2, :host .sessions-list h2 {
-  margin: 0 0 10px; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+  margin: 0 0 10px; color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
 }
 :host .dashboard-details { padding: 0 14px; }
 :host .dashboard-details > summary { min-height: 48px; font-weight: 700; }

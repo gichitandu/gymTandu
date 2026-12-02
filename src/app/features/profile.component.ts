@@ -111,7 +111,7 @@ interface ProfileFormDraft {
 <div class="su-group">Account</div>
 <div class="su-list">
  <button type="button" class="su-row" gtDesign="profile.security" (click)="panel.set('security')"><span class="su-bubble blue"><gt-icon name="shield"/></span><span class="su-tx"><strong>Account e sicurezza</strong><small>Nome utente, password, accesso offline</small></span><gt-icon class="su-chev" name="chevron-right"/></button>
- <button type="button" class="su-row danger" gtDesign="profile.logout" [disabled]="loggingOut()" (click)="logout()"><span class="su-bubble red"><gt-icon name="back"/></span><span class="su-tx"><strong>{{loggingOut()?'Uscita…':'Esci dall’app'}}</strong><small>Puoi uscire senza backup: i dati salvati restano nel tuo archivio.</small></span></button>
+ <button type="button" class="su-row danger" gtDesign="profile.logout" [disabled]="loggingOut()" (click)="confirmLogout()"><span class="su-bubble red"><gt-icon name="back"/></span><span class="su-tx"><strong>{{loggingOut()?'Uscita…':'Esci dall’app'}}</strong><small>Puoi uscire senza backup: i dati salvati restano nel tuo archivio.</small></span></button>
 </div>
 }
 @if(panel()==='goals'){<section class="card"><h2>I tuoi obiettivi</h2><p class="subtle" style="margin:12px 0 20px">Inserisci i tuoi riferimenti personali. Non vengono calcolati da una fotografia e non sono prescrizioni automatiche.</p><form [formGroup]="goalsForm" (ngSubmit)="saveGoals()" class="form-grid">@if(appFeatures?.nutritionEnabled()){<label>Calorie giornaliere (kcal)<input type="number" inputmode="numeric" formControlName="calories" min="1" max="20000"/></label><label>Proteine giornaliere (g)<input type="number" inputmode="decimal" formControlName="protein" min="1" max="2000"/></label><label>Carboidrati giornalieri (g)<input type="number" inputmode="decimal" formControlName="carbs" min="1" max="3000"/></label><label>Grassi giornalieri (g)<input type="number" inputmode="decimal" formControlName="fat" min="1" max="2000"/></label>}<label class="wide">Allenamenti per settimana<input type="number" inputmode="numeric" formControlName="workoutsPerWeek" min="1" max="14"/></label><button class="primary wide" [disabled]="goalsForm.invalid||goalsSaving()||s.busy()||!s.ready()">Salva obiettivi</button></form><p class="subtle" style="margin-top:14px">Lascia vuoto un campo per rimuovere quel riferimento.</p></section>}
@@ -407,6 +407,11 @@ export class ProfileComponent {
     try { await this.auth.request("auth/password", {currentPassword:this.currentPassword,password:this.newPassword}); this.currentPassword="";this.newPassword="";this.confirmPassword="";this.accountMessage.set("Password aggiornata. Le altre sessioni sono state chiuse."); } catch(e) { this.accountError.set((e as Error).message); } finally {this.accountBusy.set(false);}
   }
   rememberOffline() {try{this.auth.enableOffline();this.accountMessage.set("Archivio abilitato per l’accesso offline su questo dispositivo.");}catch(e){this.accountError.set((e as Error).message);}}
+  /** L'uscita dalla panoramica chiede conferma: un tocco accidentale non deve disconnettere. */
+  async confirmLogout() {
+    if(this.loggingOut())return;
+    if(await this.confirmation.ask({message:'Uscire dall’app? I dati salvati restano nel tuo archivio su questo dispositivo.',confirmLabel:'Esci',tone:'info'}))await this.logout();
+  }
   async logout() {
     if(this.loggingOut())return;
     this.loggingOut.set(true);this.pwa.updating.set(true);

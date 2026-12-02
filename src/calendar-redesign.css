@@ -116,7 +116,7 @@ body.theme-ready gt-shell .cal-page .cal-month-kpis small {
   display: block;
   margin-top: 4px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -138,7 +138,7 @@ body.theme-ready gt-shell .cal-page .cal-month-weekdays span {
   color: var(--muted);
 }
 body.theme-ready gt-shell .cal-page .cal-month-weekdays .cal-wk-head {
-  font-size: 8.5px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   color: color-mix(in srgb, var(--muted) 80%, transparent);
 }
@@ -246,7 +246,7 @@ body.theme-ready gt-shell .cal-page .cal-wk {
     var(--st) calc(var(--wp, 0) * 1%),
     var(--cr-track) 0
   );
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 850;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -503,7 +503,7 @@ body.theme-ready gt-shell .hx3-list .hx3-meta span {
   padding: 2px 8px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--text) 7%, transparent);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* ---------- 5. Elegante: forme tonde, toni morbidi ---------- */
@@ -733,6 +733,6 @@ body.theme-ready.style-sport gt-shell .hx3-list .history-month span {
   body.theme-ready gt-shell .cal-page .cal-wk {
     width: 22px;
     height: 22px;
-    font-size: 8.5px;
+    font-size: 12px;
   }
 }

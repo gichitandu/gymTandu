@@ -4,7 +4,7 @@
 /* ---------- Filtri ---------- */
 .history-filter-panel { margin: 0 0 12px; }
 .history-filter-panel > summary {
-  display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px;
+  display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px;
   border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent-text) 45%, transparent);
   background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent-text);
   font-size: 13px; font-weight: 800; list-style: none; cursor: pointer;
@@ -15,7 +15,7 @@
 .history-filter-panel[open] > summary gt-icon:last-child { transform: rotate(180deg); }
 .history-filter-count {
   display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px;
-  background: var(--accent); color: var(--accent-ink); font-size: 11px; font-weight: 900;
+  background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 900;
 }
 .history-filter-panel .history-filters { margin: 10px 0 0 !important; border-radius: 20px; }
 
@@ -27,7 +27,7 @@
 }
 .history-overview > div { padding: 0 12px; min-width: 0; }
 .history-overview > div + div { border-left: 1px solid color-mix(in srgb, var(--text) 12%, transparent); }
-.history-overview small { display: block; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.history-overview small { display: block; color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .history-overview b { display: block; margin-top: 4px; font-size: clamp(15px, 4.6vw, 20px); white-space:normal; font-weight: 900; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .history-overview em { margin-left: 2px; color: var(--muted); font-size: 12px; font-style: normal; font-weight: 700; }
 
@@ -35,7 +35,7 @@
 .hx3-list { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .history-month { display: flex; justify-content: space-between; align-items: baseline; margin: 10px 4px 0; }
 .history-month:first-child { margin-top: 0; }
-.history-month span { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.history-month span { color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .history-month small { color: var(--muted); font-size: 12px; }
 
 :host .card.hx3-session {
@@ -54,7 +54,7 @@
 }
 :host .card.hx3-session:first-of-type .hx3-date { border-color: color-mix(in srgb, var(--accent-text) 50%, transparent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .hx3-date strong { font-size: 20px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
-.hx3-date small { margin-top: 3px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+.hx3-date small { margin-top: 3px; color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .1em; }
 :host .card.hx3-session:first-of-type .hx3-date small { color: var(--accent-text); }
 .hx3-text { flex: 1; min-width: 0; }
 .hx3-text > strong { display: block; font-size: 15px; font-weight: 700; white-space:normal;overflow-wrap:break-word}
@@ -87,7 +87,7 @@
 .history-done-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 14px; text-align: center; }
 .history-done-stats > div { padding: 8px 2px; border-radius: 12px; background: color-mix(in srgb, var(--bg) 45%, transparent); min-width: 0; }
 .history-done-stats b { display: block; font-size: 17px; font-weight: 900; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.history-done-stats small { color: var(--muted); font-size: 10px; font-weight: 700; }
+.history-done-stats small { color: var(--muted); font-size: 12px; font-weight: 700; }
 
 .history-detail-actions { display: flex; gap: 8px; margin: 0 0 10px; }
 .history-detail-actions > * { flex: 1; min-height: 48px; gap: 7px; border-radius: 15px; justify-content: center; }
@@ -98,7 +98,7 @@
 .history-notes p { margin: 0; color: color-mix(in srgb, var(--text) 85%, var(--muted)); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
 
 .history-section-title { display: flex; justify-content: space-between; align-items: baseline; margin: 8px 4px; }
-.history-section-title span { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.history-section-title span { color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .history-section-title small { color: var(--muted); font-size: 12px; }
 
 :host .card.history-exercise { margin: 0 0 8px; padding: 12px; border-radius: 20px; }
@@ -109,7 +109,7 @@
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 48px; min-width: 0;
   border-radius: 13px; border: 1px dashed color-mix(in srgb, var(--text) 26%, transparent); color: var(--muted);
 }
-.history-set small { font-size: 10px; font-weight: 800; letter-spacing: .06em; }
+.history-set small { font-size: 12px; font-weight: 800; letter-spacing: .06em; }
 .history-set b { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .history-set.done { border: 1px solid color-mix(in srgb, var(--green) 35%, transparent); background: color-mix(in srgb, var(--green) 8%, transparent); color: var(--text); }
 .history-set.done small { color: var(--green); }

@@ -1,5 +1,6 @@
 import {DataSet,LoadMode,WorkoutLog,localDate} from '../models/domain';
 import {setupKey,setupSummary} from './training-flow';
+import {isComparableUnit} from './statistics';
 
 export interface PlanExerciseStatistics{
  key:string;exerciseId:string;name:string;mode:LoadMode;setup:string;loadUnit:string;
@@ -19,7 +20,7 @@ export interface PlanStatistics{
 }
 const unique=<T extends {id:string}>(rows:T[])=>[...new Map(rows.map(row=>[row.id,row])).values()];
 const time=(date:string)=>Date.parse(date+'T12:00:00Z');
-function knownUnit(value?:string){return !value||! /da verificare|da confermare|sconosciut|unknown/i.test(value);}
+const knownUnit=isComparableUnit;
 export function buildPlanStatistics(data:DataSet,planId:string,today=new Date().toISOString().slice(0,10)):PlanStatistics{
  const plan=data.plans.find(p=>p.id===planId),workouts=unique(data.workouts.filter(w=>w.planId===planId)).sort((a,b)=>a.date.localeCompare(b.date)||a.startedAt.localeCompare(b.startedAt));
  const completed=workouts.filter(w=>w.status==='completed'),completedIds=new Set(completed.map(w=>w.id)),allWorkouts=new Map(workouts.map(w=>[w.id,w]));
