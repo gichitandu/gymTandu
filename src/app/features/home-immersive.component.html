@@ -1,114 +1,70 @@
 @let h = home();
 @let p = progression();
-<header class="h3-top">
-  <div class="x3-mount" style="--i:0">
-    <div class="h3-row"><p class="x3-date"><span class="h3-date-text"><time [attr.datetime]="h.today">{{dateLine().date}}</time>@if(dateLine().week){<span class="h3-week-label">{{dateLine().week}}</span>}</span></p><gt-profile-link class="h3-profile"/></div>
-    <h1 class="h3-hello">{{greeting()}}</h1>
-    <p class="h3-sub">{{recap()}}</p>
+@let r = ring();
+<div class="o-home" data-o-title="Oggi">
+  <div class="o-top">
+    <p class="o-date"><time [attr.datetime]="h.today">{{dateLine().day}} <b>{{dateLine().rest}}</b></time>@if(dateLine().week){<span> · {{dateLine().week}}</span>}</p>
+    <gt-profile-link class="o-profile"/>
   </div>
-  <a class="x3-panel x3-tilt h3-level x3-mount" style="--i:1" routerLink="/progressi" aria-label="Livello e rango: apri Progressi">
-    <span class="x3-cn tl" aria-hidden="true"></span>
-    <p class="x3-lab">Progressione @if(weekGain()){<em>+{{fmt(weekGain())}} punti questa settimana</em>}@else{<em class="n">nessun punto da lunedì</em>}</p>
-    <p class="h3-lvl"><span><small>Livello</small><b [gtCountUp]="p.level"></b></span><strong class="h3-rank">{{p.rank}}</strong></p>
-    <div class="x3-flow" role="progressbar" aria-label="Avanzamento verso il grado successivo" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="progressPct()"><i [style.width.%]="progressPct()"></i></div>
-    <p class="h3-meta"><span><b [gtCountUp]="p.points"></b> / {{fmt(p.next.points)}} punti</span><span>Prossimo: {{p.next.name}}</span></p>
-  </a>
-</header>
+  <h1 class="o-hello">{{greeting()}}</h1>
 
-<div class="h3-grid">
-  <section class="x3-panel x3-holo x3-tilt h3-mission x3-mount" style="--i:2" aria-label="Il tuo allenamento">
-    <span class="x3-scan" aria-hidden="true"></span><span class="x3-cn tl" aria-hidden="true"></span><span class="x3-cn br" aria-hidden="true"></span>
+  <a class="o-orbit" #orbit routerLink="/calendario" [attr.aria-label]="r.goal ? 'Settimana: ' + r.done + ' allenamenti su ' + r.goal + '. Apri il calendario' : 'Settimana: ' + r.done + ' allenamenti. Apri il calendario'">
+    <svg class="back" viewBox="0 0 390 250" aria-hidden="true"></svg>
+    <div class="o-core o-num" aria-hidden="true"><b><span [gtCountUp]="r.done"></span>@if(r.goal){<em>/{{r.goal}}</em>}</b><small>{{r.done === 1 ? 'allenamento' : 'allenamenti'}} questa settimana</small></div>
+    <svg class="front" viewBox="0 0 390 250" aria-hidden="true"></svg>
+  </a>
+
+  <section class="o-slab o-today" aria-label="Il tuo allenamento">
     @if(h.upcoming(); as session){
-      <div class="h3-pills"><span class="x3-pill">{{sessionWhen(session)}}</span>@if(session.periodLabel){<span class="x3-pill n">{{session.periodLabel}}</span>}</div>
-      <div>
-        <h2 class="h3-title">{{session.title}}</h2>
-        <p class="h3-facts">
-          <span><gt-icon name="plans"/><b>{{session.exerciseCount}}</b> {{session.exerciseCount === 1 ? 'esercizio' : 'esercizi'}}</span>
-          @if(session.setCount){<span><gt-icon name="layers"/><b>{{session.setCount}}</b> serie</span>}
-          <span><gt-icon name="clock"/>circa <b>{{minutes()}}</b> min</span>
-          @if(heaviest(); as top){@if(top.weight){<span><gt-icon name="trophy"/>{{top.name}} a <b>{{kg(top.weight)}} kg</b></span>}}
-        </p>
-      </div>
-      <div class="h3-actions">
-        @if(session.kind === 'draft'){
-          <a class="x3-gem acc big" routerLink="/sessione"><span class="x3-ping" aria-hidden="true"></span><gt-icon name="play"/>Riprendi allenamento</a>
-        }@else if(h.canStartNow(session)){
-          <button type="button" class="x3-gem acc big" (click)="h.startSession(session)" [disabled]="s.busy() || !session.exerciseCount"><span class="x3-ping" aria-hidden="true"></span><gt-icon name="play"/>Inizia allenamento</button>
-        }@else{
-          <a class="x3-gem acc big" routerLink="/anteprima-allenamento" [queryParams]="h.sessionPreview(session)"><gt-icon name="eye"/>Vedi allenamento</a>
-        }
-        @if(session.kind === 'draft'){<a class="x3-gem" routerLink="/sessione">Esercizi</a>}
-        @else{<a class="x3-gem" routerLink="/anteprima-allenamento" [queryParams]="h.sessionPreview(session)">Anteprima</a>}
-        <a class="x3-gem" routerLink="/calendario" [queryParams]="h.moveParams(session)">Sposta</a>
-      </div>
-      @if(distribution().length){
-      <div class="h3-holo-row">
-        <div class="h3-proj" aria-hidden="true">
-          <div class="beam"></div><div class="base"></div>
-          <div class="rings"><svg viewBox="0 0 170 170"><circle class="r" cx="85" cy="85" r="82" fill="none" stroke="var(--accent)" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="2 6"/><circle class="r r2" cx="85" cy="85" r="63" fill="none" stroke="var(--x3-gem-hi)" stroke-opacity=".8" stroke-width="2" stroke-dasharray="80 40 18 40"/><circle class="r r3" cx="85" cy="85" r="44" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="36 240"/></svg></div>
-          <div class="orb"></div>
-        </div>
-        <div>
-          <p class="x3-lab">Distribuzione del lavoro</p>
-          <ul class="h3-targets">@for(item of distribution(); track item.name){<li><b>{{item.name}}</b><span>{{item.pct}}%</span><div class="tb"><i [style.--w]="item.pct + '%'"></i></div></li>}</ul>
-        </div>
-      </div>
-      }
+      <p class="o-eyebrow">{{sessionWhen(session)}}@if(session.periodLabel){ · {{session.periodLabel}}}</p>
+      <h2>{{session.title}}</h2>
+      <p class="o-meta o-num">{{session.exerciseCount}} {{session.exerciseCount === 1 ? 'esercizio' : 'esercizi'}}@if(session.setCount){ · {{session.setCount}} serie} · circa {{minutes()}} min</p>
       @if(rows().length){
-      <ul class="h3-chips" aria-label="Esercizi della seduta">
-        @for(row of rows().slice(0, 6); track $index){<li class="h3-chip" [style.--d]="[2,0,1,1,2,0][$index]"><b>{{row.name}}</b><small>{{row.sets}} × {{row.reps || '—'}}@if(row.weight){ · {{kg(row.weight)}} kg}</small><span class="sets" aria-hidden="true">@for(set of bars(row.sets); track $index){<i></i>}</span></li>}
-      </ul>
+        <ul class="o-ex o-num">
+          @for(row of rows().slice(0, 3); track $index){<li><span>{{row.name}}</span><span>{{row.sets}} × {{row.reps || '—'}}@if(row.weight){ · {{kg(row.weight)}} kg}</span></li>}
+          @if(rows().length > 3){<li class="o-more"><span>e altri {{rows().length - 3}}</span><span></span></li>}
+        </ul>
       }
+      @if(session.kind === 'draft'){
+        <a class="o-pri" routerLink="/sessione"><span>Riprendi allenamento</span><span class="o-go" aria-hidden="true"><gt-icon name="play"/></span></a>
+      }@else if(h.canStartNow(session)){
+        <button type="button" class="o-pri" (click)="h.startSession(session)" [disabled]="s.busy() || !session.exerciseCount"><span>Inizia allenamento</span><span class="o-go" aria-hidden="true"><gt-icon name="play"/></span></button>
+      }@else{
+        <a class="o-pri" routerLink="/anteprima-allenamento" [queryParams]="h.sessionPreview(session)"><span>Vedi allenamento</span><span class="o-go" aria-hidden="true"><gt-icon name="eye"/></span></a>
+      }
+      <div class="o-subacts">
+        @if(session.kind === 'draft'){<a class="o-ghost" routerLink="/sessione"><gt-icon name="eye"/>Esercizi</a>}
+        @else{<a class="o-ghost" routerLink="/anteprima-allenamento" [queryParams]="h.sessionPreview(session)"><gt-icon name="eye"/>Anteprima</a>}
+        <a class="o-ghost" routerLink="/calendario" [queryParams]="h.moveParams(session)"><gt-icon name="calendar"/>Sposta</a>
+      </div>
     }@else{
-      <div class="h3-pills"><span class="x3-pill n">Nessun allenamento in programma</span></div>
-      <h2 class="h3-title">Prepara la tua scheda</h2>
-      <p class="h3-sub">Crea una scheda o importala da Excel: qui troverai ogni giorno cosa allenare.</p>
-      <div class="h3-actions"><a class="x3-gem acc big" routerLink="/piani"><gt-icon name="plus"/>Crea una scheda</a><a class="x3-gem" routerLink="/calendario" [queryParams]="{date: h.today}">Calendario</a></div>
+      <p class="o-eyebrow">Nessun allenamento in programma</p>
+      <h2>Prepara la tua scheda</h2>
+      <p class="o-meta">Crea una scheda o importala da Excel: qui troverai ogni giorno cosa allenare.</p>
+      <a class="o-pri" routerLink="/piani"><span>Crea una scheda</span><span class="o-go" aria-hidden="true"><gt-icon name="plus"/></span></a>
+      <div class="o-subacts"><a class="o-ghost" routerLink="/calendario" [queryParams]="{date: h.today}"><gt-icon name="calendar"/>Calendario</a></div>
     }
   </section>
 
-  <section class="x3-panel x3-tilt h3-week x3-mount" style="--i:3" aria-labelledby="h3-week-title">
-    <span class="x3-cn tl" aria-hidden="true"></span>
-    <p class="x3-lab" id="h3-week-title">La tua settimana <em>{{h.weekCount()}}@if(h.goals()?.workoutsPerWeek){ di {{h.goals()!.workoutsPerWeek}}} {{h.weekCount() === 1 && !h.goals()?.workoutsPerWeek ? 'seduta' : 'sedute'}}</em></p>
-    <gt-week-orbit [days]="orbitDays()"/>
-    <p class="h3-legend"><span><i class="on"></i>Fatta</span><span><i class="plan"></i>In programma</span><span><i></i>Riposo</span></p>
-  </section>
+  <div class="o-inline o-num">
+    <a routerLink="/progressi"><small>Volume</small><b><span [gtCountUp]="volume().current"></span><i>kg</i></b>
+      @if(volume().delta !== null){<em [class.up]="volume().delta! > 0">{{volume().delta! > 0 ? '+' : ''}}{{volume().delta}}%</em>}@else{<em>sett. scorsa</em>}</a>
+    <a routerLink="/progressi"><small>Costanza</small><b><span [gtCountUp]="p.streak"></span><i>sett.</i></b><em>di fila</em></a>
+    @if(record(); as rec){
+      <a [routerLink]="['/esercizio', rec.exerciseId]"><small>Record</small><b>{{kg(rec.weight)}}<i>kg</i></b><em class="o-clip">{{rec.name}}, {{dateShort(rec.date)}}</em></a>
+    }@else{
+      <a routerLink="/progressi"><small>Record</small><b>0</b><em>nessuno ancora</em></a>
+    }
+  </div>
 
-  <section class="h3-stats" aria-label="Strumenti">
-    <a class="x3-panel x3-tilt h3-vol x3-mount" style="--i:4" routerLink="/progressi" aria-label="Volume: apri Progressi">
-      <span class="x3-cn tl" aria-hidden="true"></span>
-      <p class="x3-lab">Volume ultime 8 settimane @if(volume().delta !== null){<span class="h3-delta" [class.down]="volume().delta! < 0">{{volume().delta! > 0 ? '+' : ''}}{{fmt(volume().delta!, 1)}}%</span>}</p>
-      <p class="h3-big"><span [gtCountUp]="volume().current"></span><small>kg la scorsa</small></p>
-      <svg class="h3-spark" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"><path class="area" [attr.d]="volume().area"/><path class="ln" [attr.d]="volume().line"/></svg>
-    </a>
-    <div class="x3-panel x3-tilt x3-mount" style="--i:5">
-      <p class="x3-lab">Serie</p>
-      <svg class="h3-gauge" viewBox="0 0 120 120" role="img" [attr.aria-label]="weekSets().done + ' serie su ' + weekSets().total + ' questa settimana'">
-        <circle cx="60" cy="60" r="48" class="track" [attr.stroke-dasharray]="gauge().arc + ' ' + gauge().c" transform="rotate(135 60 60)"/>
-        <circle cx="60" cy="60" r="48" class="arc" [attr.stroke-dasharray]="gauge().arc + ' ' + gauge().c" [attr.stroke-dashoffset]="gauge().offset" [style.--from]="gauge().arc" transform="rotate(135 60 60)"/>
-        <text x="60" y="62" text-anchor="middle" class="v" [gtCountUp]="weekSets().done"></text><text x="60" y="82" text-anchor="middle" class="u">di {{weekSets().total}} in sett.</text>
-      </svg>
-    </div>
-    <div class="x3-panel x3-tilt x3-mount" style="--i:6">
-      <p class="x3-lab">Costanza</p>
-      <p class="h3-big sm"><span [gtCountUp]="p.streak"></span><small>{{p.streak === 1 ? 'settimana' : 'sett. di fila'}}</small></p>
-      <div class="h3-weeks" role="img" [attr.aria-label]="'Ultime 12 settimane: ' + p.goalWeeks + ' a obiettivo in totale'">@for(on of p.lastWeeks; track $index){<i [class.on]="on"></i>}</div>
-    </div>
-  </section>
+  <a class="o-lvl o-num" routerLink="/progressi" [attr.aria-label]="'Livello ' + p.level + ', ' + progressPct() + '% verso ' + p.next.name">
+    <b>Livello {{p.level}}</b><span class="o-track" aria-hidden="true"><i [style.width.%]="progressPct()"></i></span><span class="o-clip">{{p.next.name}}</span>
+  </a>
 
-  <section class="x3-panel x3-tilt h3-tro x3-mount" style="--i:7" aria-labelledby="h3-tro-title">
-    <span class="x3-cn tl" aria-hidden="true"></span>
-    <p class="x3-lab" id="h3-tro-title">Traguardi <em>{{achievedCount()}} di {{p.milestonesTotal}}</em></p>
-    @if(trophies().length){
-    <ul class="h3-troc">
-      @for(item of trophies(); track item.id){
-        <li [class.lock]="!item.achieved">
-          <span class="x3-hex" [class.lock]="!item.achieved" [style.--sd]="($index * 2) + 's'" aria-hidden="true"><gt-icon [name]="milestoneIcon(item)"/></span>
-          <span class="h3-tro-text"><b>{{item.title}}</b>@if(item.achieved){<small>Raggiunto il {{dateShort(item.date!)}}</small>}@else{<small>{{item.detail}}</small><i class="h3-tro-bar" aria-hidden="true"><i [style.width.%]="pct(item.progress)"></i></i>}</span>
-          @if(!item.achieved){<span class="h3-tro-pct">{{pct(item.progress)}}%</span>}
-        </li>
-      }
-    </ul>
-    }@else{<p class="h3-empty">Il primo traguardo arriverà con la decima seduta completata.</p>}
-  </section>
+  <nav class="o-portals" aria-label="Scorciatoie">
+    <a class="o-portal" routerLink="/coach"><canvas #pic data-pic="coach" width="104" height="104" aria-hidden="true"></canvas><b>Coach</b><small>Il prossimo passo, chiaro</small></a>
+    <a class="o-portal" routerLink="/universo"><canvas #pic data-pic="uni" width="104" height="104" aria-hidden="true"></canvas><b>Il tuo universo</b><small class="o-num">{{universeSets()}} serie in 7 giorni</small></a>
+    @if(meals(); as m){<a class="o-portal" routerLink="/alimentazione"><canvas #pic data-pic="orb" width="104" height="104" aria-hidden="true"></canvas><b>Alimentazione</b><small class="o-num">{{m}}</small></a>}
+    @if(lastWorkout(); as last){<a class="o-portal" [routerLink]="['/riepilogo', last.id]"><canvas #pic data-pic="plate" width="104" height="104" aria-hidden="true"></canvas><b>Ultima seduta</b><small class="o-num">{{last.label}}</small></a>}
+  </nav>
 </div>

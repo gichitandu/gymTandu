@@ -1,4 +1,4 @@
-<section class="coach-shell">
+<section class="coach-shell" [class.orbita]="orbita()">
   @if (gateway.mode === 'demo') {
   <header class="coach-header">
     <a class="coach-brand" href="#/coach" aria-label="GymTrack Coach"><span class="brand-symbol">gt<span>·</span></span><span>GymTrack <small>COACH</small></span></a>
@@ -19,6 +19,7 @@
   @if (dirty() && tab() !== 'profile') { <div class="message pending" role="status">Hai modificato il profilo. <button type="button" (click)="regenerate()">Aggiorna il piano</button></div> }
 
   @if (tab() === 'plan') {
+    @if (orbita()) {<gt-coach-orbita [volumeRows]="volumeRows()" (regenerate)="regenerate()" (prioritize)="prioritizeMuscle($event)"/>}
     <section class="hero">
       <span class="hero-grid" aria-hidden="true"></span>
       <span class="mascot-halo" aria-hidden="true"></span>

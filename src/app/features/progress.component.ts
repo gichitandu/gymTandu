@@ -13,6 +13,7 @@ import { Component, computed, effect, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Store } from "../services/store";
 import { ProgressChartComponent } from "../shared/progress-chart.component";
+import { OrbitaColumnsComponent, UniverseMiniComponent } from '../shared/orbita-widgets.component';
 import { IconComponent } from "../shared/icon.component";
 import { StatusComponent } from "../shared/status.component";
 import { ExerciseThumbComponent } from '../shared/exercise-thumb.component';
@@ -28,7 +29,7 @@ import { ActivatedRoute } from '@angular/router';
     FormsModule,
     DataChartComponent,
     RouterLink,
-    ProgressChartComponent,
+    ProgressChartComponent,OrbitaColumnsComponent,UniverseMiniComponent,
     IconComponent,
     StatusComponent,
     ExerciseThumbComponent,
@@ -41,7 +42,8 @@ import { ActivatedRoute } from '@angular/router';
     <nav class="su-seg" aria-label="Sezione dei progressi"><button type="button" [class.on]="tab()==='training'" [attr.aria-pressed]="tab()==='training'" (click)="tab.set('training')">Allenamento</button><button type="button" [class.on]="tab()==='body'" [attr.aria-pressed]="tab()==='body'" (click)="tab.set('body')">Corpo</button></nav>
     <div class="su-chips pg-period" role="group" aria-label="Periodo">@for(option of periods;track option.value){<button type="button" class="su-chip" [class.on]="period()===option.value" [attr.aria-pressed]="period()===option.value" (click)="period.set(option.value)">{{option.label}}</button>}</div>
     @if(tab()==='training'){
-      @if(immersive()){<gt-athlete-level/>}
+      @if(immersive()){<gt-athlete-level/>
+      <a class="o-link o-unilink" routerLink="/universo"><gt-universe-mini [sets]="universeSets()"/><div class="t"><small>Ultimi 7 giorni</small><b>Il tuo universo</b><small>Dove è andato il tuo lavoro</small></div><gt-icon class="o-chev" name="chevron-right"/></a>}
       @if(insight();as item){<section class="pg-insight" aria-label="In evidenza"><div class="pg-insight-top"><span class="su-bubble violet"><gt-icon name="bolt"/></span><span>In evidenza</span></div><h2>{{item.title}}</h2><p>{{item.message}}</p></section>}
       <div class="su-stats pg-kpi">
         <div class="su-stat"><strong>{{overviewSessions().length}}</strong><span>allenamenti @if(sessionDelta()!==null){<b [class.su-up]="sessionDelta()!>0" [class.su-down]="sessionDelta()!<0">{{sessionDelta()!>0?'+':''}}{{sessionDelta()}}</b>}</span></div>
@@ -49,8 +51,11 @@ import { ActivatedRoute } from '@angular/router';
         <div class="su-stat"><strong>{{overviewSessions().length?compactWeight(overviewVolume()):'—'}}<small>{{overviewSessions().length?compactUnit(overviewVolume()):''}}</small></strong><span>volume @if(weeklyTrend();as trend){<b [class.su-up]="trend.increased">{{trend.label}}</b>}</span></div>
       </div>
       @if(!immersive()){<gt-athlete-level/>}
+      @if(immersive()){<section class="su-card pg-chart o-chart"><gt-orbita-cols [values]="orbitaCols()" [range]="periodRange()" [title]="period()===-28||period()===3?'Volume · ultima settimana conclusa':'Volume · ultimo mese concluso'" [unit]="s.settings().unit"/>
+        <details class="o-more-chart"><summary>Dettaglio del grafico</summary>      <div class="pg-chart-inner" gtDesign="progress.weeklyChart"><div class="pg-card-head"><h2 gtDesign="progress.weeklyChart.title" gtDesignLabel="progress.weeklyChart.title" gtDesignLabelDefault="Volume per settimana">Volume per settimana</h2><small>{{s.settings().unit}}</small></div>
+        <gt-progress-chart initialMetric="weekly" [showFilters]="false" [monthsFilter]="period()>0?period():0" [daysFilter]="period()<0?-period():undefined" [compact]="true" /></div></details></section>}@else{
       <section class="su-card pg-chart" gtDesign="progress.weeklyChart"><div class="pg-card-head"><h2 gtDesign="progress.weeklyChart.title" gtDesignLabel="progress.weeklyChart.title" gtDesignLabelDefault="Volume per settimana">Volume per settimana</h2><small>{{s.settings().unit}}</small></div>
-        <gt-progress-chart initialMetric="weekly" [showFilters]="false" [monthsFilter]="period()>0?period():0" [daysFilter]="period()<0?-period():undefined" [compact]="true" /></section>
+        <gt-progress-chart initialMetric="weekly" [showFilters]="false" [monthsFilter]="period()>0?period():0" [daysFilter]="period()<0?-period():undefined" [compact]="true" /></section>}
       <div class="su-sec pg-records-head"><h2>Record recenti</h2>@if(recentRecords().length){<small>nel periodo</small>}</div>
       @if(recentRecords().length){<div class="su-list pg-records">@for(record of recentRecords();track record.exerciseId+record.date){<a class="su-row" [routerLink]="['/esercizio',record.exerciseId]"><gt-exercise-thumb class="su-thumb" [exercise]="s.exercise(record.exerciseId)"/><span class="su-tx"><strong>{{record.name}}</strong><small>{{s.formatWeight(record.weight)}} {{s.settings().unit}} × {{record.reps}} · {{shortDate(record.date)}}</small></span>@if(record.delta>0){<span class="su-badge amber">+{{s.formatWeight(record.delta)}} {{s.settings().unit}}</span>}@else{<span class="su-badge amber"><gt-icon name="trophy"/>Primo</span>}</a>}</div>}
       @else{<p class="pg-empty pg-records">Qui compariranno i nuovi record quando superi un tuo carico.</p>}
@@ -91,6 +96,18 @@ export class ProgressComponent {
   private theme = inject(ThemeService, { optional: true });
   /** Stile «3D»: il cristallo del rango apre la pagina, come nel prototipo. */
   readonly immersive = computed(() => this.theme?.config().style === '3d');
+  /** Serie per gruppo negli ultimi 7 giorni (logica del Focus muscolare), per l'anteprima dell'universo. */
+  readonly universeSets = computed(() => { const to = localDate(), d = new Date(to + 'T12:00:00'); d.setDate(d.getDate() - 6); return muscleWork(this.s.data(), localDate(d), to).filter(m => m.sets > 0).slice(0, 8).map(m => m.sets); });
+  readonly periodRange = computed(() => ({ [-28]: '4 sett.', 3: '3 mesi', 12: '1 anno' } as Record<number, string>)[this.period()] ?? '');
+  /** Volume per settimana (4 settimane, 3 mesi) o per mese (1 anno, tutto), dalle sedute completate. */
+  readonly orbitaCols = computed(() => {
+    const p = this.period(), weekly = p === -28 || p === 3, n = p === -28 ? 4 : p === 3 ? 13 : 12, today = new Date(localDate() + 'T12:00:00');
+    const key = (date: string) => { const d = new Date(date + 'T12:00:00'); if (!weekly) return d.getFullYear() * 12 + d.getMonth(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return Math.round(d.getTime() / 604800000); };
+    const now = key(localDate(today)), buckets = new Map<number, number>();
+    for (const w of this.s.completed()) { const k = now - key(w.date); if (k >= 0 && k < n) buckets.set(k, (buckets.get(k) ?? 0) + sessionVolume(this.s.data(), w)); }
+    const months = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+    return Array.from({ length: n }, (_, i) => { const k = n - 1 - i, d = new Date(today); if (weekly) d.setDate(d.getDate() - k * 7); else d.setMonth(d.getMonth() - k, 1); return { value: buckets.get(k) ?? 0, label: weekly ? d.getDate() + ' ' + months[d.getMonth()] : months[d.getMonth()] }; });
+  });
   private router=inject(Router);
   openPlan(id:string){if(id)void this.router.navigate(['/piano',id]);}
   /** Due viste: Allenamento (record, volume, muscoli) e Corpo (peso, misure, benessere). */

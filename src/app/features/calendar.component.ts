@@ -17,6 +17,7 @@ import {WorkoutResumeService,validWorkoutUi} from '../services/workout-resume';
 import {formatSeconds,remainingSeconds} from '../services/rest-clock';
 import {IconComponent} from '../shared/icon.component';
 import {StatusComponent} from '../shared/status.component';
+import {sessionVolume} from '../services/statistics';
 import {ThemeService} from '../services/theme';
 
 type AgendaFilter='all'|'planned'|'completed'|'partial'|'rest'|'other';
@@ -185,8 +186,20 @@ export class CalendarComponent {
   const dayPct=isToday?Math.max(0,Math.min(100,Math.round((now-360)/1080*100))):date<this.today?100:0;
   return {day:day.getDate(),weekday:isToday?'Oggi':day.toLocaleDateString('it-IT',{weekday:'long'}).replace(/^./,c=>c.toUpperCase()),month:day.toLocaleDateString('it-IT',{month:'long',year:'numeric'}),label,title,count,unit,dayPct};
  });
+ /** Stile 3D «Orbita»: anello del volume per ogni giorno allenato e costellazione che li collega. */
+ readonly orbita=computed(()=>this.theme?.config().style==='3d');
+ readonly dayVolumes=computed(()=>{const map=new Map<string,number>(),data=this.s.data();for(const w of this.s.completed())map.set(w.date,(map.get(w.date)??0)+sessionVolume(data,w));return map;});
+ readonly monthVolMax=computed(()=>{const month=this.selected().slice(0,7);let max=0;for(const [date,v] of this.dayVolumes())if(date.startsWith(month))max=Math.max(max,v);return max;});
+ volRing(date:string){const max=this.monthVolMax(),v=this.dayVolumes().get(date)??0;if(!max||!v)return '';const L=2*Math.PI*15;return (L*Math.max(.12,v/max)).toFixed(1)+' '+L.toFixed(1);}
+ readonly constellation=signal<{x1:number;y1:number;x2:number;y2:number;i:number}[]>([]);
+ private drawConstellation(){
+  const grid=this.host?.nativeElement.querySelector<HTMLElement>('.cal-month-grid');if(!grid||!this.orbita()){this.constellation.set([]);return;}
+  const g=grid.getBoundingClientRect(),pts=[...grid.querySelectorAll<HTMLElement>('.cal-day[data-vol]')].map(el=>{const r=el.getBoundingClientRect();return [r.left-g.left+r.width/2,r.top-g.top+r.height/2];});
+  const lines=[];for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],L=Math.hypot(x1-x0,y1-y0);if(L<40)continue;const u=17/L;lines.push({x1:x0+(x1-x0)*u,y1:y0+(y1-y0)*u,x2:x1-(x1-x0)*u,y2:y1-(y1-y0)*u,i});}
+  this.constellation.set(lines);
+ }
  constructor(){
-  const query=inject(ActivatedRoute).snapshot.queryParamMap,date=query.get('date');if(date)this.choose(date);if(query.get('view')==='month')this.view.set('month');
+  const query=inject(ActivatedRoute).snapshot.queryParamMap,date=query.get('date');if(date)this.choose(date);if(query.get('view')==='month'||(!query.get('view')&&this.orbita()))this.view.set('month');
   // Un solo modo per programmare: altre pagine aprono qui il pannello «Aggiungi» (es. riposo).
   // «Sposta» dalla Home: apre direttamente lo spostamento della seduta programmata.
   const move=query.get('move');if(move&&date)queueMicrotask(()=>{this.selectedItemId.set('event:'+move);if(this.selectedItem()?.id==='event:'+move)this.quickMove();});
@@ -194,7 +207,9 @@ export class CalendarComponent {
   if(this.todayClock)effect(()=>{const today=this.today,previous=this.lastToday;this.lastToday=today;if(today!==previous&&this.followsToday&&!this.modal())this.choose(today);});
  }
  ngOnInit(){this.timer=setInterval(()=>this.clock.set(Date.now()),1000);}
+ private constelKey='';
  ngAfterViewChecked(){
+  if(this.orbita()){const key=this.view()+this.selected().slice(0,7)+this.monthCells().map(c=>c.state).join('')+this.dayVolumes().size;if(key!==this.constelKey){this.constelKey=key;setTimeout(()=>this.drawConstellation(),80);}}
   const key=this.view()+this.selected();if(!this.host||key===this.scrollKey)return;this.scrollKey=key;
   if(this.frame!==undefined)cancelAnimationFrame(this.frame);
   this.frame=requestAnimationFrame(()=>{const rail=this.host?.nativeElement.querySelector<HTMLElement>('[data-week-rail]'),active=rail?.querySelector<HTMLElement>('[aria-pressed="true"]');if(rail&&active&&rail.scrollWidth>rail.clientWidth)rail.scrollTo({left:Math.max(0,active.offsetLeft-(rail.clientWidth-active.offsetWidth)/2),behavior:'auto'});});

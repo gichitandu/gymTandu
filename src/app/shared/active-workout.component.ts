@@ -8,6 +8,7 @@ import { matchesExercise } from '../services/exercise-search';
 import { NgTemplateOutlet } from '@angular/common';
 import { confirmationForContext } from '../services/confirmation';
 import { Component, computed, HostListener, inject, input, output, signal } from '@angular/core';
+import { epley } from '../services/statistics';
 import { UiSoundService } from '../services/ui-sound';
 import { ThemeService } from '../services/theme';
 import { ImmersiveService } from '../services/immersive';
@@ -46,6 +47,40 @@ export class ActiveWorkoutComponent {
  immersive=computed(()=>this.theme?.config().style==='3d');
  /** Tacche del quadrante: 31 su 270°, una maggiore ogni cinque. */
  readonly dialTicks=Array.from({length:31},(_,i)=>{const angle=(135+i*9)*Math.PI/180,inner=i%5?80:76,outer=84;return{x1:+(100+Math.cos(angle)*inner).toFixed(1),y1:+(100+Math.sin(angle)*inner).toFixed(1),x2:+(100+Math.cos(angle)*outer).toFixed(1),y2:+(100+Math.sin(angle)*outer).toFixed(1),major:i%5===0};});
+ /** Stile 3D «Orbita»: quadrante del peso (scala centrata sul carico), fila di ripetizioni, massimale stimato. */
+ dialGeo(){
+  const cx=150,cy=120,R=104,a0=Math.PI*.82,a1=Math.PI*2.18,P=(a:number,r:number)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];
+  const arc=(f:number,t:number,r:number)=>{if(t-f<.001)return '';const [x0,y0]=P(f,r),[x1,y1]=P(t,r);return `M${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 ${t-f>Math.PI?1:0} 1 ${x1.toFixed(1)},${y1.toFixed(1)}`;};
+  const ratio=this.dialRatio()||Math.min(1,(this.weight||0)/Math.max(20,(this.weight||0)*1.25)),am=a0+(a1-a0)*Math.max(0,Math.min(1,ratio)),[hx,hy]=P(am,R);
+  const ticks=Array.from({length:41},(_,i)=>{const a=a0+(a1-a0)*i/40,maj=i%5===0,on=a<=am,[x1,y1]=P(a,R+12),[x2,y2]=P(a,R+(maj?20:16));return {x1:+x1.toFixed(1),y1:+y1.toFixed(1),x2:+x2.toFixed(1),y2:+y2.toFixed(1),o:on?(maj?.6:.35):(maj?.25:.12),w:maj?1.6:1};});
+  return {ticks,track:arc(a0,a1,R),arc:arc(a0,am,R),hx:+hx.toFixed(1),hy:+hy.toFixed(1)};
+ }
+ readonly dialDragging=signal(false);private dialX0=0;private dialW0=0;
+ dialStart(event:PointerEvent){if((event.target as Element).closest('input'))return;this.dialDragging.set(true);this.dialX0=event.clientX;this.dialW0=+this.weight||0;(event.currentTarget as Element).setPointerCapture?.(event.pointerId);}
+ dialMove(event:PointerEvent){if(!this.dialDragging())return;const next=Math.max(0,this.dialW0+Math.round((event.clientX-this.dialX0)/12)*.5);if(next!==this.weight){this.weight=next;this.inputChanged();}}
+ dialEnd(event:PointerEvent){if(!this.dialDragging())return;this.dialDragging.set(false);(event.currentTarget as Element).releasePointerCapture?.(event.pointerId);}
+ private holdTimer=0;private holdRepeat=0;
+ /** − e + grandi: un tocco cambia di uno scatto, tenendo premuto ripete. */
+ holdStart(event:PointerEvent,delta:number){event.preventDefault();this.holdStop();this.adjustWeight(delta);const stop=()=>{this.holdStop();removeEventListener('pointerup',stop);removeEventListener('pointercancel',stop);};addEventListener('pointerup',stop);addEventListener('pointercancel',stop);(event.currentTarget as Element).addEventListener('pointerleave',stop,{once:true});this.holdTimer=window.setTimeout(()=>{this.holdRepeat=window.setInterval(()=>this.adjustWeight(delta),110);},380);}
+ private holdStop(){clearTimeout(this.holdTimer);clearInterval(this.holdRepeat);}
+ /** «Serie registrata · Annulla»: conferma breve con l'annullamento già esistente della modalità palestra. */
+ /** La fila delle ripetizioni si apre centrata sul valore della serie. */
+ private repsKey='';
+ /** La fila delle ripetizioni si apre centrata sul valore della serie. */
+ private centerReps(){const key=this.immersive()&&this.step()==='record'?this.setId():'';if(key===this.repsKey)return;this.repsKey=key;if(!key||typeof document==='undefined')return;setTimeout(()=>{const row=document.querySelector<HTMLElement>('gt-active-workout .o-reps'),on=row?.querySelector<HTMLElement>('.on');if(row&&on)row.scrollLeft=on.offsetLeft-(row.clientWidth-on.offsetWidth)/2;},60);}
+ readonly oToast=signal('');private oToastTimer=0;
+ async register(event:MouseEvent){
+  const id=this.setId(),e=this.selected(),label=(e&&e.loadMode!=='bodyweight'?this.fmt(this.weight)+' '+this.s.settings().unit+' × ':'')+this.reps+(e?.loadMode==='bodyweight'?' rip.':'');
+  const was=this.currentSet()?.completed===true;
+  await this.complete(event);
+  if(!this.immersive()||was||!this.s.data().sets.find(x=>x.id===id)?.completed)return;
+  clearTimeout(this.oToastTimer);this.oToast.set(label);this.oToastTimer=window.setTimeout(()=>this.oToast.set(''),4000);
+ }
+ undoToast(){this.oToast.set('');void this.undoLast();}
+ repChoices(){const e=this.selected(),top=Math.max(15,(e?.repsMax??0)+5,(this.reps||0)+2);return Array.from({length:Math.min(40,top)},(_,i)=>i+1);}
+ setReps(n:number){this.reps=n;this.inputChanged();}
+ /** Miglior massimale stimato (Epley, la formula dell'app) delle sedute concluse su questo esercizio, in kg. */
+ readonly best1rm=computed(()=>{const e=this.selected();if(!e||e.loadMode==='bodyweight'||e.loadMode==='assisted')return 0;const d=this.s.data(),done=new Set(d.workouts.filter(w=>w.status==='completed'&&w.id!==e.workoutId).map(w=>w.id));const rows=new Set(d.workoutExercises.filter(r=>r.exerciseId===e.exerciseId&&r.loadMode===e.loadMode&&done.has(r.workoutId)).map(r=>r.id));let best=0;for(const set of d.sets)if(rows.has(set.workoutExerciseId)&&set.completed&&set.kind!=='warmup'&&set.weight>0&&set.reps>0)best=Math.max(best,epley(set.weight,set.reps));return best;});
  dialRatio(){const rows=this.comparison();const best=rows.length?Math.max(...rows.map(row=>this.s.weightInput(row.weight))):0;return best>0&&this.weight>0?Math.min(1,this.weight/best):0;}
 private restWasRunning=false;
  /** Suono a fine recupero: controllato a ogni tick dell'orologio, una sola volta per recupero. */
@@ -83,7 +118,7 @@ private restWasRunning=false;
  nextExercise=computed(()=>{const current=this.selected();if(current){if(this.currentSet()?.kind==='warmup'&&this.s.sets(current.id).some(s=>!s.completed))return current;const next=supersetNext(this.exercises(),this.allSets(),current.id).next;if(next)return next;if(this.s.sets(current.id).some(s=>!s.completed))return current;}return this.exercises().find(e=>this.s.sets(e.id).some(s=>!s.completed));});
  /** Passando a un altro esercizio (fine serie, superset, avanti) mostra in alto il suo nome invece di restare a metà pagina. */
  private shownExercise='';
- ngAfterViewChecked(){const id=this.exerciseId(),previous=this.shownExercise;if(id===previous)return;this.shownExercise=id;if(!previous||!id||this.step()==='list'||typeof window==='undefined'||typeof requestAnimationFrame==='undefined')return;requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'smooth'}));}
+ ngAfterViewChecked(){this.centerReps();const id=this.exerciseId(),previous=this.shownExercise;if(id===previous)return;this.shownExercise=id;if(!previous||!id||this.step()==='list'||typeof window==='undefined'||typeof requestAnimationFrame==='undefined')return;requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'smooth'}));}
  ngOnInit(){this.restore();this.draftSession=this.draftStorage?.bind<ActiveDraftSnapshot>(this.s.archiveKey(),'active-sets:'+this.workoutId(),()=>this.inputDrafts.size?{entries:[...this.inputDrafts],exerciseId:this.exerciseId(),setId:this.setId(),bases:Object.fromEntries(this.allSets().filter(set=>this.inputDrafts.has(set.id)).map(set=>[set.id,JSON.stringify(set)]))}:null,data=>{
   if(!Array.isArray(data?.entries)||data.entries.length>1000)return;
   const owned=new Set(this.allSets().map(set=>set.id));

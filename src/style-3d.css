@@ -55,126 +55,6 @@ body.theme-ready.style-elegant.style-3d:not(.hub-mode):is(.immersive-fallback,:n
  background-attachment:fixed;
 }
 
-/* ---------- 3. Pannelli in vetro con profondità ---------- */
-body.theme-ready.style-elegant.style-3d gt-shell main :is(.su-card,.card,.rec3-card:not(.rec3-exercise),.rc3-card,.ref-card,.cal-sheet,.cal-preview){
- background:var(--x3-glass);
- -webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);
- box-shadow:var(--x3-shadow),inset 0 0 0 1px var(--x3-line);
- border-color:transparent;
- border-radius:var(--x3-r);
- transform:perspective(1100px) rotateX(var(--x3-rx,0deg)) rotateY(var(--x3-ry,0deg));
- transition:transform .6s var(--x3-ease),box-shadow .32s;
-}
-body.theme-ready.style-elegant.style-3d gt-shell main .x3-live{transition:transform 90ms linear,box-shadow .32s}
-/* riflesso che segue il puntatore */
-body.theme-ready.style-elegant.style-3d gt-shell main .x3-live{
- background-image:radial-gradient(55% 50% at var(--x3-mx,40%) var(--x3-my,0%),color-mix(in srgb,#fff 9%,transparent),transparent 65%);
-}
-body.theme-ready.style-elegant.style-3d.custom-light gt-shell main .x3-live{
- background-image:radial-gradient(55% 50% at var(--x3-mx,40%) var(--x3-my,0%),#ffffff8c,transparent 65%);
-}
-
-/* Ingresso: i pannelli si agganciano in prospettiva, uno dopo l'altro.
-   Usa translate/rotate separati, così non interferisce con l'inclinazione (transform). */
-@keyframes x3-mount{from{opacity:0;translate:0 26px;rotate:x -14deg}to{opacity:1;translate:0 0;rotate:x 0deg}}
-body.theme-ready.style-elegant.style-3d gt-shell main :is(.su-card,.card,.rec3-card,.ref-card){
- animation:x3-mount .7s var(--x3-ease) both;transform-origin:50% 0;
-}
-body.theme-ready.style-elegant.style-3d gt-shell main :is(.su-card,.card):nth-child(2){animation-delay:60ms}
-body.theme-ready.style-elegant.style-3d gt-shell main :is(.su-card,.card):nth-child(3){animation-delay:120ms}
-body.theme-ready.style-elegant.style-3d gt-shell main :is(.su-card,.card):nth-child(4){animation-delay:180ms}
-body.theme-ready.style-elegant.style-3d gt-shell main :is(.su-card,.card):nth-child(n+5){animation-delay:240ms}
-
-/* ---------- 4. Pannello principale della Home: bordo olografico ---------- */
-body.theme-ready.style-elegant.style-3d gt-shell .hx-next{
- position:relative;isolation:isolate;
- --el-ink:var(--text);--el-ink-muted:var(--muted);--el-ink-line:var(--x3-line);
- background:radial-gradient(110% 80% at 88% 0%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 62%),var(--x3-glass);
- -webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);
- box-shadow:var(--x3-shadow),inset 0 0 0 1px var(--x3-line);
- animation:x3-mount .8s var(--x3-ease) both;
-}
-/* linee di scansione appena percettibili, solo sul pannello principale */
-body.theme-ready.style-elegant.style-3d gt-shell .hx-next::before{
- content:"";position:absolute;inset:0;grid-column:1/-1;grid-row:1/-1;border-radius:inherit;pointer-events:none;z-index:-1;opacity:.6;
- background:repeating-linear-gradient(180deg,color-mix(in srgb,var(--accent) 6%,transparent) 0 1px,transparent 1px 4px);
-}
-body.theme-ready.style-elegant.style-3d gt-shell .hx-next .hx-main{
- background:linear-gradient(180deg,#ffffff8c,#ffffff14 46%,transparent 50%),linear-gradient(180deg,var(--x3-gem-hi),var(--x3-b))!important;
- color:var(--accent-ink)!important;
- box-shadow:inset 0 1px 0 #ffffffbf,0 0 0 1px color-mix(in srgb,var(--x3-b) 60%,#000),0 12px 28px -10px var(--x3-glow)!important;
-}
-/* Elegante usa questo pseudo-elemento come barra (width:28%): qui diventa il bordo olografico. */
-body.theme-ready.style-elegant.style-3d gt-shell .hx-next::after{
- content:"";position:absolute;inset:0;grid-column:1/-1;grid-row:1/-1;width:auto;height:auto;border-radius:inherit;padding:1px;pointer-events:none;z-index:3;
- background:conic-gradient(from var(--x3-angle),transparent 0 70%,var(--accent) 80%,var(--x3-gem-hi) 85%,transparent 92%) border-box;
- -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
- opacity:.8;animation:x3-sweep 9s linear infinite;
-}
-@keyframes x3-sweep{to{--x3-angle:360deg}}
-body.theme-ready.style-elegant.style-3d gt-shell .hx-next h2{letter-spacing:-.035em}
-
-/* ---------- 5. Bottone principale a gemma di vetro ---------- */
-body.theme-ready.style-elegant.style-3d gt-shell :is(.su-btn.su-primary,.button.primary,.ref-action.primary,.cal-primary,gt-active-workout button.primary){
- overflow:hidden;isolation:isolate;
- color:var(--accent-ink);
- background-color:var(--x3-b);
- background-image:linear-gradient(180deg,#ffffff80,#ffffff14 46%,transparent 50%),linear-gradient(180deg,var(--x3-gem-hi),var(--x3-b));
- box-shadow:inset 0 1px 0 #ffffffbf,inset 0 -2px 5px #00000033,0 0 0 1px color-mix(in srgb,var(--x3-b) 60%,#000),0 14px 28px -14px var(--x3-b),0 0 40px -16px var(--x3-glow);
- transition:transform .12s cubic-bezier(.2,0,0,1),box-shadow .2s,filter .2s;
-}
-/* il riflesso ha bisogno di un antenato posizionato; .hx-main è già assoluto */
-body.theme-ready.style-elegant.style-3d gt-shell :is(.su-btn.su-primary,.button.primary,.ref-action.primary,.cal-primary,gt-active-workout button.primary):not(.hx-main){position:relative}
-body.theme-ready.style-elegant.style-3d gt-shell :is(.su-btn.su-primary,.button.primary,.ref-action.primary,.cal-primary,gt-active-workout button.primary)::after{
- content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
- background:linear-gradient(105deg,transparent 40%,#ffffff73 50%,transparent 60%) 160% 0/260% 100% no-repeat;transition:background-position 1s var(--x3-ease);
-}
-body.theme-ready.style-elegant.style-3d gt-shell :is(.su-btn.su-primary,.button.primary,.ref-action.primary,.cal-primary,gt-active-workout button.primary):hover::after{background-position:-60% 0}
-body.theme-ready.style-elegant.style-3d gt-shell :is(.su-btn.su-primary,.button.primary,.ref-action.primary,.cal-primary,gt-active-workout button.primary):not(:disabled):not(.hx-main):active{
- transform:translateY(1px) scale(.97);filter:brightness(1.06);
- box-shadow:inset 0 2px 6px #0000004d,0 0 0 1px color-mix(in srgb,var(--x3-b) 60%,#000),0 0 24px -6px var(--x3-glow);
-}
-/* Bottone tondo «avvia» della Home: gemma con anello che pulsa piano */
-body.theme-ready.style-elegant.style-3d gt-shell .hx-main{overflow:visible}
-body.theme-ready.style-elegant.style-3d gt-shell .hx-main::after{border-radius:inherit;overflow:hidden}
-body.theme-ready.style-elegant.style-3d gt-shell .hx-main::before{
- content:"";position:absolute;inset:-6px;border-radius:inherit;border:1px solid var(--x3-line-hi);pointer-events:none;animation:x3-ping 2.8s var(--x3-ease) infinite;
-}
-@keyframes x3-ping{from{opacity:.8;transform:scale(.96)}to{opacity:0;transform:scale(1.12)}}
-
-/* Bottoni secondari: vetro con bordo inferiore nel colore accento */
-body.theme-ready.style-elegant.style-3d gt-shell main :is(.su-btn:not(.su-primary),.button.secondary,.ref-action.secondary,.rec3-step){
- background:var(--x3-glass-strong);
- box-shadow:inset 0 1px 0 #ffffff1f,inset 0 -1.5px 0 color-mix(in srgb,var(--accent) 55%,transparent),inset 0 0 0 1px var(--x3-line);
-}
-
-/* ---------- 6. Barra di navigazione ---------- */
-/* Niente sfocatura sulla barra in basso: su iPhone la faceva scorrere insieme alla pagina
-   (vedi stile Elegante). Il vetro qui è un colore quasi opaco. */
-body.theme-ready.style-elegant.style-3d gt-shell .bottom-nav{
- background:color-mix(in srgb,var(--card) 94%,transparent)!important;
- box-shadow:var(--x3-shadow),inset 0 0 0 1px var(--x3-line)!important;
-}
-/* Dock come nel prototipo: tutte le voci con icona ed etichetta, la voce attiva con nucleo
-   luminoso e anello con un punto in orbita. I !important servono solo a superare quelli dello stile Elegante. */
-body.theme-ready.style-elegant.style-3d gt-shell .bottom-nav{height:72px;padding:6px!important;border-radius:22px}
-body.theme-ready.style-elegant.style-3d gt-shell .bottom-nav a{
- position:relative;flex:1 1 0!important;flex-direction:column!important;gap:9px!important;height:60px;padding:0!important;border-radius:16px!important;
- font-size:11px!important;font-weight:600;letter-spacing:0;color:var(--muted)!important;background:none!important;box-shadow:none!important;
-}
-body.theme-ready.style-elegant.style-3d gt-shell .bottom-nav a>span{display:block!important;font-size:11px!important;line-height:1.2;white-space:nowrap}
-body.theme-ready.style-elegant.style-3d gt-shell .bottom-nav a:is(.selected,.training-selected){
- flex-grow:1!important;color:var(--accent-text)!important;
- background:radial-gradient(circle at 50% 31%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 58%)!important;
-}
-/* L'anello è centrato sull'icona e resta sopra l'etichetta (distanza fissata dal gap). */
-body.theme-ready.style-elegant.style-3d gt-shell .bottom-nav a:is(.selected,.training-selected) gt-icon{position:relative;overflow:visible}
-body.theme-ready.style-elegant.style-3d gt-shell .bottom-nav a:is(.selected,.training-selected) gt-icon::after{
- content:"";position:absolute;inset:-5px;border-radius:50%;pointer-events:none;
- border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);
- background:radial-gradient(circle at 50% 0,var(--accent) 0 2.5px,transparent 3px);animation:x3-orbit 9s linear infinite;
-}
-
 /* ---------- 7. Numeri e strumenti ---------- */
 body.theme-ready.style-elegant.style-3d gt-shell :is(.el-num,.cal-stat strong,.rec3-input input){font-variant-numeric:tabular-nums lining-nums}
 body.theme-ready.style-elegant.style-3d gt-shell .el-eyebrow{color:var(--accent-text)}
@@ -301,10 +181,6 @@ body.theme-ready.style-elegant.style-3d gt-shell .hx-simple>gt-home-immersive{fl
  body.theme-ready.style-elegant.style-3d gt-shell .sidebar :is(.sidebar-bottom,.nav-caption){display:none}
  body.theme-ready.style-elegant.style-3d gt-shell .app-main{margin-left:116px}
 }
-/* ---------- 13. Dock di navigazione (telefono) ---------- */
-body.theme-ready.style-elegant.style-3d gt-shell .bottom-nav a:not(.selected,.training-selected) gt-icon{opacity:.8}
-@media (prefers-reduced-motion:reduce){body.theme-ready.style-elegant.style-3d gt-shell .sidebar nav a.selected::after{animation:none}}
-
 /* ---------- 14. Avvio ---------- */
 .x3-boot{position:fixed;inset:0;z-index:2147483001;display:grid;place-items:center;align-content:center;gap:22px;padding:24px;background:var(--bg);color:var(--muted);cursor:pointer;transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1)}
 .x3-boot.off{opacity:0;transform:scale(1.06);pointer-events:none}
@@ -351,21 +227,6 @@ body.theme-ready.style-elegant.style-3d gt-active-workout .rec3-range-zone{backg
 body.style-3d .x3-hex.lock{background:color-mix(in srgb,var(--text) 7%,transparent);color:color-mix(in srgb,var(--text) 45%,transparent)}
 body.style-3d .x3-hex.lock::before{content:"";position:absolute;inset:1.5px;clip-path:inherit;background:color-mix(in srgb,var(--card) 70%,transparent);z-index:-1}
 body.style-3d .x3-hex.lock::after{display:none}
-
-/* ---------- 17. Bordo che si illumina sotto il puntatore e linea di scansione ---------- */
-body.style-3d .x3-panel::before{
- content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:2;opacity:0;transition:opacity .32s;
- background:radial-gradient(220px circle at var(--x3-mx,50%) var(--x3-my,0%),color-mix(in srgb,var(--x3-gem-hi) 85%,transparent),transparent 70%) border-box;
- -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
-}
-body.style-3d .x3-panel.x3-live::before{opacity:1}
-/* una banda di luce scorre lenta sul pannello olografico */
-body.style-3d .x3-scan::after{
- content:"";position:absolute;left:0;right:0;top:0;height:28%;pointer-events:none;
- background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--accent) 9%,transparent) 60%,transparent);
- animation:x3-scanline 7s cubic-bezier(.45,0,.55,1) infinite;
-}
-@keyframes x3-scanline{0%{transform:translateY(-100%);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateY(360%);opacity:0}}
 
 /* ---------- 18. Banner dei momenti chiave ---------- */
 .x3-toast{position:fixed;z-index:2147482998;left:50%;top:calc(16px + env(safe-area-inset-top,0px));width:min(460px,calc(100% - 32px));

@@ -567,6 +567,9 @@
           <span class="cal-wk-head">Sett.</span>
         </div>
         <div class="cal-month-grid" aria-label="Giorni del mese">
+          @if (orbita() && constellation().length) {
+            <svg class="o-constel" aria-hidden="true">@for (l of constellation(); track $index) {<line [attr.x1]="l.x1" [attr.y1]="l.y1" [attr.x2]="l.x2" [attr.y2]="l.y2" pathLength="1" [style.animation-delay]="(0.5 + l.i * 0.09) + 's'"/>}</svg>
+          }
           @for (week of monthWeeks(); track week.index) {
             @for (cell of week.cells; track cell.date; let i = $index) {
               <div
@@ -584,9 +587,13 @@
                   [attr.aria-pressed]="selected() === cell.date"
                   [attr.aria-current]="cell.date === today ? 'date' : null"
                   [style.--i]="week.index * 7 + i"
+                  [attr.data-vol]="orbita() && volRing(cell.date) ? 1 : null"
                   (click)="choose(cell.date)"
                 >
                   <span class="cal-day-ring" aria-hidden="true"></span>
+                  @if (orbita() && volRing(cell.date); as dash) {
+                    <svg class="o-vring" viewBox="0 0 36 36" aria-hidden="true" [attr.data-vol]="1"><circle cx="18" cy="18" r="15"/><circle class="on" cx="18" cy="18" r="15" [attr.stroke-dasharray]="dash" [style.--dl]="(week.index + i) * 55 + 'ms'"/></svg>
+                  }
                   <strong>{{ +cell.date.slice(8) }}</strong>
                   @if (dayMinutes(cell.date) > 0) {
                     <i class="cal-day-bar" aria-hidden="true" [style.--m]="dayMinutes(cell.date)"></i>
@@ -622,6 +629,7 @@
           <span><i data-state="partial"></i>Parziale</span>
           <span><i data-state="planned"></i>Previsto</span>
           <span><i data-state="rest"></i>Riposo</span>
+          @if (orbita()) {<span><i class="o-leg-ring"></i>L’anello è il volume</span>}
         </div>
       </section>
 

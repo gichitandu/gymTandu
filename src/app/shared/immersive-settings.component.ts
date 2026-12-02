@@ -2,7 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { ImmersiveService, type ImmersiveSettings } from '../services/immersive';
 import { ThemeService } from '../services/theme';
 import { UI_SOUND_LABELS, UiSoundService, type UiSound } from '../services/ui-sound';
-import type { SceneIntensity } from '../services/immersive-scene';
+import type { SceneIntensity } from '../services/immersive';
 
 /** Opzioni dell'esperienza immersiva e dei suoni. Valgono su questo dispositivo. */
 @Component({

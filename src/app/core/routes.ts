@@ -43,6 +43,7 @@ const pages: Routes = [
     loadComponent: () =>
       import("../features/plans.component").then((m) => m.PlansComponent),
   },
+  {path:'universo',loadComponent:()=>import('../features/universe.component').then(m=>m.UniverseComponent)},
   {path:'importa-excel',loadComponent:()=>import('../features/excel-import.component').then(m=>m.ExcelImportComponent)},
   {path:'piano/:id',loadComponent:()=>import('../features/plan-dashboard.component').then(m=>m.PlanDashboardComponent)},
   {path:'riepilogo/:id',loadComponent:()=>import('../features/workout-summary.component').then(m=>m.WorkoutSummaryComponent)},

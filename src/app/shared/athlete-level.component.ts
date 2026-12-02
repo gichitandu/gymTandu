@@ -6,7 +6,6 @@ import { IconComponent } from './icon.component';
 import { CountUpDirective } from './count-up.directive';
 import { UiSoundService } from '../services/ui-sound';
 import { ThemeService } from '../services/theme';
-import { RankCrystalComponent } from './immersive-objects.component';
 
 const SEEN_KEY = 'gymtrack-level-seen-v1:';
 
@@ -14,17 +13,33 @@ const SEEN_KEY = 'gymtrack-level-seen-v1:';
 @Component({
   selector: 'gt-athlete-level',
   standalone: true,
-  imports: [RankCrystalComponent, IconComponent, CountUpDirective],
+  imports: [IconComponent, CountUpDirective],
   template: `
 @if(p();as p){
 <section class="su-card al" [class.al-compact]="compact()" [class.al-3d]="immersive()" [class.x3-holo]="immersive() && !compact()" aria-labelledby="al-title">@if(immersive()){<span class="x3-cn tl" aria-hidden="true"></span><span class="x3-cn br" aria-hidden="true"></span>}
   @if(celebrate()){<p class="al-new" role="status">Nuovo livello · {{p.level}}</p>}
+  @if(immersive() && !compact()){
+  <div class="al-lvlcard">
+    <div class="al-gem" aria-hidden="true">
+      <svg viewBox="0 0 96 108"><defs><radialGradient id="al-gt" cx=".35" cy=".3"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".5" style="stop-color:var(--o-acc-hi)"/><stop offset="1" style="stop-color:var(--o-acc)"/></radialGradient></defs>
+        <ellipse cx="48" cy="104" rx="34" ry="5" class="al-gem-sh"/>
+        @for(f of gem.facets; track $index){<path [attr.d]="f.d" [style.fill]="f.fill"/>}
+        <path [attr.d]="gem.inner" fill="url(#al-gt)"/><path [attr.d]="gem.outer" fill="none" stroke="#fff" stroke-opacity=".35"/><path [attr.d]="gem.edge" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.2"/>
+      </svg>
+      <b [gtCountUp]="p.level"></b>
+    </div>
+    <div class="al-lt">
+      <p class="al-over">Livello {{p.level}}</p><h2 id="al-title">{{p.rank}}</h2>
+      <div class="al-line"><span class="o-track" role="progressbar" aria-label="Avanzamento verso il grado successivo" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="pct()"><i [style.width.%]="pct()"></i></span><span>{{pct()}}%</span></div>
+    </div>
+  </div>
+  }@else{
   <div class="al-top">
     <div><p class="al-over">Rango</p><h2 id="al-title">{{p.rank}}</h2></div>
     <div class="al-level"><span>Livello</span><strong [gtCountUp]="p.level"></strong></div>
   </div>
-  @if(immersive() && !compact()){<gt-rank-crystal [progress]="p.progress" [level]="p.level"/>}
   <div class="al-bar" [class.x3-flow]="immersive()" role="progressbar" aria-label="Avanzamento verso il grado successivo" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="pct()"><i [style.width.%]="pct()"></i></div>
+  }
   <p class="al-next">Verso <b>{{p.next.name}}</b>@if(p.next.missing.length){: mancano {{p.next.missing.join(', ')}}}@else{: requisiti raggiunti}</p>
   @if(!compact()){
   <ul class="al-parts">
@@ -109,7 +124,23 @@ h2{margin:4px 0 0;font-size:24px;line-height:1.1;font-weight:650;letter-spacing:
 .al-table>div{display:grid;grid-template-columns:minmax(64px,auto) minmax(0,1fr) auto;gap:10px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--text) 10%,transparent)}
 .al-table>div span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
 .al-table>div.on{color:var(--accent-text,var(--accent));font-weight:600}
-@media (prefers-reduced-motion:reduce){.al-new{animation:none}.al-bar i{transition:none}}
+/* stile 3D «Orbita»: gemma sfaccettata del livello */
+.al-lvlcard{display:flex;gap:18px;align-items:center;margin-bottom:12px}
+.al-lt{flex:1;min-width:0}
+.al-lt h2{font-size:24px;font-weight:700;margin-top:4px;overflow-wrap:anywhere}
+.al-lt .al-over{color:var(--o-acc-text,var(--accent))}
+.al-line{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.al-gem{position:relative;width:96px;height:108px;flex:none;display:grid;place-items:center;perspective:500px}
+.al-gem svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.al-gem-sh{fill:#000;opacity:.45}
+:host-context(body.light) .al-gem-sh{opacity:.12}
+.al-gem b{position:relative;font-size:30px;font-weight:700;color:var(--o-ink,#03141F);letter-spacing:-.03em;text-shadow:0 1px 0 rgba(255,255,255,.35);font-variant-numeric:tabular-nums}
+.al-gem svg,.al-gem b{animation:al-gem-in 1.1s cubic-bezier(.16,1,.3,1) backwards .15s}
+@keyframes al-gem-in{from{transform:rotateY(-120deg) scale(.6);opacity:0}}
+.al-gem::after{content:"";position:absolute;inset:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%) -150% 0/250% 100% no-repeat;pointer-events:none;animation:al-shine 1.6s cubic-bezier(.45,0,.55,1) 1.1s both}
+@keyframes al-shine{to{background-position:150% 0}}
+:host-context(body.immersive-focus) .al-gem *, :host-context(body.immersive-focus) .al-gem::after{animation:none}
+@media (prefers-reduced-motion:reduce){.al-new{animation:none}.al-bar i{transition:none}.al-gem svg,.al-gem b,.al-gem::after{animation:none}}
 `],
 })
 export class AthleteLevelComponent {
@@ -155,4 +186,14 @@ export class AthleteLevelComponent {
   fmt(value: number) { return formatNumber(value); }
   dec(value: number) { return formatNumber(value, 2); }
   round(value: number) { return Math.round(value); }
+  /** Geometria fissa della gemma: sei facce con luce dall'alto a sinistra. */
+  readonly gem = (() => {
+    const cx = 48, cy = 54, R = 46, pts = [...Array(6)].map((_, i) => { const a = -Math.PI / 2 + i * Math.PI / 3; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; });
+    const ip = pts.map(([x, y]) => [cx + (x - cx) * .52, cy + (y - cy) * .52]), P = (q: number[]) => q.map((v) => v.toFixed(1)).join(',');
+    const sh = [.82, .55, .32, .22, .45, 1];
+    return {
+      facets: sh.map((t, i) => ({ d: `M${P(pts[i])} L${P(pts[(i + 1) % 6])} L${P(ip[(i + 1) % 6])} L${P(ip[i])}Z`, fill: `color-mix(in srgb,var(--o-acc-hi,#7FF0FF) ${Math.round(t * 100)}%,var(--o-acc-lo,#06B4DA))` })),
+      inner: 'M' + ip.map(P).join(' L') + 'Z', outer: 'M' + pts.map(P).join(' L') + 'Z', edge: `M${P(pts[5])} L${P(pts[0])} L${P(pts[1])}`,
+    };
+  })();
 }
