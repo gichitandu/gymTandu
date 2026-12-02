@@ -275,7 +275,8 @@ private restWasRunning=false;
  restDefault(){const value=this.currentSet()?.rest??this.selected()?.rest;return value&&value>0?value:90;}
  restShown(){return this.restPick()??this.restDefault();}
  pickRest(value:number){this.restPick.set(this.restPick()===value?undefined:value);}
- fmt(value:number){return value.toLocaleString('it-IT',{maximumFractionDigits:1});}
+ /** Con il campo svuotato il valore è null: si mostra un trattino invece di andare in errore. */
+ fmt(value:number|null|undefined){return typeof value==='number'&&Number.isFinite(value)?value.toLocaleString('it-IT',{maximumFractionDigits:1}):'—';}
  setSummary(set:{completed:boolean;weight:number;reps:number;drop?:unknown}){if(!set.completed)return '—';return (this.selected()?.loadMode==='bodyweight'?String(set.reps):this.s.formatWeight(set.weight)+'×'+set.reps)+(set.drop?'↓':'');}
  setRpe(value:number){this.rpe=this.rpe===value?undefined:value;this.inputChanged();}
  rirHint(){return this.rpe===undefined?'':Math.max(0,Math.round(10-this.rpe))+' rip. in riserva';}
