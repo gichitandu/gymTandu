@@ -141,4 +141,4 @@
  <label>Tecnica<select [ngModel]="expertFeedback().technique" (ngModelChange)="setExpertFeedback('technique',$event)"><option value="unknown">Non valutata</option><option value="good">Controllata</option><option value="degraded">È peggiorata</option></select></label>
  <label>Ripetizioni ancora possibili<select [ngModel]="expertFeedback().rir??null" (ngModelChange)="setExpertFeedback('rir',$event)"><option [ngValue]="null">Non indicate</option>@for(n of [0,1,2,3,4,5,6,7,8,9,10];track n){<option [ngValue]="n">{{n}}</option>}</select></label>
  <label><input type="checkbox" [ngModel]="expertFeedback().pain" (ngModelChange)="setExpertFeedback('pain',$event)"/>Ho avvertito dolore</label></details></ng-template>
-@if(oToast()){<div class="o-hint" role="status"><span>Serie registrata · <b>{{oToast()}}</b></span>@if(s.undoLabel()){<button type="button" (click)="undoToast()">Annulla</button>}</div>}
+@if(oToast()){<div class="o-hint" role="status"><span>{{oToastTitle()}} · <b>{{oToast()}}</b></span>@if(s.undoLabel()){<button type="button" (click)="undoToast()">Annulla</button>}</div>}

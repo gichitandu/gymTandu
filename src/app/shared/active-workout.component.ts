@@ -69,13 +69,14 @@ export class ActiveWorkoutComponent {
  private repsKey='';
  /** La fila delle ripetizioni si apre centrata sul valore della serie. */
  private centerReps(){const key=this.immersive()&&this.step()==='record'?this.setId():'';if(key===this.repsKey)return;this.repsKey=key;if(!key||typeof document==='undefined')return;setTimeout(()=>{const row=document.querySelector<HTMLElement>('gt-active-workout .o-reps'),on=row?.querySelector<HTMLElement>('.on');if(row&&on)row.scrollLeft=on.offsetLeft-(row.clientWidth-on.offsetWidth)/2;},60);}
- readonly oToast=signal('');private oToastTimer=0;
+ readonly oToast=signal('');readonly oToastTitle=signal('Serie registrata');private oToastTimer=0;
+ private showHint(title:string,label:string){clearTimeout(this.oToastTimer);this.oToastTitle.set(title);this.oToast.set(label);this.oToastTimer=window.setTimeout(()=>this.oToast.set(''),4000);}
  async register(event:MouseEvent){
   const id=this.setId(),e=this.selected(),label=(e&&e.loadMode!=='bodyweight'?this.fmt(this.weight)+' '+this.s.settings().unit+' × ':'')+this.reps+(e?.loadMode==='bodyweight'?' rip.':'');
   const was=this.currentSet()?.completed===true;
   await this.complete(event);
   if(!this.immersive()||was||!this.s.data().sets.find(x=>x.id===id)?.completed)return;
-  clearTimeout(this.oToastTimer);this.oToast.set(label);this.oToastTimer=window.setTimeout(()=>this.oToast.set(''),4000);
+  this.showHint('Serie registrata',label);
  }
  undoToast(){this.oToast.set('');void this.undoLast();}
  repChoices(){const e=this.selected(),top=Math.max(15,(e?.repsMax??0)+5,(this.reps||0)+2);return Array.from({length:Math.min(40,top)},(_,i)=>i+1);}
@@ -368,6 +369,7 @@ private restWasRunning=false;
    const others=[...this.inputDrafts.keys()].filter(id=>id!==set.id);
    if(!(await Promise.all(others.map(id=>this.flushSet(id,true)))).every(Boolean))return;
    if(!await this.s.removeSet(set.id))return;
+   if(this.immersive()&&this.s.undoLabel())this.showHint('Serie eliminata','Serie '+set.number);
    this.inputDrafts.delete(set.id);this.draftsChanged();
    if(current){
     this.setId.set('');
