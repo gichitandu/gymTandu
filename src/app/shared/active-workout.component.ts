@@ -10,6 +10,7 @@ import { confirmationForContext } from '../services/confirmation';
 import { Component, computed, HostListener, inject, input, output, signal } from '@angular/core';
 import { epley } from '../services/statistics';
 import { UiSoundService } from '../services/ui-sound';
+import { alertRestEnd } from '../services/rest-alert';
 import { ThemeService } from '../services/theme';
 import { ImmersiveService } from '../services/immersive';
 import { FormsModule } from '@angular/forms';
@@ -84,7 +85,7 @@ export class ActiveWorkoutComponent {
  dialRatio(){const rows=this.comparison();const best=rows.length?Math.max(...rows.map(row=>this.s.weightInput(row.weight))):0;return best>0&&this.weight>0?Math.min(1,this.weight/best):0;}
 private restWasRunning=false;
  /** Suono a fine recupero: controllato a ogni tick dell'orologio, una sola volta per recupero. */
- private restCue(){const running=this.restEnd()>0&&!this.paused()&&this.remaining()>0;if(this.restWasRunning&&!running&&this.restEnd()>0&&!this.paused())this.sound?.play('rest');this.restWasRunning=running;}
+ private restCue(){const running=this.restEnd()>0&&!this.paused()&&this.remaining()>0;if(this.restWasRunning&&!running&&this.restEnd()>0&&!this.paused()){this.sound?.play('rest');alertRestEnd({title:'Recupero finito',body:`${this.selected()?.name||'Allenamento'} · pronto per la prossima serie`});}this.restWasRunning=running;}
  step=signal<WorkoutUiState['step']>('list');tab=signal<WorkoutUiState['tab']>('sets');exerciseId=signal('');setId=signal('');clock=signal(Date.now());restEnd=signal(0);paused=signal(false);pausedSeconds=signal(0);restTotal=signal(90);
  weight=0;reps=8;rpe:number|undefined;setNotes='';kind:'work'|'warmup'='work';rpes=[1,2,3,4,5,6,6.5,7,7.5,8,8.5,9,9.5,10];
  gymMode=signal(this.s.settings().gymMode!==false);
