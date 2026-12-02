@@ -413,3 +413,9 @@ body.orbita:not(#o) gt-shell .topbar .avatar{min-width:44px;width:44px;height:44
 body.orbita:not(#o) gt-shell .neon-segments>:is(a,button){min-height:44px}
 /* area di tocco di 44px per le celle del mese senza cambiarne il disegno */
 body.orbita .cal-day::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;transform:translate(-50%,-50%)}
+/* Catalogo: centinaia di righe con sfocatura sovrappongono troppi strati e su iPhone fanno ricaricare la pagina */
+body.orbita:not(#o) gt-shell main .catalog-exercise-card,
+body.orbita:not(#o) gt-shell main .catalog-exercise-card .favorite-button{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.orbita:not(#o) gt-shell main .catalog-more{display:flex;width:100%;margin:16px 0 8px}
+body.orbita:not(#o) gt-shell main .hx3-session{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.orbita:not(#o) gt-shell main .history-more{display:flex;width:100%;margin:16px 0 8px}

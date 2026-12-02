@@ -46,12 +46,13 @@ type CatalogEditorDraft = {
     <details class="catalog-filter-options"><summary><gt-icon name="settings"/><span>Altri filtri</span><gt-icon name="back"/></summary><div class="catalog-filter-fields"><label>Gruppo muscolare<select [ngModel]="group()" (ngModelChange)="group.set($event)"><option value="">Tutti i gruppi</option>@for(g of s.data().muscleGroups;track g.id){<option [value]="g.id">{{g.name}}</option>}</select></label>@if(s.canEditCatalog()){<label>Stato<select [ngModel]="active()" (ngModelChange)="active.set($event)"><option value="active">Attivi</option><option value="all">Tutti, anche disattivati</option><option value="inactive">Solo disattivati</option></select></label>}</div><gt-exercise-families [query]="query()" (choose)="query.set($event);group.set('')"/></details>
     <div class="catalog-count"><span role="status" aria-live="polite">{{filtered().length}} esercizi · {{s.sharedCatalog()?'Catalogo condiviso':'Il tuo catalogo'}}</span>@if(query()||group()||scope()!=='all'||active()!=='active'||animated()){<button type="button" class="ghost" (click)="query.set('');group.set('');scope.set('all');active.set('active');animated.set(false)">Azzera filtri</button>}</div>
     <div class="catalog-grid catalog-design-list">
-      @for(e of filtered();track e.id){
+      @for(e of visible();track e.id){
         <article class="card catalog-exercise-card catalog-design-row catalog-compact" [class.catalog-inactive]="!e.active">
           <div class="catalog-row-head"><a class="catalog-exercise-link" [routerLink]="['/esercizio',e.id]"><gt-exercise-thumb [exercise]="e"/><span class="catalog-row-copy"><h3>{{e.name}}</h3><small>{{e.equipment}}{{e.equipment?' · ':''}}{{s.muscle(e.muscleGroupId)}}</small>@if(!e.active||motionFrames(e)){<span class="catalog-row-tags">@if(motionFrames(e)){<span class="su-badge violet"><gt-icon name="play"/>Animato</span>}@if(!e.active){<span class="catalog-state">Disattivato</span>}</span>}</span></a>@if(s.canEditCatalog()){<button type="button" class="ghost catalog-edit" (click)="open(e)" [attr.aria-label]="'Modifica '+e.name"><gt-icon name="edit"/></button>}<button type="button" class="ghost favorite-button" [class.favorite-on]="s.isFavorite(e.id)" [attr.aria-pressed]="s.isFavorite(e.id)" [attr.aria-label]="(s.isFavorite(e.id)?'Rimuovi dai preferiti: ':'Aggiungi ai preferiti: ')+e.name" (click)="s.toggleFavorite(e.id)" [disabled]="s.busy()">{{s.isFavorite(e.id)?'★':'☆'}}</button></div>
         </article>
       }@empty{<div class="card empty catalog-empty"><gt-icon name="search"/><h3>Nessun esercizio trovato</h3><p>{{scope()==='favorites'?'Tocca la stella accanto agli esercizi per ritrovarli qui.':scope()==='recent'?'Qui compariranno gli esercizi delle tue sessioni.':'Prova un altro nome, attrezzo o gruppo muscolare.'}}</p>@if(query()||group()){<button type="button" class="ghost" (click)="query.set('');group.set('')">Rimuovi ricerca e filtri</button>}</div>}
     </div>
+    @if(remaining()){<button type="button" class="ghost catalog-more" (click)="showMore()">{{moreLabel()}}</button>}
     @if(s.canEditCatalog()){<details class="card catalog-group-management"><summary><gt-icon name="settings"/><span>Gestisci gruppi muscolari</span><gt-icon name="back"/></summary><div class="actions">@for(g of s.data().muscleGroups;track g.id){<button type="button" class="ghost" (click)="renameGroup(g.id,g.name)">{{g.name}}<gt-icon name="edit"/></button>}<button type="button" (click)="newGroup()"><gt-icon name="plus"/>Aggiungi gruppo</button></div></details>}
     </div>
     @if (editing() && s.canEditCatalog()) {
@@ -264,6 +265,12 @@ export class CatalogComponent {
   private clearStoredDraft(){void this.draftSession?.clear().catch(()=>{/* Pending cleanup is retried by the draft service before exit. */});}
   private editorSaved(){this.editorRequest++;this.imageRequest++;this.imageLoading.set(false);this.pendingImage=undefined;this.editing.set(false);this.groupEditing.set(false);this.draftNotice.set('');this.clearStoredDraft();}
   ngOnDestroy(){clearTimeout(this.restoreTimer);void this.draftSession?.destroy();this.destroyed=true;this.editorRequest++;this.imageRequest++;this.draftSubscription?.unsubscribe();}
+  /** La lista mostra 40 esercizi alla volta: 250 righe insieme pesano troppo sul telefono. */
+  private static readonly PAGE = 40;
+  private paging = signal({ key: '', count: CatalogComponent.PAGE });
+  private filterKey = computed(() => [this.query(), this.group(), this.scope(), this.animated(), this.active()].join('|'));
+  shownCount = computed(() => this.paging().key === this.filterKey() ? this.paging().count : CatalogComponent.PAGE);
+  showMore() { this.paging.set({ key: this.filterKey(), count: this.shownCount() + CatalogComponent.PAGE }); }
   filtered = computed(() =>
     this.s
       .data()
@@ -277,6 +284,9 @@ export class CatalogComponent {
       )
       .sort((a, b) => this.scope()==='recent'?this.s.recentExerciseIds().indexOf(a.id)-this.s.recentExerciseIds().indexOf(b.id):this.s.muscle(a.muscleGroupId).localeCompare(this.s.muscle(b.muscleGroupId)) || a.name.localeCompare(b.name)),
   );
+  visible = computed(() => this.filtered().slice(0, this.shownCount()));
+  remaining = computed(() => Math.max(0, this.filtered().length - this.shownCount()));
+  moreLabel() { return 'Mostra altri ' + Math.min(CatalogComponent.PAGE, this.remaining()) + ' · ne restano ' + this.remaining(); }
   modeLabel(m: LoadMode) {
     return {
       external: "Carico esterno",

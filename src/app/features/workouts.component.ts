@@ -97,6 +97,7 @@ import { ExerciseFilterComponent } from "../shared/exercise-filter.component";
           </div>
         }
       </div>
+      @if(remaining()){<button type="button" class="ghost history-more" (click)="showMore()">{{moreLabel()}}</button>}
     }`,
 })
 export class WorkoutsComponent {
@@ -148,7 +149,15 @@ export class WorkoutsComponent {
   /* Storico v3: valori solo di presentazione. */
   activeFilters(){return [this.plan(),this.day(),this.exercise(),this.from(),this.to()].filter(Boolean).length;}
   overview=computed(()=>{const list=this.filtered();return {sets:list.reduce((n,w)=>n+this.setCount(w.id),0),volume:list.reduce((n,w)=>n+this.s.volume(w.id),0)};});
-  groups=computed(()=>{const out:{key:string;label:string;items:ReturnType<WorkoutsComponent['filtered']>}[]=[];for(const w of this.filtered()){const key=w.date.slice(0,7);let group=out.find(g=>g.key===key);if(!group){group={key,label:this.monthLabel(key),items:[]};out.push(group);}group.items.push(w);}return out;});
+  /** 30 allenamenti alla volta: centinaia di righe insieme pesano troppo sul telefono. */
+  private static readonly PAGE=30;
+  private paging=signal({key:'',count:WorkoutsComponent.PAGE});
+  private filterKey=computed(()=>[this.plan(),this.day(),this.exercise(),this.from(),this.to()].join('|'));
+  shownCount=computed(()=>this.paging().key===this.filterKey()?this.paging().count:WorkoutsComponent.PAGE);
+  showMore(){this.paging.set({key:this.filterKey(),count:this.shownCount()+WorkoutsComponent.PAGE});}
+  remaining=computed(()=>Math.max(0,this.filtered().length-this.shownCount()));
+  moreLabel(){return 'Mostra altri '+Math.min(WorkoutsComponent.PAGE,this.remaining())+' · ne restano '+this.remaining();}
+  groups=computed(()=>{const out:{key:string;label:string;items:ReturnType<WorkoutsComponent['filtered']>}[]=[];for(const w of this.filtered().slice(0,this.shownCount())){const key=w.date.slice(0,7);let group=out.find(g=>g.key===key);if(!group){group={key,label:this.monthLabel(key),items:[]};out.push(group);}group.items.push(w);}return out;});
   monthLabel(key:string){const [y,m]=key.split('-').map(Number);try{const text=new Date(y,(m||1)-1,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});return text.charAt(0).toUpperCase()+text.slice(1);}catch{return key;}}
   weekday(date:string){try{return new Date(date+'T12:00:00').toLocaleDateString('it-IT',{weekday:'short'}).replace('.','').toUpperCase();}catch{return '';}}
   longDate(date:string){try{return new Date(date+'T12:00:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}catch{return date;}}
