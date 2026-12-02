@@ -431,3 +431,17 @@ body.orbita:not(#o) .modal .modal-head button{min-width:44px;min-height:44px}
  body.orbita:not(#o) .modal-backdrop{align-items:flex-end;padding:0}
  body.orbita:not(#o) .modal{border-radius:28px 28px 0 0;max-height:92dvh;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
 }
+/* Bersagli di tocco di 44px nella registrazione, nei link a titolo e nei collegamenti nel testo */
+body.orbita:not(#o) gt-active-workout :is(.rec3-set,.rec3-rpe-track>button){min-width:44px}
+body.orbita:not(#o) gt-active-workout :is(.rec3-kicker,.rec3-rest-chip,.o-otherreps>summary){min-height:44px;display:inline-flex;align-items:center}
+body.orbita:not(#o) gt-shell main :is(.su-sec>a,.o-lvl){min-height:44px;display:inline-flex;align-items:center}
+body.orbita:not(#o) gt-shell main p a{display:inline-block;padding-block:14px;margin-block:-14px}
+body.orbita:not(#o) gt-shell .topbar .avatar{font-size:12px}
+body.orbita:not(#o) gt-shell .cal-heading h1 em{font-size:12px!important}
+body.orbita:not(#o) gt-active-workout .exercise-comparison :is(th,td){font-size:12px}
+/* Schermi stretti: la scritta dello sforzo sta sopra i cinque tasti da 44px invece di sovrapporsi */
+@media(max-width:380px){
+ body.orbita:not(#o) gt-active-workout .rec3-rpe{flex-wrap:wrap;gap:8px}
+ body.orbita:not(#o) gt-active-workout .rec3-rpe>.rec3-field-head{flex:1 0 100%;width:100%}
+ body.orbita:not(#o) gt-active-workout .rec3-rpe-track{flex:1 1 100%;justify-content:space-between}
+}

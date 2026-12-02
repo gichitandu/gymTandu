@@ -179,7 +179,7 @@ export class HomeImmersiveComponent {
  <path class="pfront" fill="none" stroke="url(#o-pf)" stroke-width="12"/>
  <path d="${ell(0.18, Math.PI * 0.48)}" fill="none" stroke="#fff" stroke-opacity="${light ? .9 : .35}" stroke-width="1.2" transform="translate(0 -5)"/>
  <circle cx="${tt(start)[0]}" cy="${tt(start)[1]}" r="6" fill="${light ? ACC : HI}"/>${nextNode}
- <circle class="glow" r="16" fill="url(#o-dg)"/><circle class="dot" r="4.5" fill="#fff"/><text class="lab" text-anchor="middle" fill="${TXT}" font-size="11" font-weight="700" letter-spacing=".06em" opacity="0">OGGI</text>`;
+ <circle class="glow" r="16" fill="url(#o-dg)"/><circle class="dot" r="4.5" fill="#fff"/><text class="lab" text-anchor="middle" fill="${TXT}" font-size="12" font-weight="700" letter-spacing=".06em" opacity="0">OGGI</text>`;
     const pb = back.querySelector('.pback')!, pf = front.querySelector('.pfront')!, dot = front.querySelector('.dot')!, glow = front.querySelector('.glow')!, lab = front.querySelector('.lab') as SVGTextElement, sat = back.querySelector('.sat')!;
     const paint = (p: number) => {
       const end = start + ring.frac * 2 * Math.PI * p;

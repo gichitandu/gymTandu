@@ -180,7 +180,7 @@ a:focus-visible,input:focus-visible{outline:2px solid var(--accent-text);outline
 .hx-simple .hx-head{align-items:center;margin:0 0 12px}
 .hx-simple .hx-head h2{font-size:17px;letter-spacing:-.4px}
 .hx-simple .hx-head small{font-size:12px;color:var(--muted)}
-.hx-simple .hx-link{min-height:32px;border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:700;color:var(--accent-text);cursor:pointer}
+.hx-simple .hx-link{min-height:44px;border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:700;color:var(--accent-text);cursor:pointer}
 .hx-weekrow{display:flex;align-items:center;gap:14px}
 .hx-ring{--progress:0%;position:relative;flex:none;display:grid;place-items:center;width:74px;height:74px;border-radius:50%;text-decoration:none;color:var(--text);background:conic-gradient(from 200deg,color-mix(in srgb,var(--accent) 80%,#fff),var(--hx-violet),color-mix(in srgb,var(--accent) 25%,#8ec5ff) var(--progress),color-mix(in srgb,var(--text) 9%,transparent) 0)}
 .hx-ring::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--card)}
