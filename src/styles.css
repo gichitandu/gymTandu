@@ -1928,3 +1928,10 @@ body.theme-ready.custom-light .favorite-button.favorite-on { color: var(--warnin
 
 /* Allenamento in gruppo: ingresso dalle schermate Schede ed Elenco. */
 .group-entry { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin: 0 0 14px; }
+/* Segnaposto di caricamento: righe neutre che pulsano piano; ferme con «Riduci movimento» */
+.skel{display:grid;gap:10px;margin-top:18px}
+.skel>i{display:block;height:16px;border-radius:8px;background:var(--o-ctl,color-mix(in srgb,var(--text) 9%,transparent));animation:skel-pulse 1.4s ease-in-out infinite}
+.skel>i:nth-child(2){width:78%}
+.skel>i:nth-child(3){width:52%}
+@keyframes skel-pulse{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.skel>i{animation:none}}
