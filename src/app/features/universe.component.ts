@@ -68,7 +68,7 @@ export function universeData(data: Parameters<typeof muscleWork>[0], today: stri
         @case('w'){
           @let w = u().workouts[sel()!.i];
           <p class="o-eyebrow">{{w.label}}</p><h2>{{w.title}}</h2>
-          <div class="u-kv o-num"><div><small>Durata</small><b>{{w.minutes ? w.minutes + ' min' : '—'}}</b></div><div><small>Volume</small><b>{{w.volume ? fmt(w.volume) + ' kg' : '—'}}</b></div><div><small>Serie</small><b>{{w.sets}}</b></div></div>
+          <div class="u-kv o-num"><div><small>Durata</small><b>{{w.minutes ? w.minutes + ' min' : '—'}}</b></div><div><small>Volume</small><b>{{w.volume ? s.formatVolume(w.volume) + ' ' + s.settings().unit : '—'}}</b></div><div><small>Serie</small><b>{{w.sets}}</b></div></div>
           <a class="o-link u-more" [routerLink]="['/riepilogo', w.id]"><div class="t"><small>Riepilogo</small><b>Apri la seduta</b></div><gt-icon class="o-chev" name="chevron-right"/></a>
         }
         @default{
@@ -121,7 +121,7 @@ export class UniverseComponent {
   private reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   fmt = (v: number) => formatNumber(v);
-  fmtT = (kg: number) => kg >= 1000 ? formatNumber(kg / 1000, 1) + ' t' : formatNumber(kg) + ' kg';
+  fmtT = (kg: number) => this.s.settings().unit === 'lb' ? this.s.formatVolume(kg) + ' lb' : kg >= 1000 ? formatNumber(kg / 1000, 1) + ' t' : formatNumber(kg) + ' kg';
   trend(m: UniverseMuscle) {
     if (!m.previous) return 'nuovo';
     const d = Math.round((m.sets - m.previous) / m.previous * 100);

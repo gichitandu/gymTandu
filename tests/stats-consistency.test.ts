@@ -83,3 +83,21 @@ describe('nuovo record', () => {
     expect(personalRecords(warmup)).toEqual([]);
   });
 });
+
+describe('livello atleta e unità', () => {
+  it('il dettaglio del prossimo traguardo di forza segue kg o lb', async () => {
+    const { computeProgression } = await import('../src/app/services/athlete-level');
+    const d = seed();
+    d.exercises = [{ id: 'bench', name: 'Panca piana', muscleGroupId: 'm', secondaryMuscleIds: [], description: '', active: true, loadMode: 'external' } as never];
+    d.profiles[0] = { ...(d.profiles[0] ?? {}), bodyWeight: 80 } as never;
+    d.workouts = [workout('w1', '2026-10-01'), workout('w2', '2026-10-08')];
+    d.workoutExercises = [row('r1', 'w1', undefined), row('r2', 'w2', undefined)].map((r) => ({ ...r, exerciseId: 'bench' }));
+    d.sets = [set('s1', 'r1', 60, 5), set('s2', 'r2', 62.5, 5)];
+    const kg = computeProgression(d, '2026-10-10', 'kg').milestones.find((m) => m.kind === 'lift' && !m.achieved);
+    const lb = computeProgression(d, '2026-10-10', 'lb').milestones.find((m) => m.kind === 'lift' && !m.achieved);
+    expect(kg?.detail).toMatch(/ kg$/);
+    expect(lb?.detail).toMatch(/ lb$/);
+    const num = (text?: string) => Number((text ?? '').match(/stimato ([\d.]+)/)?.[1]?.replace('.', ''));
+    expect(num(lb?.detail)).toBeGreaterThan(num(kg?.detail) * 2.1);
+  });
+});

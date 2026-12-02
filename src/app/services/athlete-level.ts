@@ -82,7 +82,7 @@ export function formatNumber(value: number, decimals = 0): string {
 export const levelFor = (points: number) => Math.floor(Math.sqrt(Math.max(0, points) / PROGRESSION_RULES.levelDivisor));
 export const pointsForLevel = (level: number) => Math.ceil(PROGRESSION_RULES.levelDivisor * level * level);
 
-export function computeProgression(data: DataSet, today = localDate()): Progression {
+export function computeProgression(data: DataSet, today = localDate(), unit: 'kg' | 'lb' = 'kg'): Progression {
   const goal = data.settings[0]?.goals?.workoutsPerWeek ?? 3;
   const workouts = data.workouts.filter((w) => w.status === 'completed' && w.date <= today).sort((a, b) => a.date.localeCompare(b.date) || a.startedAt.localeCompare(b.startedAt));
   // Costanza: settimane con l'obiettivo raggiunto e serie consecutiva più recente.
@@ -180,16 +180,17 @@ export function computeProgression(data: DataSet, today = localDate()): Progress
   return {
     points, parts, goalWeeks, streak, totalKg, records, bodyWeight, ratios, level, nextLevelPoints: pointsForLevel(level + 1),
     rank: `${rank.name} ${GRADES[grade]}`, rankIndex, grade, next, progress, recent: recent.slice(0, 6), lastWeeks,
-    ...milestonesFor({ workouts, perWeek, goal, today, streak, recordDates, bodyWeight, liftBest, liftDate }),
+    ...milestonesFor({ workouts, perWeek, goal, today, streak, recordDates, bodyWeight, liftBest, liftDate, unit }),
   };
 }
 
 /** Traguardi dallo storico: per ogni famiglia quelli raggiunti, con la data, e il prossimo con l'avanzamento. */
 function milestonesFor(input: {
   workouts: DataSet['workouts']; perWeek: Map<string, number>; goal: number; today: string; streak: number;
-  recordDates: string[]; bodyWeight?: number; liftBest: Record<keyof typeof LIFTS, number>; liftDate: Partial<Record<keyof typeof LIFTS, string>>;
+  recordDates: string[]; bodyWeight?: number; liftBest: Record<keyof typeof LIFTS, number>; liftDate: Partial<Record<keyof typeof LIFTS, string>>; unit: 'kg' | 'lb';
 }): { milestones: Milestone[]; milestonesTotal: number } {
-  const { workouts, perWeek, goal, today, streak, recordDates, bodyWeight, liftBest, liftDate } = input;
+  const { workouts, perWeek, goal, today, streak, recordDates, bodyWeight, liftBest, liftDate, unit } = input;
+  const factor = unit === 'lb' ? 2.2046226218 : 1;
   const done: Milestone[] = [], next: Milestone[] = [];
   const ladder = (kind: MilestoneKind, steps: readonly number[], value: number, dateAt: (step: number) => string | undefined, title: (step: number) => string, detail: (step: number) => string) => {
     for (const step of steps) {
@@ -225,7 +226,7 @@ function milestonesFor(input: {
       const target = goalLift.multiple * bodyWeight, value = liftBest[goalLift.lift];
       const id = `lift-${goalLift.lift}`;
       if (liftDate[goalLift.lift]) done.push({ id, kind: 'lift', title: goalLift.title, detail: '', achieved: true, date: liftDate[goalLift.lift], progress: 1 });
-      else if (value > 0) next.push({ id, kind: 'lift', title: goalLift.title, detail: `1RM stimato ${formatNumber(Math.round(value))} di ${formatNumber(Math.round(target))} kg`, achieved: false, progress: Math.min(0.99, value / target) });
+      else if (value > 0) next.push({ id, kind: 'lift', title: goalLift.title, detail: `1RM stimato ${formatNumber(Math.round(value * factor))} di ${formatNumber(Math.round(target * factor))} ${unit}`, achieved: false, progress: Math.min(0.99, value / target) });
     }
   }
   done.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));

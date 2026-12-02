@@ -52,7 +52,7 @@ export class HomeImmersiveComponent {
   private loops: number[] = [];
   private visible = true;
 
-  readonly progression = computed(() => computeProgression(this.s.data(), this.home().today));
+  readonly progression = computed(() => computeProgression(this.s.data(), this.home().today, this.s.settings().unit));
   readonly progressPct = computed(() => Math.round(this.progression().progress * 100));
 
   readonly greeting = computed(() => {
