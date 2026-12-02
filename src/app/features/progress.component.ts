@@ -24,7 +24,7 @@ import { muscleWork } from '../services/wellness';
 import { ActivatedRoute } from '@angular/router';
 @Component({
   standalone: true,
-  styleUrls: ["./feature-polish.css", "./progress-design.css", "./progress-reference.css", "./progress-redesign.css"],
+  styleUrls: ["./feature-polish.css", "./progress-design.css", "./progress-redesign.css"],
   imports: [AthleteLevelComponent,ProfileLinkComponent,...DESIGN_DIRECTIVES,
     FormsModule,
     DataChartComponent,
