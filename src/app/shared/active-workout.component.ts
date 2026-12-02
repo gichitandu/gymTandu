@@ -69,6 +69,8 @@ export class ActiveWorkoutComponent {
  private repsKey='';
  /** La fila delle ripetizioni si apre centrata sul valore della serie. */
  private centerReps(){const key=this.immersive()&&this.step()==='record'?this.setId():'';if(key===this.repsKey)return;this.repsKey=key;if(!key||typeof document==='undefined')return;setTimeout(()=>{const row=document.querySelector<HTMLElement>('gt-active-workout .o-reps'),on=row?.querySelector<HTMLElement>('.on');if(row&&on)row.scrollLeft=on.offsetLeft-(row.clientWidth-on.offsetWidth)/2;},60);}
+ /** Passi rapidi del peso nell'unità scelta: dischi piccoli da 0,5 kg o 1 lb, salto da 5. */
+ readonly quickSteps=computed(()=>this.s.settings().unit==='lb'?[-1,1,-5,5]:[-0.5,0.5,-5,5]);
  readonly oToast=signal('');readonly oToastTitle=signal('Serie registrata');private oToastTimer=0;
  private showHint(title:string,label:string){clearTimeout(this.oToastTimer);this.oToastTitle.set(title);this.oToast.set(label);this.oToastTimer=window.setTimeout(()=>this.oToast.set(''),4000);}
  async register(event:MouseEvent){
