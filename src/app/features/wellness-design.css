@@ -64,6 +64,7 @@
 :host .muscle-detail .card-head gt-icon{width:14px;height:14px}
 :host .muscle-detail .neon-stat-grid{gap:0;margin:15px 0}
 :host .muscle-detail .neon-stat-grid>div{background:transparent;border:0;border-radius:0;padding:6px 5px;gap:7px}
+:host .muscle-detail .neon-stat-grid span{min-width:0;white-space:normal;overflow-wrap:anywhere}
 :host .muscle-detail .neon-stat-grid>div+div{border-left:1px solid var(--line)}
 :host .muscle-detail .neon-stat-grid strong{font-size:21px}
 :host .muscle-detail .neon-stat-grid>div:last-child strong{font-size:12px;line-height:25px}
