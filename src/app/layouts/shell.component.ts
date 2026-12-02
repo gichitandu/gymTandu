@@ -1,3 +1,5 @@
+import { ThemeService } from '../services/theme';
+import { OrbitaLogoComponent } from '../shared/orbita-logo.component';
 import {BOTTOM_NAV_ITEMS, BottomNavigationComponent, NUTRITION_NAV_ITEM, navigationDesignId, navigationSection} from '../shared/bottom-navigation.component';
 import {DataStatusComponent} from '../shared/data-status.component';
 import {DesignPageDirective, DESIGN_DIRECTIVES} from '../design/design-directives';
@@ -22,12 +24,12 @@ import { AppsMarkComponent } from '../shared/profile-link.component';
   host: {class: "design-v2 photo-controls", "[class.reference-pages]":"referencePage()"},
   standalone: true,
   hostDirectives: [DesignPageDirective],
-  imports: [...DESIGN_DIRECTIVES,BottomNavigationComponent,DataStatusComponent,WorkoutClockComponent,RouterLink, RouterOutlet, IconComponent, AvatarComponent, ArchiveRecoveryComponent, AppSwitcherComponent, AppsMarkComponent],
+  imports: [OrbitaLogoComponent,...DESIGN_DIRECTIVES,BottomNavigationComponent,DataStatusComponent,WorkoutClockComponent,RouterLink, RouterOutlet, IconComponent, AvatarComponent, ArchiveRecoveryComponent, AppSwitcherComponent, AppsMarkComponent],
   styleUrls: ['./experience.css'],
   encapsulation: ViewEncapsulation.None,
   template: ` <gt-workout-clock/><aside class="sidebar">
       <a class="brand" routerLink="/"
-        ><img class="app-brand-mark" src="/brand/gt-header-mark.svg" alt="" width="36" height="36"/>Gym<span>Track</span></a
+        >@if(orbita()){<gt-orbita-logo class="app-brand-mark o-logo" aria-hidden="true"/>}@else{<img class="app-brand-mark" src="/brand/gt-header-mark.svg" alt="" width="36" height="36"/>}Gym<span>Track</span></a
       >
       <nav>
         @for (item of desktopNav(); track item.path) {
@@ -42,7 +44,7 @@ import { AppsMarkComponent } from '../shared/profile-link.component';
     </aside>
     <div class="app-main">
       @if(!router.url.startsWith('/sessione')){<header class="topbar">
-        <a class="mobile-brand brand" routerLink="/"><img class="app-brand-mark" src="/brand/gt-header-mark.svg" alt="" width="36" height="36"/>Gym<span>Track</span></a
+        <a class="mobile-brand brand" routerLink="/">@if(orbita()){<gt-orbita-logo class="app-brand-mark o-logo" aria-hidden="true"/>}@else{<img class="app-brand-mark" src="/brand/gt-header-mark.svg" alt="" width="36" height="36"/>}Gym<span>Track</span></a
         >        <div class="topbar-right"><gt-data-status class="header-data-status"/>
           @if(switcher.available()){<button type="button" class="su-iconbtn su-apps topbar-apps" (click)="switcher.open.set(true)" aria-haspopup="dialog" aria-label="Le tue app" title="Le tue app"><gt-apps-mark/></button>}<a class="avatar" routerLink="/profilo" aria-label="Apri profilo"><gt-avatar [photo]="s.profile().photo" [name]="s.profile().name" /></a>
         </div>
@@ -57,6 +59,8 @@ export class ShellComponent {
   private navigation=inject(MobileNavigationService);
   private launch=inject(HubLaunchService);
   readonly switcher=inject(AppSwitcherService);
+  private theme=inject(ThemeService);
+  readonly orbita=computed(()=>this.theme.config().style==='3d');
   constructor(){effect(()=>{if(!this.s.ready()||!this.navigation.resolved()||!this.launch.claimFirstOpen(this.s.archiveKey()))return;const w=this.s.draft();if(w&&canResumeAtHome(this.navigation.url(),this.navigation.resolved())&&this.resume.read(this.s.archiveKey(),w.id,this.s.data().workoutUi.find(x=>x.id===w.id),this.s.archiveRevision())){void this.router.navigateByUrl('/sessione');return;}
     // Super Admin: dopo l'accesso scelta tra GymTrack e GT Hub (o l'ultima app usata).
     const target=canResumeAtHome(this.navigation.url(),this.navigation.resolved())&&!w?this.launch.startTarget():null;if(target)void this.router.navigateByUrl(target);});effect(()=>{if(this.features?.ready()&&!this.features.nutritionEnabled()&&this.router.url.split('?')[0]==='/alimentazione')void this.router.navigateByUrl('/');});}

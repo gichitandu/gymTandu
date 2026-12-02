@@ -8,7 +8,7 @@
   </div>
   <h1 class="o-hello">{{greeting()}}</h1>
 
-  <a class="o-orbit" #orbit routerLink="/calendario" [attr.aria-label]="r.goal ? 'Settimana: ' + r.done + ' allenamenti su ' + r.goal + '. Apri il calendario' : 'Settimana: ' + r.done + ' allenamenti. Apri il calendario'">
+  <a class="o-orbit" #orbit routerLink="/calendario" [queryParams]="{view: 'week'}" [attr.aria-label]="r.goal ? 'Settimana: ' + r.done + ' allenamenti su ' + r.goal + '. Apri il calendario' : 'Settimana: ' + r.done + ' allenamenti. Apri il calendario'">
     <svg class="back" viewBox="0 0 390 250" aria-hidden="true"></svg>
     <div class="o-core o-num" aria-hidden="true"><b><span [gtCountUp]="r.done"></span>@if(r.goal){<em>/{{r.goal}}</em>}</b><small>{{r.done === 1 ? 'allenamento' : 'allenamenti'}} questa settimana</small></div>
     <svg class="front" viewBox="0 0 390 250" aria-hidden="true"></svg>

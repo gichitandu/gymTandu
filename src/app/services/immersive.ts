@@ -3,6 +3,7 @@ import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { ThemeService } from './theme';
 import { isHubUrl } from '../hub/hub-access';
 import type { OrbitaColors, OrbitaScene } from './orbita-scene';
+import { animateOrbitaLogo, orbitaLogoMarkup } from '../shared/orbita-draw';
 export type SceneIntensity = 'sobria' | 'standard' | 'piena';
 
 /** Preferenze dell'esperienza immersiva: legate al dispositivo, perché dipendono dalle sue prestazioni. */
@@ -248,10 +249,11 @@ export class ImmersiveService {
     const boot = document.createElement('div');
     boot.className = 'x3-boot';
     boot.setAttribute('role', 'status');
-    boot.innerHTML = '<div class="x3-boot-logo"><svg viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="48"/></svg><span>GT</span></div>'
+    boot.innerHTML = '<div class="x3-boot-logo"><div class="o-logo">' + orbitaLogoMarkup() + '</div></div>'
       + '<ol><li>Archivio sul dispositivo<em>pronto</em></li><li>Scena spaziale<em>caricata</em></li><li>GymTrack<em>attivo</em></li></ol>'
       + '<div class="x3-boot-bar"><i></i></div><p>Tocca per entrare</p>';
     document.body.append(boot);
+    animateOrbitaLogo(boot);
     let closed = false;
     const close = () => { if (closed) return; closed = true; boot.classList.add('off'); setTimeout(() => boot.remove(), 800); };
     boot.addEventListener('click', close);

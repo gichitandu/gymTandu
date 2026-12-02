@@ -3,7 +3,7 @@ import {AppFeaturesService} from '../services/app-features';
 import {DateFieldComponent} from '../shared/date-field.component';
 import {ExerciseThumbComponent} from '../shared/exercise-thumb.component';
 import {confirmationForContext} from '../services/confirmation';
-import {NgTemplateOutlet} from '@angular/common';
+import {Location,NgTemplateOutlet} from '@angular/common';
 import {Component,computed,effect,ElementRef,inject,signal} from '@angular/core';
 import {TodayService} from '../services/today';
 import {FormsModule} from '@angular/forms';
@@ -22,6 +22,7 @@ import {ThemeService} from '../services/theme';
 
 type AgendaFilter='all'|'planned'|'completed'|'partial'|'rest'|'other';
 type FormMode='create'|'edit'|'move'|'duplicate';
+const CALENDAR_VIEW_KEY='gymtrack-calendar-view';
 @Component({standalone:true,imports:[ProfileLinkComponent,DateFieldComponent,ExerciseThumbComponent,FormsModule,NgTemplateOutlet,RouterLink,A11yModule,IconComponent,StatusComponent],templateUrl:'./calendar.component.html',styleUrl:'./calendar.component.css'})
 export class CalendarComponent {
  private confirmation=confirmationForContext();
@@ -199,7 +200,10 @@ export class CalendarComponent {
   this.constellation.set(lines);
  }
  constructor(){
-  const query=inject(ActivatedRoute).snapshot.queryParamMap,date=query.get('date');if(date)this.choose(date);if(query.get('view')==='month'||(!query.get('view')&&this.orbita()))this.view.set('month');
+  const query=inject(ActivatedRoute).snapshot.queryParamMap,date=query.get('date');if(date)this.choose(date);const requested=query.get('view');let remembered:string|null=null;try{remembered=this.orbita()?sessionStorage.getItem(CALENDAR_VIEW_KEY):null;}catch{}
+  // Stile 3D: senza una vista richiesta si riapre l'ultima scelta in questa sessione, altrimenti il mese.
+  const initial=requested==='week'||requested==='month'?requested:remembered==='week'||remembered==='month'?remembered:this.orbita()?'month':'';
+  if(initial)this.view.set(initial as CalendarView);
   // Un solo modo per programmare: altre pagine aprono qui il pannello «Aggiungi» (es. riposo).
   // «Sposta» dalla Home: apre direttamente lo spostamento della seduta programmata.
   const move=query.get('move');if(move&&date)queueMicrotask(()=>{this.selectedItemId.set('event:'+move);if(this.selectedItem()?.id==='event:'+move)this.quickMove();});
@@ -207,8 +211,12 @@ export class CalendarComponent {
   if(this.todayClock)effect(()=>{const today=this.today,previous=this.lastToday;this.lastToday=today;if(today!==previous&&this.followsToday&&!this.modal())this.choose(today);});
  }
  ngOnInit(){this.timer=setInterval(()=>this.clock.set(Date.now()),1000);}
- private constelKey='';
+ private constelKey='';private syncedView='';private urlLocation=inject(Location,{optional:true});
  ngAfterViewChecked(){
+  {const v=this.view();if((v==='week'||v==='month')&&v!==this.syncedView){this.syncedView=v;
+   if(this.orbita()&&typeof sessionStorage!=='undefined')try{sessionStorage.setItem(CALENDAR_VIEW_KEY,v);}catch{}
+   // l'indirizzo segue la vista: tornando indietro (es. da Elenco) si ritrova quella scelta, senza nuove voci nella cronologia
+   if(this.urlLocation&&this.router.url.split('?')[0]==='/calendario'){const tree=this.router.parseUrl(this.router.url);if(tree.queryParams['view']!==v){tree.queryParams={...tree.queryParams,view:v};this.urlLocation.replaceState(this.router.serializeUrl(tree));}}}}
   if(this.orbita()){const key=this.view()+this.selected().slice(0,7)+this.monthCells().map(c=>c.state).join('')+this.dayVolumes().size;if(key!==this.constelKey){this.constelKey=key;setTimeout(()=>this.drawConstellation(),80);}}
   const key=this.view()+this.selected();if(!this.host||key===this.scrollKey)return;this.scrollKey=key;
   if(this.frame!==undefined)cancelAnimationFrame(this.frame);

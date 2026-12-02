@@ -28,10 +28,10 @@ body.orbita{
 /* Bianco e oro: si impone sopra le variabili in linea della palette chiara */
 body.orbita.light{
  --bg:#F6F4EF!important;--card:#FFFFFF!important;--raised:#FFFFFF!important;--text:#121110!important;--muted:#6B665D!important;
- --accent:#B08A3E!important;--accent-text:#806024!important;--blue:#806024!important;--accent-ink:#FFFCF4!important;
+ --accent:#B08A3E!important;--accent-text:#806024!important;--blue:#806024!important;--accent-ink:#1C170E!important;
  --accent-soft:color-mix(in srgb,#B08A3E 12%,#fff)!important;--line:rgba(18,17,16,.12)!important;
  --theme-button-start:#E8D29C!important;--theme-button-end:#8C6A28!important;--nav-bg:#FFFFFF!important;
- --o-acc-hi:#E8D29C;--o-acc-lo:#8C6A28;--o-acc-text:#806024;--o-ink:#FFFCF4;--o-pos:#2F7A55;--o-warn:#A86A12;
+ --o-acc-hi:#E8D29C;--o-acc-lo:#8C6A28;--o-acc-text:#806024;--o-ink:#1C170E;--o-pos:#2F7A55;--o-warn:#A86A12;
  --o-slab:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.80));
  --o-slab-sh:0 1px 0 #fff inset,0 0 0 1px rgba(60,46,20,.08),10px 30px 60px -34px rgba(70,52,20,.45);
  --o-rim:#fff;--o-line:rgba(18,17,16,.08);
@@ -105,6 +105,7 @@ body.orbita:not(#o) gt-shell :is(.su-chip,.o-chip){
  background:var(--o-ctl)!important;box-shadow:var(--o-ctl-sh)!important;color:var(--o-text)!important;
 }
 body.orbita:not(#o) gt-shell :is(.su-chip,.o-chip):is(.on,.active,.selected,[aria-pressed=true],[aria-selected=true]){color:var(--o-ink)!important;background:var(--o-text)!important;box-shadow:none!important}
+body.orbita.light:not(#o) gt-shell :is(.su-chip,.o-chip):is(.on,.active,.selected,[aria-pressed=true],[aria-selected=true]){color:#FFFCF4!important}
 /* controllo segmentato */
 body.orbita:not(#o) gt-shell .su-seg{
  padding:4px;border-radius:999px;border:0;background:var(--o-ctl-down)!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.25)!important;
@@ -315,3 +316,66 @@ body.orbita:not(#o) gt-shell main .pl-active .su-bar i{background:linear-gradien
 body.orbita:not(#o) gt-shell main .pl-active .su-badge{color:var(--o-acc-text)!important;border-color:color-mix(in srgb,var(--o-acc) 40%,transparent)!important}
 body.orbita gt-shell .o-coachlink{margin-top:12px}
 body.orbita gt-shell .o-coachlink>gt-icon:first-child{color:var(--o-acc-text);width:20px;height:20px;flex:none}
+
+/* ---------- 16. Logo GT: un pianeta vero, luce radente, anelli, luna e riflesso del sole ---------- */
+.o-logo{--lg-base:color-mix(in srgb,var(--o-acc) 32%,#26313F);--lg-t1:color-mix(in srgb,var(--o-acc) 70%,#fff);--lg-t2:#E9B98A;
+ --lg-ring:color-mix(in srgb,var(--o-acc) 20%,#D3D9E0);--lg-ring-hi:#FFFFFF;--lg-atmo:var(--o-acc-hi);--lg-moon:#C9CDD3;--lg-ink:#F6F3EC;--lg-dust:color-mix(in srgb,var(--o-acc-hi) 55%,#fff);
+ display:block;position:relative;flex:none;overflow:visible;perspective:220px}
+body.light .o-logo{--lg-base:#B48F55;--lg-t1:#F2DDB0;--lg-t2:#7E5A2A;--lg-ring:#8A6A33;--lg-ring-hi:#E8D29C;--lg-atmo:#FFF1CF;--lg-moon:#E8DEC6;--lg-ink:#FFFDF7;--lg-dust:#9A7637}
+.o-logo svg{display:block;overflow:visible}
+.o-logo>:is(svg,canvas){position:absolute;inset:0;width:100%;height:100%;transform:rotateX(var(--lg-rx,0deg)) rotateY(var(--lg-ry,0deg));transition:transform .5s var(--o-out)}
+.o-logo:hover>:is(svg,canvas),.o-logo:active>:is(svg,canvas){transition-duration:.12s}
+.o-logo>canvas{animation:o-lg-rise 1.4s var(--o-out) backwards}
+@keyframes o-lg-rise{from{opacity:0;filter:brightness(.2)}}
+body.orbita gt-shell .o-logo.app-brand-mark{width:42px;height:42px;margin-right:6px;border-radius:0;box-shadow:none;filter:none;touch-action:manipulation}
+body.orbita gt-shell .mobile-brand .o-logo.app-brand-mark{width:38px;height:38px;margin-right:4px}
+body.orbita gt-shell .sidebar .brand .o-logo.app-brand-mark{width:52px;height:52px}
+.o-logo .o-body{fill:var(--lg-base)}
+.o-logo .o-limb{fill:none;stroke:#000;stroke-opacity:.35;stroke-width:.6}
+body.light .o-logo .o-limb{stroke-opacity:.18}
+.o-logo .o-ring{fill:none}
+.o-logo .o-ring-glow{fill:none;stroke:var(--lg-atmo);stroke-width:7;stroke-opacity:.1}
+body.light .o-logo .o-ring-glow{stroke:#E8D29C;stroke-opacity:.35}
+/* scia di particelle degli anelli: luminose, ruotano a velocità diverse */
+.o-logo .o-dust{fill:var(--lg-dust);transform-origin:0 0;animation:o-lg-dust 18s linear infinite}
+.o-logo .o-dust0{animation-duration:11s}.o-logo .o-dust1{animation-duration:16s}.o-logo .o-dust2{animation-duration:26s}
+.o-logo .o-grain{fill:#fff}
+body.light .o-logo .o-grain{fill:var(--lg-ring-hi)}
+@keyframes o-lg-dust{to{transform:rotate(360deg)}}
+.o-logo .o-letters{stroke:var(--lg-ink);filter:drop-shadow(0 .7px .5px rgba(0,0,0,.55))}
+.o-logo .o-surface{transform:rotate(-17deg);transform-origin:32px 32px;transform-box:view-box;animation:o-lg-spin 48s linear infinite}
+@keyframes o-lg-spin{to{transform:rotate(-17deg) translateX(-42px)}}
+.o-logo .o-glint{fill:none;stroke:#fff;stroke-opacity:.6;stroke-width:1.4;stroke-linecap:round;stroke-dasharray:5 95;animation:o-lg-glint 7s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes o-lg-glint{0%{stroke-dashoffset:60;opacity:0}20%{opacity:1}55%{opacity:1}75%,100%{stroke-dashoffset:5;opacity:0}}
+/* atmosfera che diffonde la luce e respira */
+.o-logo .o-scatter,.o-logo .o-atmo{animation:o-lg-air 6s ease-in-out infinite}
+@keyframes o-lg-air{50%{opacity:.55}}
+/* riflesso del sole che sboccia sul bordo illuminato, ogni tanto e a ogni tocco */
+.o-logo .o-flare{opacity:0;transform-box:fill-box;transform-origin:center;animation:o-lg-flare 11s ease-in-out 2.4s infinite}
+.o-logo.o-tap .o-flare{animation:o-lg-tap .9s ease-out}
+@keyframes o-lg-flare{0%,82%,100%{opacity:0;transform:scale(.3) rotate(0deg)}88%{opacity:.95;transform:scale(1) rotate(25deg)}94%{opacity:.35;transform:scale(.8) rotate(40deg)}}
+@keyframes o-lg-tap{0%{opacity:0;transform:scale(.3)}30%{opacity:1;transform:scale(1.15) rotate(20deg)}100%{opacity:0;transform:scale(.6) rotate(45deg)}}
+/* ingresso: l'anello si disegna e il pianeta si accende come all'alba */
+.o-logo .o-rings .o-ring{stroke-dasharray:100;animation:o-lg-ring 1.4s var(--o-out) backwards .15s}
+@keyframes o-lg-ring{from{stroke-dasharray:0 100}}
+.o-logo .o-shade{transform-box:view-box;transform-origin:32px 32px;animation:o-lg-dawn 1.6s var(--o-out) backwards}
+@keyframes o-lg-dawn{from{transform:rotate(150deg)}}
+.o-logo{transition:transform .38s var(--o-spring)}
+a:active .o-logo{transform:scale(.94)}
+@media (prefers-reduced-motion:reduce){.o-logo *{animation:none!important;transition:none!important}.o-logo .o-glint,.o-logo .o-flare{opacity:0}}
+body.immersive-focus .o-logo *{animation-play-state:paused}
+/* avvio: logo grande al posto del cerchio che si disegna */
+body.orbita .x3-boot-logo{width:132px;height:132px}
+body.orbita .x3-boot-logo .o-logo{position:absolute;inset:0;width:100%;height:100%;animation:o-lg-in 1.2s cubic-bezier(.16,1,.3,1) backwards}
+@keyframes o-lg-in{from{transform:translateY(10px) scale(.92);opacity:0;filter:brightness(.2)}}
+/* pillola del muscolo selezionato nel catalogo: come le altre pillole attive */
+body.orbita:not(#o) gt-shell .catalog-muscle-tabs button.selected{background:var(--o-text)!important;color:var(--o-ink)!important;box-shadow:none!important}
+body.orbita.light:not(#o) gt-shell .catalog-muscle-tabs button.selected{color:#FFFCF4!important}
+/* data della seduta più recente nell'Elenco: stessa gemma dei bottoni principali, testo sempre leggibile */
+body.orbita:not(#o) gt-shell .hx3-list .hx3-session:first-of-type .hx3-date{background:linear-gradient(180deg,var(--o-acc-hi),var(--o-acc) 50%,var(--o-acc-lo))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 18px -8px var(--o-glow)!important}
+body.orbita:not(#o) gt-shell .hx3-list .hx3-session:first-of-type .hx3-date :is(strong,small){color:var(--o-ink)!important}
+body.orbita:not(.light):not(#o) gt-shell main a.button.ghost{color:var(--o-acc-text)!important}
+/* testo bianco fisso su colore d'accento: illeggibile con gli accenti chiari (es. azzurro). Nel 3D il testo segue l'accento */
+body.orbita:not(#o) .dialog-primary{color:var(--o-ink)!important;border-color:transparent!important;border-radius:999px!important;background:linear-gradient(180deg,var(--o-acc-hi) 0%,var(--o-acc) 46%,var(--o-acc-lo) 100%)!important;box-shadow:var(--o-pri-sh)!important}
+body.orbita:not(#o) .mp-chip.on{color:var(--o-ink)!important;background:linear-gradient(180deg,var(--o-acc-hi),var(--o-acc) 50%,var(--o-acc-lo))!important;border-color:transparent!important}
+body.orbita.light:not(#o) gt-shell :is(button.primary,.su-btn.su-primary):disabled{color:rgba(28,23,14,.5)!important}
