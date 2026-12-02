@@ -119,7 +119,7 @@ import { IconComponent } from "./icon.component";
         line-height: 1.4;
       }
       .progression-summary small {
-        font-size: 10px;
+        font-size: 12px;
         color: var(--muted);
         grid-column: 2;
         line-height: 1.4;
@@ -127,7 +127,7 @@ import { IconComponent } from "./icon.component";
       .progression-summary gt-icon {
         width: 18px;
         height: 18px;
-        color: #6bb4ff;
+        color: var(--accent-text, #6bb4ff);
         grid-row: 1/3;
       }
       .progression-summary > gt-icon {

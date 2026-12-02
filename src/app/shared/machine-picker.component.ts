@@ -23,11 +23,11 @@ import {machineKey} from '../services/training-flow';
 .mp-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 .mp-hint{font-size:12px;color:var(--muted)}
 .mp-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.mp-chip{min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mp-chip.on{background:var(--accent,#2f6df6);border-color:var(--accent,#2f6df6);color:#fff;font-weight:600}
+.mp-chip{min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mp-chip.on{background:var(--accent,#2f6df6);border-color:var(--accent,#2f6df6);color:var(--accent-ink,#fff);font-weight:600}
 .mp-add,.mp-clear{color:var(--muted)}
 .mp-new-box{display:flex;gap:6px;flex-wrap:wrap;align-items:center;width:100%}
-.mp-input{flex:1 1 160px;min-height:36px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:16px}
+.mp-input{flex:1 1 160px;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:16px}
 .mp-others{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .mp-others button{width:100%;text-align:left;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;padding:6px 10px;border-radius:10px;border:1px dashed var(--line);background:transparent;color:inherit;font:inherit;font-size:12px}
 .mp-others span{color:var(--muted)}

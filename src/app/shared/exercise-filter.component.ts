@@ -34,7 +34,7 @@ import { ExerciseThumbComponent } from './exercise-thumb.component';
     label{min-width:0!important;margin:0;color:inherit;font-size:inherit;font-weight:inherit;line-height:1.4}.search-label{grid-column:1/-1}
     .exercise-label{grid-column:1}input,select{width:100%;min-width:0}
     gt-exercise-thumb{grid-column:2;align-self:end;--thumb-width:58px;--thumb-height:43px}
-    .filter-result{grid-column:1/-1;color:var(--muted);font-size:11px;line-height:1.4}
+    .filter-result{grid-column:1/-1;color:var(--muted);font-size:12px;line-height:1.4}
   `],
 })
 export class ExerciseFilterComponent {
