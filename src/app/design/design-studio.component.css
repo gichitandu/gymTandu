@@ -62,7 +62,7 @@
 }
 .studio .studio-eyebrow {
   color: var(--studio-accent);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   margin-bottom: 4px;
 }
@@ -81,7 +81,7 @@
   align-items: center;
   gap: 8px;
   white-space: nowrap;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 750;
   color: #68e8ff;
   border: 1px solid #00d9ff70;
@@ -218,7 +218,7 @@
   flex: none;
 }
 .studio-panel-title p {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--studio-muted);
   margin-top: 3px;
 }
@@ -315,7 +315,7 @@
   font-weight: 550;
 }
 .studio-control small {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 400;
   color: var(--studio-muted);
   margin-top: 3px;
@@ -334,7 +334,7 @@
 }
 .studio .studio-hint {
   color: var(--studio-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.7;
   margin: 15px 0;
 }
@@ -348,14 +348,14 @@
 .studio-property-tabs button {
   flex: 1;
   min-width: 0;
-  font-size: 11px;
+  font-size: 12px;
   padding: 8px 6px;
 }
 .studio-identity {
   display: block;
   overflow-wrap: anywhere;
   color: #7bcede;
-  font-size: 10px;
+  font-size: 12px;
   padding: 12px 0;
 }
 .studio-property-tabs {
@@ -381,7 +381,7 @@
 }
 .studio label small {
   color: var(--studio-muted);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 400;
 }
 .studio-color-field > div {
@@ -395,14 +395,15 @@
   text-transform: uppercase;
 }
 .studio .studio-reset-property {
-  width: 38px;
-  min-width: 38px;
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 7px;
   font-size: 17px;
 }
 .studio .studio-inherit {
-  font-size: 10px;
-  min-height: 32px;
+  font-size: 12px;
+  min-height: 44px;
   background: transparent;
   padding: 3px 7px;
   margin: -4px 0 12px;
@@ -418,7 +419,7 @@
   gap: 5px;
 }
 .studio-number-field > div > span {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--studio-muted);
 }
 .studio-number-field input[type="number"] {
@@ -452,7 +453,7 @@
   color: #6e8da1;
 }
 .studio-locked small {
-  font-size: 10px;
+  font-size: 12px;
 }
 .studio-full {
   width: 100%;
@@ -483,13 +484,13 @@
 }
 .studio-preview-title small {
   color: #64f8be;
-  font-size: 10px;
+  font-size: 12px;
   border: 1px solid #64f8be40;
   border-radius: 999px;
   padding: 3px 8px;
 }
 .studio-preview-page {
-  font-size: 11px !important;
+  font-size: 12px !important;
   margin-bottom: 18px !important;
 }
 .studio-message {
@@ -511,7 +512,7 @@
   margin-left: 10px;
 }
 .studio-contrast {
-  font-size: 11px !important;
+  font-size: 12px !important;
   line-height: 1.7;
   color: #f4d49a !important;
   padding: 10px;
@@ -556,7 +557,7 @@
   border: 1px solid #ffffff40;
 }
 .studio-palette strong {
-  font-size: 11px;
+  font-size: 12px;
   padding: 0 5px 4px;
 }
 .studio-palette gt-icon {
@@ -603,7 +604,7 @@
 }
 .studio-saved-preset small {
   color: var(--studio-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .studio-import {
   position: relative;
@@ -631,31 +632,31 @@
 }
 .studio-history-row p,
 .studio-history-row small {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--studio-muted);
   margin-top: 6px;
 }
 .studio-history-row details {
   margin-top: 12px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .studio-history-row summary {
   cursor: pointer;
-  min-height: 32px;
+  min-height: 44px;
   color: #9be9ff;
 }
 .studio-history-row code {
-  font-size: 10px;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 .studio-pill {
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 500;
   margin-left: 8px;
   color: #64f8be;
 }
 .studio-history-row > button {
-  font-size: 10px;
+  font-size: 12px;
   max-width: 145px;
 }
 @media (min-width: 1500px) {
@@ -702,7 +703,7 @@
     height: 20px;
   }
   .studio-heading .studio-eyebrow {
-    font-size: 8px;
+    font-size: 12px;
   }
   .studio-workspace {
     grid-template-columns: 1fr;
@@ -727,7 +728,7 @@
   }
   .studio-actions button {
     flex: 1;
-    font-size: 11px;
+    font-size: 12px;
     padding: 8px;
   }
   .studio-tabs {
@@ -735,7 +736,7 @@
   }
   .studio-tabs button {
     flex: 1;
-    font-size: 10px;
+    font-size: 12px;
     padding: 8px 5px;
   }
   .studio-tabs gt-icon {
