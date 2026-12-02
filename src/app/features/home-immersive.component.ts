@@ -1,3 +1,4 @@
+import { safeRadius } from '../shared/canvas-safe';
 import { Component, DestroyRef, ElementRef, Injector, NgZone, afterNextRender, computed, effect, inject, input, untracked, viewChild, viewChildren } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../shared/icon.component';
@@ -238,7 +239,7 @@ export class HomeImmersiveComponent {
             g.beginPath(); g.moveTo(cx - R, lvl); for (let x = 0; x <= 2 * R; x += 2) g.lineTo(cx - R + x, lvl + Math.sin(x / 5 + k * 2.4) * 1.4); g.lineTo(cx + R, cy + R); g.lineTo(cx - R, cy + R); g.closePath();
             const lg = g.createLinearGradient(0, lvl, 0, cy + R); lg.addColorStop(0, c.HI); lg.addColorStop(1, c.ACC); g.fillStyle = lg; g.fill(); g.restore();
             g.strokeStyle = light ? `rgba(${A},.6)` : 'rgba(255,255,255,.3)'; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke();
-            g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.6; g.beginPath(); g.arc(cx, cy, R - 4, 3.6, 4.4); g.stroke();
+            g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.6; g.beginPath(); g.arc(cx, cy, safeRadius(R - 4), 3.6, 4.4); g.stroke();
           }
           if (t === 'plate') {
             g.save(); g.translate(cx, cy + 4); g.scale(1, .42);

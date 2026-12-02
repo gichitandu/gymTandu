@@ -1,3 +1,4 @@
+import { safeRadius } from '../shared/canvas-safe';
 /**
  * Scena «Orbita» dello stile 3D: porting del prototipo approvato su canvas 2D.
  * Sfondo (galassia a spirale, Via Lattea, stelle su tre profondità, polvere, stella cadente, grana)
@@ -220,7 +221,7 @@ export function createOrbitaScene(sky: HTMLCanvasElement, fx: HTMLCanvasElement,
         const Ls = streak * s.z, dx = vx || 0, dy = (vy || 0) + scrollV * 2, m = Math.hypot(dx, dy) || 1;
         sx.strokeStyle = `rgba(${col},${a})`; sx.lineWidth = s.s; sx.beginPath(); sx.moveTo(x, y); sx.lineTo(x + dx / m * Ls, y + dy / m * Ls); sx.stroke(); continue;
       }
-      sx.fillStyle = `rgba(${col},${light ? a * .7 : a})`; sx.beginPath(); sx.arc(x, y, s.s * (1 + s.fl * .8), 0, 7); sx.fill();
+      sx.fillStyle = `rgba(${col},${light ? a * .7 : a})`; sx.beginPath(); sx.arc(x, y, safeRadius(s.s * (1 + s.fl * .8)), 0, 7); sx.fill();
     }
     // Polvere cosmica in primo piano, fuori fuoco
     if (!RM && !calmNow) for (const d of fdust) {
@@ -268,12 +269,12 @@ export function createOrbitaScene(sky: HTMLCanvasElement, fx: HTMLCanvasElement,
       fxx.fillStyle = gl; fxx.fillRect(X - RE * 2.7, Y - RE * 2.7, RE * 5.4, RE * 5.4);
       const disk = (from: number, to: number, alpha: number) => {
         fxx.save(); fxx.translate(X, Y); fxx.rotate(-.32); fxx.scale(1, .3);
-        for (let j = 0; j < 3; j++) { fxx.strokeStyle = j === 1 ? `rgba(255,255,255,${alpha * .8})` : `rgba(${r},${g},${b},${alpha * (j ? .5 : .9)})`; fxx.lineWidth = (j === 1 ? 2 : 6 - j) * k; fxx.beginPath(); fxx.arc(0, 0, RE * (1.25 + j * .28), from, to); fxx.stroke(); }
+        for (let j = 0; j < 3; j++) { fxx.strokeStyle = j === 1 ? `rgba(255,255,255,${alpha * .8})` : `rgba(${r},${g},${b},${alpha * (j ? .5 : .9)})`; fxx.lineWidth = (j === 1 ? 2 : 6 - j) * k; fxx.beginPath(); fxx.arc(0, 0, safeRadius(RE * (1.25 + j * .28)), from, to); fxx.stroke(); }
         fxx.restore();
       };
       disk(Math.PI, 2 * Math.PI, .75);
-      fxx.fillStyle = light ? `rgba(46,34,14,${.9 * k})` : `rgba(1,3,8,${.96 * k})`; fxx.beginPath(); fxx.arc(X, Y, RE * .56, 0, 7); fxx.fill();
-      fxx.strokeStyle = light ? `rgba(255,240,200,${.9 * k})` : `rgba(255,255,255,${.85 * k})`; fxx.lineWidth = 1.4; fxx.beginPath(); fxx.arc(X, Y, RE * .62, 0, 7); fxx.stroke();
+      fxx.fillStyle = light ? `rgba(46,34,14,${.9 * k})` : `rgba(1,3,8,${.96 * k})`; fxx.beginPath(); fxx.arc(X, Y, safeRadius(RE * .56), 0, 7); fxx.fill();
+      fxx.strokeStyle = light ? `rgba(255,240,200,${.9 * k})` : `rgba(255,255,255,${.85 * k})`; fxx.lineWidth = 1.4; fxx.beginPath(); fxx.arc(X, Y, safeRadius(RE * .62), 0, 7); fxx.stroke();
       disk(0, Math.PI, .95);
       for (let j = 0; j < 3; j++) { const a = rot * 1.6 + j * 2.1; fxx.fillStyle = `rgba(255,255,255,${.8 * k})`; fxx.beginPath(); fxx.arc(X + Math.cos(a) * RE * 1.4, Y + Math.sin(a) * RE * 1.4 * .3, 1.6, 0, 7); fxx.fill(); }
     }
@@ -288,7 +289,7 @@ export function createOrbitaScene(sky: HTMLCanvasElement, fx: HTMLCanvasElement,
       if (t >= 1) { if (!c.q) sparks(c.x1, c.y1, 8); return false; }
       const cs = c.s || 1;
       const P = (u: number) => { const e = ease(Math.min(1, Math.max(0, u))), mx = (c.x0 + c.x1) / 2, my = Math.min(c.y0, c.y1) - 46; return [(1 - e) * (1 - e) * c.x0 + 2 * (1 - e) * e * mx + e * e * c.x1, (1 - e) * (1 - e) * c.y0 + 2 * (1 - e) * e * my + e * e * c.y1]; };
-      for (let i = 14; i >= 0; i--) { const [x, y] = P(t - i * .025), f = 1 - i / 15; fxx.fillStyle = `rgba(${r},${g},${b},${f * .8})`; fxx.beginPath(); fxx.arc(x, y, (.6 + f * 2.6) * cs, 0, 7); fxx.fill(); }
+      for (let i = 14; i >= 0; i--) { const [x, y] = P(t - i * .025), f = 1 - i / 15; fxx.fillStyle = `rgba(${r},${g},${b},${f * .8})`; fxx.beginPath(); fxx.arc(x, y, safeRadius((.6 + f * 2.6) * cs), 0, 7); fxx.fill(); }
       const [hx, hy] = P(t), gr = fxx.createRadialGradient(hx, hy, 0, hx, hy, 10 * cs);
       gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, `rgba(${r},${g},${b},.6)`); gr.addColorStop(1, 'rgba(0,0,0,0)'); fxx.fillStyle = gr; fxx.fillRect(hx - 10, hy - 10, 20, 20);
       return true;
@@ -307,14 +308,14 @@ export function createOrbitaScene(sky: HTMLCanvasElement, fx: HTMLCanvasElement,
       const h = trail[trail.length - 1], gr = fxx.createRadialGradient(h.x, h.y, 0, h.x, h.y, 12);
       gr.addColorStop(0, light ? 'rgba(255,250,235,.95)' : 'rgba(255,255,255,.95)'); gr.addColorStop(.3, `rgba(${r},${g},${b},.45)`); gr.addColorStop(1, 'rgba(0,0,0,0)'); fxx.fillStyle = gr; fxx.fillRect(h.x - 14, h.y - 14, 28, 28);
     }
-    ripples = ripples.filter((p) => { const t = (now - p.t) / 600; if (t >= 1) return false; const e = ease(t); fxx.strokeStyle = `rgba(${light ? GOLD : `${r},${g},${b}`},${(1 - t) * .4})`; fxx.lineWidth = 1; fxx.beginPath(); fxx.arc(p.x, p.y, 6 + e * p.r, 0, 7); fxx.stroke(); return true; });
+    ripples = ripples.filter((p) => { const t = (now - p.t) / 600; if (t >= 1) return false; const e = ease(t); fxx.strokeStyle = `rgba(${light ? GOLD : `${r},${g},${b}`},${(1 - t) * .4})`; fxx.lineWidth = 1; fxx.beginPath(); fxx.arc(p.x, p.y, safeRadius(6 + e * p.r), 0, 7); fxx.stroke(); return true; });
     burst = burst.filter((p) => {
       p.x += p.vx; p.y += p.vy;
       if (p.dust) { p.vx *= .99; p.vy *= .985; } else { p.vx *= .94; p.vy = p.vy * .94 + .05; }
       p.life -= p.decay ?? .02; if (p.life <= 0) return false;
       fxx.fillStyle = p.dust ? (light ? `rgba(${GOLD},${p.life * .55})` : `rgba(220,240,255,${p.life * .5})`) : `rgba(${r},${g},${b},${p.life})`;
-      fxx.beginPath(); fxx.arc(p.x, p.y, p.s * (p.dust ? 1 : p.life), 0, 7); fxx.fill();
-      if (!p.dust) { fxx.fillStyle = `rgba(255,255,255,${p.life * .8})`; fxx.beginPath(); fxx.arc(p.x, p.y, p.s * .4 * p.life, 0, 7); fxx.fill(); }
+      fxx.beginPath(); fxx.arc(p.x, p.y, safeRadius(p.s * (p.dust ? 1 : p.life)), 0, 7); fxx.fill();
+      if (!p.dust) { fxx.fillStyle = `rgba(255,255,255,${p.life * .8})`; fxx.beginPath(); fxx.arc(p.x, p.y, safeRadius(p.s * .4 * p.life), 0, 7); fxx.fill(); }
       return true;
     });
     if (trail.length || ripples.length || burst.length || well.length || shocks.length || comets.length || hold?.on) wakeFx(); else fxx.clearRect(0, 0, VW, VH);

@@ -1,3 +1,4 @@
+import { safeRadius } from '../shared/canvas-safe';
 import { Component, DestroyRef, ElementRef, NgZone, afterNextRender, computed, effect, inject, signal, untracked, viewChild, Injector } from '@angular/core';
 import { Location } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
@@ -195,8 +196,8 @@ export class UniverseComponent {
         gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, R * 1.8); gr.addColorStop(0, `rgba(${cr},${cg},${cb},${.35 * dm})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
         g.fillStyle = gr; g.fillRect(p.x - R * 2, p.y - R * 2, R * 4, R * 4);
         for (const q of clouds[i]) { const a = q.a + k * q.sp * (1 - q.d / R / 2), x = p.x + Math.cos(a) * q.d * p.sc, y = p.y + Math.sin(a) * q.d * p.sc * .75; g.fillStyle = `rgba(${q.d < R * .35 ? (light ? '120,90,30' : '255,255,255') : `${cr},${cg},${cb}`},${q.al * dm})`; g.fillRect(x, y, q.s, q.s); }
-        if (m.sets < UNIVERSE_MIN_SETS) { g.strokeStyle = `rgba(${ink},${.35 * dm})`; g.setLineDash([3, 4]); g.beginPath(); g.arc(p.x, p.y, R + 8, 0, 7); g.stroke(); g.setLineDash([]); }
-        if (sel?.t === 'm' && sel.i === i) { g.strokeStyle = `rgba(${cr},${cg},${cb},.9)`; g.lineWidth = 1.5; g.beginPath(); g.arc(p.x, p.y, R + 12 + Math.sin(k * 3) * 2, 0, 7); g.stroke(); g.lineWidth = 1; }
+        if (m.sets < UNIVERSE_MIN_SETS) { g.strokeStyle = `rgba(${ink},${.35 * dm})`; g.setLineDash([3, 4]); g.beginPath(); g.arc(p.x, p.y, safeRadius(R + 8), 0, 7); g.stroke(); g.setLineDash([]); }
+        if (sel?.t === 'm' && sel.i === i) { g.strokeStyle = `rgba(${cr},${cg},${cb},.9)`; g.lineWidth = 1.5; g.beginPath(); g.arc(p.x, p.y, safeRadius(R + 12 + Math.sin(k * 3) * 2), 0, 7); g.stroke(); g.lineWidth = 1; }
         p.R = R;
       });
       g.globalCompositeOperation = 'source-over';

@@ -1,3 +1,4 @@
+import { safeRadius } from './canvas-safe';
 /** Colori correnti dello stile «Orbita», letti dalle variabili CSS del body, per disegni SVG e canvas. */
 export interface OrbitColors {
   ACC: string; HI: string; LO: string; MU: string; TXT: string; NODE: string; BG: string; TRK: string;
@@ -205,8 +206,8 @@ function drawPlanet(el: Element, st: LogoState, now: number, still: boolean) {
     if (a < .04) continue;
     const col = p.warm ? `${Math.min(255, wr + 40)},${Math.min(255, wg + 40)},${Math.min(255, wb + 40)}` : c.light ? '255,250,235' : `${Math.min(255, ar + 60)},${Math.min(255, ag + 30)},${Math.min(255, ab + 20)}`;
     g.fillStyle = `rgba(${col},${a})`;
-    g.beginPath(); g.arc(cx + x, cy + y, p.s, 0, 7); g.fill();
-    if (p.s > .6 && lit > .35) { g.fillStyle = `rgba(255,255,255,${a * .9})`; g.beginPath(); g.arc(cx + x, cy + y, p.s * .45, 0, 7); g.fill(); }
+    g.beginPath(); g.arc(cx + x, cy + y, safeRadius(p.s), 0, 7); g.fill();
+    if (p.s > .6 && lit > .35) { g.fillStyle = `rgba(255,255,255,${a * .9})`; g.beginPath(); g.arc(cx + x, cy + y, safeRadius(p.s * .45), 0, 7); g.fill(); }
   }
   g.globalCompositeOperation = 'source-over';
   // ombra degli anelli sul pianeta
@@ -234,7 +235,7 @@ function drawPlanet(el: Element, st: LogoState, now: number, still: boolean) {
     const a = h.a + (still ? 0 : Math.sin(t * .3 + h.tw) * .03), tw = still ? .7 : .45 + .55 * Math.abs(Math.sin(t * h.sp + h.tw));
     const lit = Math.max(.15, Math.cos(a + 2.35));
     g.fillStyle = `rgba(${ar},${ag},${ab},${(.75 * tw * lit).toFixed(3)})`;
-    g.beginPath(); g.arc(cx + Math.cos(a) * h.d, cy + Math.sin(a) * h.d, h.s, 0, 7); g.fill();
+    g.beginPath(); g.arc(cx + Math.cos(a) * h.d, cy + Math.sin(a) * h.d, safeRadius(h.s), 0, 7); g.fill();
   }
   g.globalCompositeOperation = 'source-over';
 }
