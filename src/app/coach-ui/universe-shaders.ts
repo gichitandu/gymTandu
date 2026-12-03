@@ -36,7 +36,7 @@ void main(){
   float g=smoothstep(-.25,.85,n);
   vec3 hot=vec3(1.,.92,.72)*2.1, mid=vec3(1.,.62,.24)*1.55, cool=vec3(.62,.2,.05);
   vec3 c=mix(cool,mid,smoothstep(0.,.5,g)); c=mix(c,hot,smoothstep(.55,1.,g));
-  float fr=pow(1.-max(dot(normalize(vN),normalize(vView)),0.),2.2);
+  float fr=pow(clamp(1.-dot(normalize(vN),normalize(vView)),0.,1.),2.2);
   c+=vec3(1.,.55,.2)*fr*.7; c*=1.+uPulse*.9;
   gl_FragColor=vec4(c,1.);
 }`;
@@ -93,7 +93,7 @@ void main(){
   float hs=0.;
   for(int i=0;i<10;i++){ float k=smoothstep(.78,.985,dot(vObj,uHot[i].xyz)); hs+=k*uHot[i].w; }
   c+=uHotCol*hs*(1.1+snoise(vObj*uScale*5.+uSeed+uTime*.2)*.5)*2.2;
-  c+=uRim*pow(1.-max(dot(N,V),0.),3.)*uRimK;
+  c+=uRim*pow(clamp(1.-dot(N,V),0.,1.),3.)*uRimK;
   gl_FragColor=vec4(c,1.);
 }`;
 export const ATMO_F = `${NOISE}
