@@ -288,6 +288,8 @@ export class ImmersiveService {
     this.listening = true;
     const quiet = (target: EventTarget | null) => !!(target as Element | null)?.closest?.(QUIET);
     const interactive = (target: EventTarget | null) => !!(target as Element | null)?.closest?.(INTERACTIVE);
+    // Nelle pagine con Shadow DOM (Coach) event.target è l'host: serve l'elemento toccato davvero.
+    const hit = (event: Event) => (event.composedPath?.()[0] ?? event.target) as Element | null;
     let down = false, gestureFx = false, holdTimer = 0;
     const live = () => this.active() && !!this.scene && !this.focus && !this.reducedMotion;
     addEventListener('pointermove', (event) => {
@@ -295,18 +297,18 @@ export class ImmersiveService {
       this.scene.parallax(event.clientX / innerWidth - .5, event.clientY / innerHeight - .5);
       if (this.scene.holding()) { this.scene.holdMove(event.clientX, event.clientY); return; }
       if (!live()) return;
-      if (down || event.pointerType === 'mouse') this.tilt(event);
+      if (down || event.pointerType === 'mouse') this.tilt(event, hit(event));
       if (!this.settings().particles) return;
       if (down && gestureFx) this.scene.kick(event.clientX, event.clientY, 2.4, 70);
-      const trailOk = down ? gestureFx : event.pointerType === 'mouse' && !interactive(event.target);
+      const trailOk = down ? gestureFx : event.pointerType === 'mouse' && !interactive(hit(event));
       if (!trailOk) { this.scene.clearTrail(); return; }
       for (const e of event.getCoalescedEvents?.() ?? [event]) this.scene.trail(e.clientX, e.clientY);
     }, { passive: true });
     addEventListener('pointerdown', (event) => {
       down = true;
       if (!live()) return;
-      gestureFx = !interactive(event.target);
-      if (!quiet(event.target) && this.settings().particles) this.scene!.ripple(event.clientX, event.clientY);
+      gestureFx = !interactive(hit(event));
+      if (!quiet(hit(event)) && this.settings().particles) this.scene!.ripple(event.clientX, event.clientY);
       clearTimeout(holdTimer);
       if (gestureFx && this.settings().particles) {
         const x = event.clientX, y = event.clientY;
@@ -324,7 +326,7 @@ export class ImmersiveService {
     addEventListener('pointercancel', () => release(true), { passive: true });
     addEventListener('click', (event) => {
       if (!live()) return;
-      const target = event.target as Element | null;
+      const target = hit(event);
       // flash della fotocamera su «Fotografa il pasto»
       if (target?.closest?.('[data-o-flash]')) {
         const flash = Object.assign(document.createElement('div'), { className: 'o-flash' });
@@ -372,8 +374,7 @@ export class ImmersiveService {
 
   private tilted: HTMLElement | null = null;
   /** Inclinazione 3D del pannello sotto il dito o il puntatore, con riflesso che lo segue. */
-  private tilt(event: PointerEvent) {
-    const target = event.target as Element | null;
+  private tilt(event: PointerEvent, target: Element | null) {
     const panel = target?.closest?.(QUIET) ? null : target?.closest?.('gt-shell main :is(.x3-panel,.o-slab,.su-card,.card,.rc3-card,.ref-card,.o-tile,.o-portal)') as HTMLElement | null;
     if (this.tilted && this.tilted !== panel) this.untilt();
     if (!panel) return;

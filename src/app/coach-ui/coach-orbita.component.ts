@@ -22,7 +22,7 @@ const QUICK = ['Seduta pi√π corta', 'Ho 25 minuti', 'Fastidio alla spalla', 'Pi√
   selector: 'gt-coach-orbita',
   standalone: true,
   template: `
-<div class="pulsar" #pulsarBox><canvas #pulsar aria-hidden="true"></canvas></div>
+<div class="pulsar" #pulsarBox data-fx-quiet><canvas #pulsar aria-hidden="true"></canvas></div>
 <div class="pcap"><p class="eyebrow">Il tuo coach</p><h1 class="hello">Il prossimo passo,<br><em>chiaro.</em></h1></div>
 
 @if (tip(); as t) {
