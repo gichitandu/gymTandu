@@ -2,7 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { ImmersiveService, type ImmersiveSettings } from '../services/immersive';
 import { ThemeService } from '../services/theme';
 import { UI_SOUND_LABELS, UiSoundService, type UiSound } from '../services/ui-sound';
-import type { SceneIntensity, SceneKind } from '../services/immersive';
+import type { SceneIntensity } from '../services/immersive';
 
 /** Opzioni dell'esperienza immersiva e dei suoni. Valgono su questo dispositivo. */
 @Component({
@@ -13,8 +13,6 @@ import type { SceneIntensity, SceneKind } from '../services/immersive';
   <h3 id="im-title">Esperienza 3D</h3>
   <p class="im-note">@if(theme.immersive()){Attiva con lo stile 3D. Le scelte valgono su questo dispositivo.}@else{Scegli lo stile «3D» per lo sfondo spaziale e le particelle. I suoni funzionano con ogni stile.}</p>
   <div class="im-list">
-    <div class="im-row im-block" [class.off]="!theme.immersive()"><span><strong id="im-sc">Scena dello sfondo</strong><small>{{settings().scene==='universo' ? 'Universo 3D: pianeta, nebulosa e polvere che segue il dito' : 'Orbita: galassia con onde, scia e buco nero al tocco'}}</small></span>
-      <div class="im-seg im-seg2" role="group" aria-labelledby="im-sc">@for(kind of scenes; track kind.value){<button type="button" [attr.aria-pressed]="settings().scene===kind.value" [disabled]="!theme.immersive()" (click)="set({scene: kind.value})">{{kind.label}}</button>}</div></div>
     <div class="im-row" [class.off]="!theme.immersive()"><span id="im-bg"><strong>Sfondo spaziale</strong><small>{{light() ? 'Polvere e costellazioni sottili nel colore del tema' : 'Stelle a strati, nebulosa lenta, pianeta all’orizzonte'}}</small></span>
       <button type="button" class="im-sw" role="switch" aria-labelledby="im-bg" [attr.aria-checked]="settings().background" [disabled]="!theme.immersive()" (click)="set({background: !settings().background})"></button></div>
     <div class="im-row" [class.off]="!theme.immersive()"><span id="im-pt"><strong>Particelle</strong><small>Scia del puntatore e impulso al tocco, mai sopra i campi</small></span>
@@ -56,7 +54,6 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:44px}
 .im-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;border-radius:12px;background:color-mix(in srgb,var(--text) 6%,transparent)}
 .im-seg button,.im-chips button{min-height:44px;border:0;border-radius:9px;background:none;color:var(--muted);font:inherit;font-size:14px;font-weight:560;cursor:pointer}
 .im-seg button[aria-pressed=true]{background:var(--card);color:var(--text);box-shadow:0 1px 2px #0000001f,inset 0 0 0 1px var(--line)}
-.im-seg2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .im-chips{display:flex;flex-wrap:wrap;gap:8px}
 .im-chips button{padding:0 14px;color:var(--text);background:color-mix(in srgb,var(--text) 6%,transparent);box-shadow:inset 0 0 0 1px var(--line)}
 button:disabled,input:disabled{cursor:default}
@@ -71,7 +68,6 @@ export class ImmersiveSettingsComponent {
   readonly levels: { value: SceneIntensity; label: string }[] = [
     { value: 'sobria', label: 'Sobria' }, { value: 'standard', label: 'Standard' }, { value: 'piena', label: 'Piena' },
   ];
-  readonly scenes: { value: SceneKind; label: string }[] = [{ value: 'orbita', label: 'Orbita' }, { value: 'universo', label: 'Universo 3D' }];
   readonly sounds = (Object.keys(UI_SOUND_LABELS) as UiSound[]).map((value) => ({ value, label: UI_SOUND_LABELS[value] }));
   set(patch: Partial<ImmersiveSettings>) { this.immersive.update(patch); }
 }

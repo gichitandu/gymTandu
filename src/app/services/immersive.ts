@@ -3,11 +3,8 @@ import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { ThemeService } from './theme';
 import { isHubUrl } from '../hub/hub-access';
 import type { OrbitaColors, OrbitaScene } from './orbita-scene';
-import type { ImmersiveScene } from './immersive-scene';
 import { animateOrbitaLogo, orbitaLogoMarkup } from '../shared/orbita-draw';
 export type SceneIntensity = 'sobria' | 'standard' | 'piena';
-/** «orbita»: galassia 2D con effetti al tocco. «universo»: scena 3D con pianeta, nebulosa e polvere interattiva. */
-export type SceneKind = 'orbita' | 'universo';
 
 /** Preferenze dell'esperienza immersiva: legate al dispositivo, perché dipendono dalle sue prestazioni. */
 export interface ImmersiveSettings {
@@ -16,10 +13,9 @@ export interface ImmersiveSettings {
   sounds: boolean;
   volume: number;
   intensity: SceneIntensity;
-  scene: SceneKind;
 }
 export const IMMERSIVE_SETTINGS_KEY = 'gymtrack-immersive-v1';
-export const DEFAULT_IMMERSIVE: ImmersiveSettings = { background: true, particles: true, sounds: false, volume: 35, intensity: 'standard', scene: 'orbita' };
+export const DEFAULT_IMMERSIVE: ImmersiveSettings = { background: true, particles: true, sounds: false, volume: 35, intensity: 'standard' };
 
 export function readImmersiveSettings(raw: string | null): ImmersiveSettings {
   try {
@@ -31,24 +27,10 @@ export function readImmersiveSettings(raw: string | null): ImmersiveSettings {
       sounds: typeof value.sounds === 'boolean' ? value.sounds : DEFAULT_IMMERSIVE.sounds,
       volume: typeof value.volume === 'number' && value.volume >= 0 && value.volume <= 100 ? Math.round(value.volume) : DEFAULT_IMMERSIVE.volume,
       intensity: value.intensity === 'sobria' || value.intensity === 'piena' || value.intensity === 'standard' ? value.intensity : DEFAULT_IMMERSIVE.intensity,
-      scene: value.scene === 'universo' || value.scene === 'orbita' ? value.scene : DEFAULT_IMMERSIVE.scene,
     };
   } catch {
     return { ...DEFAULT_IMMERSIVE };
   }
-}
-
-type SceneOptionsLite = { intensity: SceneIntensity; particles: boolean; reducedMotion: boolean };
-/** Scena 3D con pianeta usata come sfondo: gli effetti propri di Orbita (onde, scia, buco nero…) non esistono e restano inerti. */
-function universeAdapter(scene: ImmersiveScene, accent: () => OrbitaColors, options: () => Omit<SceneOptionsLite, 'colors'>): OrbitaScene {
-  const noop = () => {};
-  return {
-    update: () => scene.update({ ...options(), colors: { ...accent(), text: getComputedStyle(document.body).getPropertyValue('--text').trim() || '#E8EDF5' }, small: innerWidth < 760 || matchMedia('(pointer: coarse)').matches }), region: noop, setFocus: (f) => scene.setFocus(f), warp: () => scene.warp(),
-    parallax: (x, y) => scene.pointer((x + .5) * innerWidth, (y + .5) * innerHeight),
-    ripple: noop, kick: noop, trail: noop, clearTrail: noop, holdStart: noop, holdMove: noop, holdEnd: noop, holding: () => false,
-    comet: noop, sparks: noop, supernova: noop, chalk: noop, well: noop,
-    pause: () => scene.pause(), resume: () => scene.resume(), dispose: () => scene.dispose(),
-  };
 }
 
 /** Zone in cui scia e buco nero non compaiono mai: campi, bottoni, link e registrazione delle serie. */
@@ -94,7 +76,6 @@ export class ImmersiveService {
   private readonly gym = signal(true);
   readonly reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   private scene: OrbitaScene | null = null;
-  private sceneKind: SceneKind = 'orbita';
   private loading: Promise<void> | null = null;
   private sceneCanvas: HTMLCanvasElement | null = null;
   private fxCanvas: HTMLCanvasElement | null = null;
@@ -162,7 +143,7 @@ export class ImmersiveService {
     this.zone.runOutsideAngular(() => {
       this.listen();
       this.boot();
-      if (!settings.background || (this.scene && this.sceneKind !== settings.scene)) { this.disposeScene(); if (!settings.background) return; }
+      if (!settings.background) { this.disposeScene(); return; }
       // i colori del tema vengono applicati al body in modo sincrono: si leggono al fotogramma dopo
       requestAnimationFrame(() => {
         if (!this.active() || !this.settings().background) return;
@@ -174,27 +155,9 @@ export class ImmersiveService {
         this.sceneCanvas = sky; this.fxCanvas = fx;
         if (!sky.isConnected) document.body.prepend(sky);
         if (!fx.isConnected) document.body.append(fx);
-        const kind = this.settings().scene;
-        if (kind === 'universo') {
-          this.sceneKind = kind;
-          this.loading = import('./immersive-scene').then(({ createImmersiveScene }) => {
-            this.loading = null;
-            if (!this.active() || !this.settings().background || this.settings().scene !== kind) return;
-            try {
-              const opts = () => ({ intensity: this.settings().intensity, particles: this.settings().particles, reducedMotion: this.reducedMotion });
-              const native = createImmersiveScene(sky, { ...opts(), colors: { ...this.colors(), text: '#E8EDF5' }, small: innerWidth < 760 || matchMedia('(pointer: coarse)').matches });
-              this.scene = universeAdapter(native, () => this.colors(), opts);
-              this.scene.update(this.options());
-              this.scene.setFocus(this.focus);
-              document.body.classList.remove('immersive-fallback');
-            } catch { document.body.classList.add('immersive-fallback'); }
-          }).catch(() => { this.loading = null; document.body.classList.add('immersive-fallback'); });
-          return;
-        }
-        this.sceneKind = kind;
         this.loading = import('./orbita-scene').then(({ createOrbitaScene }) => {
           this.loading = null;
-          if (!this.active() || !this.settings().background || this.settings().scene !== kind) return;
+          if (!this.active() || !this.settings().background) return;
           try {
             this.scene = createOrbitaScene(sky, fx, this.options());
             this.scene.region(this.region);
