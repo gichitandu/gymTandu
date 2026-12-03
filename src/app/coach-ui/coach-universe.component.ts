@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { Store } from '../services/store';
 import { AppFeaturesService } from '../services/app-features';
 import { ImmersiveService } from '../services/immersive';
+import { DevLogReporter } from '../services/dev-log';
 import { BODY_COLOR, BODY_LABEL, sceneData, universeData, type BodyKey } from './universe-model';
 import type { UniverseScene } from './universe-scene';
 
@@ -37,7 +38,7 @@ function loadFonts() {
   <div class="cmds"><a class="hbtn" routerLink="/piani"><span aria-hidden="true">‹</span> Schede</a><button type="button" class="hbtn" (click)="openPlan.emit()">Piano e profilo</button></div>
   <nav class="sr" aria-label="Corpi del sistema">@for (k of keys; track k) {<button type="button" (click)="enter(k)">{{label[k]}}</button>}</nav>
   @if (open(); as key) {
-  <aside class="panel" role="dialog" aria-modal="false" aria-labelledby="u-title" [style.--acc]="color(key)">
+  <aside class="upanel" role="dialog" aria-modal="false" aria-labelledby="u-title" [style.--acc]="color(key)">
     <div class="ph" (touchstart)="swipeStart($event)" (touchend)="swipeEnd($event)">
       <div class="grab" aria-hidden="true"></div>
       <button type="button" class="back" (click)="close()" aria-label="Torna all'orbita">← Orbita</button>
@@ -137,7 +138,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:no
 button,a{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 button{background:none;border:0;cursor:pointer;text-align:inherit;padding:0}
 :focus-visible{outline:1px solid var(--acc);outline-offset:3px}
-.panel{position:absolute;z-index:5;top:0;right:0;bottom:0;width:min(440px,100%);display:flex;flex-direction:column;background:rgba(0,0,0,.9);border-left:1px solid var(--line);animation:pin .75s cubic-bezier(.16,1,.3,1) both}
+.upanel{position:absolute;z-index:5;top:0;right:0;bottom:0;width:min(440px,100%);display:flex;flex-direction:column;background:rgba(0,0,0,.9);border-left:1px solid var(--line);animation:pin .75s cubic-bezier(.16,1,.3,1) both}
 @keyframes pin{from{opacity:0;transform:translateX(5%)}to{opacity:1;transform:none}}
 .grab{display:none;width:44px;height:3px;background:var(--faint);margin:0 auto 8px}
 .ph{flex:none;padding:22px 26px 16px;border-bottom:1px solid var(--line)}
@@ -179,7 +180,7 @@ h2{margin:0;font:400 46px/1 var(--serif)}
 @media (max-width:760px),(orientation:portrait) and (max-width:900px){
   .tl{top:calc(14px + env(safe-area-inset-top,0px));left:calc(18px + env(safe-area-inset-left,0px))}.mark{font-size:30px}
   .bc{font-size:9.5px}
-  .panel{top:auto;left:0;width:100%;height:60%;border-left:0;border-top:1px solid var(--line);animation-name:pup}
+  .upanel{top:auto;left:0;width:100%;height:60%;border-left:0;border-top:1px solid var(--line);animation-name:pup}
   @keyframes pup{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:none}}
   .grab{display:block}
   .ph{padding:10px 20px 12px}
@@ -187,7 +188,7 @@ h2{margin:0;font:400 46px/1 var(--serif)}
   .pb{padding:16px 20px calc(28px + env(safe-area-inset-bottom,0px))}
   .big{font-size:48px}
 }
-@media (prefers-reduced-motion:reduce){.panel,.pb>*{animation-duration:.01s}canvas,.hud,.bar i{transition:none}}
+@media (prefers-reduced-motion:reduce){.upanel,.pb>*{animation-duration:.01s}canvas,.hud,.bar i{transition:none}}
 `],
 })
 export class CoachUniverseComponent {
@@ -195,6 +196,7 @@ export class CoachUniverseComponent {
   readonly features = inject(AppFeaturesService);
   private zone = inject(NgZone);
   private fx = inject(ImmersiveService);
+  private log = inject(DevLogReporter, { optional: true });
   /** Contenuto del pannello del sole: consiglio di Coach Ombra e chat, gestiti dal componente padre. */
   readonly coach = input.required<TemplateRef<unknown>>();
   /** Il coach sta pensando o rispondendo: il sole pulsa. */
@@ -241,7 +243,7 @@ export class CoachUniverseComponent {
             mobile, reducedMotion: reduced, data: sceneData(this.u()),
             tipFor: (key, moon) => this.tipFor(key, moon),
             onPick: (key, moon) => this.zone.run(() => this.enter(key, moon)),
-            onLost: () => this.zone.run(() => this.failed.emit()),
+            onLost: () => this.zone.run(() => { this.log?.capture('Coach 3D: contesto WebGL perso, torna il Coach 2D', 'client'); this.failed.emit(); }),
             panelWidth: () => Math.min(440, this.stage().nativeElement.clientWidth),
           });
           ro = new ResizeObserver(() => this.scene?.resize()); ro.observe(this.stage().nativeElement);
@@ -250,8 +252,8 @@ export class CoachUniverseComponent {
           this.zone.run(() => this.ready.set(true));
           setTimeout(() => this.zone.run(() => this.hintOff.set(true)), 12000);
           if (this.pending) { const k = this.pending; this.pending = null; this.zone.run(() => this.enter(k)); }
-        } catch {
-          this.zone.run(() => this.failed.emit());
+        } catch (e) {
+          this.zone.run(() => { this.log?.capture('Coach 3D: avvio non riuscito, torna il Coach 2D: ' + (e instanceof Error ? e.message : String(e)), 'client'); this.failed.emit(); });
         }
       });
     });
