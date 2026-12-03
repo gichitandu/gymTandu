@@ -13,9 +13,11 @@ export interface ImmersiveSettings {
   sounds: boolean;
   volume: number;
   intensity: SceneIntensity;
+  /** Sistema solare WebGL nella pagina Coach (con lo stile 3D); spento: stella guida 2D. */
+  coachWorld: boolean;
 }
 export const IMMERSIVE_SETTINGS_KEY = 'gymtrack-immersive-v1';
-export const DEFAULT_IMMERSIVE: ImmersiveSettings = { background: true, particles: true, sounds: false, volume: 35, intensity: 'standard' };
+export const DEFAULT_IMMERSIVE: ImmersiveSettings = { background: true, particles: true, sounds: false, volume: 35, intensity: 'standard', coachWorld: true };
 
 export function readImmersiveSettings(raw: string | null): ImmersiveSettings {
   try {
@@ -27,6 +29,7 @@ export function readImmersiveSettings(raw: string | null): ImmersiveSettings {
       sounds: typeof value.sounds === 'boolean' ? value.sounds : DEFAULT_IMMERSIVE.sounds,
       volume: typeof value.volume === 'number' && value.volume >= 0 && value.volume <= 100 ? Math.round(value.volume) : DEFAULT_IMMERSIVE.volume,
       intensity: value.intensity === 'sobria' || value.intensity === 'piena' || value.intensity === 'standard' ? value.intensity : DEFAULT_IMMERSIVE.intensity,
+      coachWorld: typeof value.coachWorld === 'boolean' ? value.coachWorld : DEFAULT_IMMERSIVE.coachWorld,
     };
   } catch {
     return { ...DEFAULT_IMMERSIVE };
