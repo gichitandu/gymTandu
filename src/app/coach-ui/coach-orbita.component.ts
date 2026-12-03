@@ -1,4 +1,6 @@
-import { Component, DestroyRef, ElementRef, NgZone, afterNextRender, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, Injector, NgZone, afterNextRender, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { CoachUniverseComponent } from './coach-universe.component';
 import { Store } from '../services/store';
 import { ImmersiveService } from '../services/immersive';
 import { buildWorkoutSummary } from '../services/workout-summary';
@@ -21,10 +23,19 @@ const QUICK = ['Seduta più corta', 'Ho 25 minuti', 'Fastidio alla spalla', 'Pi�
 @Component({
   selector: 'gt-coach-orbita',
   standalone: true,
+  imports: [NgTemplateOutlet, CoachUniverseComponent],
+  host: { '[class.u3d]': 'use3d()' },
   template: `
+@if (use3d()) {
+<gt-coach-universe [coach]="coachPanel" [talking]="talking()" (failed)="fallback()"/>
+} @else {
 <div class="pulsar" #pulsarBox><canvas #pulsar aria-hidden="true"></canvas></div>
 <div class="pcap"><p class="eyebrow">Il tuo coach</p><h1 class="hello">Il prossimo passo,<br><em>chiaro.</em></h1></div>
 
+<ng-container [ngTemplateOutlet]="coachPanel"/>
+}
+
+<ng-template #coachPanel>
 @if (tip(); as t) {
   @if (!tipHidden()) {
   <section class="slab tip" [class.done]="applied()">
@@ -69,6 +80,8 @@ const QUICK = ['Seduta più corta', 'Ho 25 minuti', 'Fastidio alla spalla', 'Pi�
   }
 </div>
 
+</ng-template>
+
 @if (volume().length) {
   <p class="h2s">Serie per muscolo · programmate</p>
   <div class="slab cbars">
@@ -86,7 +99,7 @@ const QUICK = ['Seduta più corta', 'Ho 25 minuti', 'Fastidio alla spalla', 'Pi�
 <button type="button" class="sec regen" (click)="regen()"><span>Rigenera la proposta</span><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12c2.5-1.5 2-5-1-5.5C7.5 6 5 9 5.5 12.5 6 17 11 19.5 15 17.5c4-2 5-7 2.5-10.5"/></svg></span></button>
 `,
   styles: [`
-:host{display:block;color:var(--o-text,var(--text));font-family:"Inter Orbita",Inter,system-ui,sans-serif}
+:host{display:block;color:var(--o-text,var(--text));font-family:"Inter Orbita",Inter,system-ui,sans-serif;--serif:"Orbita Serif","Instrument Serif",Georgia,serif;--mono:"Orbita Mono","IBM Plex Mono",ui-monospace,Menlo,monospace}
 .pulsar{position:relative;height:250px;margin:0 0 -30px}
 .pulsar canvas{position:absolute;inset:0;width:100%;height:100%}
 .pcap{position:relative;text-align:center}
@@ -143,6 +156,31 @@ button:disabled{opacity:.5;cursor:default}
 .sec{width:100%;margin-top:14px;height:54px;padding:0 8px 0 22px;font-size:16px;font-weight:640;color:var(--o-text);background:var(--o-ctl);box-shadow:var(--o-ctl-sh)}
 .sec .go{width:38px;height:38px;background:color-mix(in srgb,var(--o-acc) 14%,transparent);color:var(--o-acc-text)}
 @media (min-width:760px){.pulsar{margin-inline:0}}
+/* Nel pannello del sole: stile del riferimento (serif per il coach, mono per il resto). */
+:host(.u3d) .u3d-skip{display:none}
+:host(.u3d) .slab{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0;padding:0}
+:host(.u3d) .tip{margin:0;padding-bottom:18px;border-bottom:1px solid rgba(239,234,224,.15)}
+:host(.u3d) :is(.eyebrow,.h2s,.who){font-family:var(--mono);font-size:10px;font-weight:400;letter-spacing:.16em;color:#ff6a1a}
+:host(.u3d) .h2s{color:#8b8679;margin:24px 0 10px}
+:host(.u3d) .tip h2{font:400 28px/1.15 var(--serif);letter-spacing:0;color:#efeae0}
+:host(.u3d) :is(.meta,.note){font-family:var(--mono);font-size:12px;color:#8b8679}
+:host(.u3d) .note.warn{color:#ff6a1a}
+:host(.u3d) .chip{min-height:34px;border:1px solid rgba(239,234,224,.15);border-radius:0;background:none;box-shadow:none;font-family:var(--mono);font-size:10.5px;font-weight:400;letter-spacing:.1em;text-transform:uppercase;color:#8b8679}
+:host(.u3d) .chip:hover{color:#efeae0;border-color:#8b8679}
+:host(.u3d) .askbar{height:auto;padding:0;border-radius:0;background:none;box-shadow:none;align-items:flex-end;gap:10px}
+:host(.u3d) .askbar input{padding:10px 0;border-bottom:1px solid rgba(239,234,224,.15);font-family:var(--mono);font-size:16px;color:#efeae0}
+:host(.u3d) .askbar input:focus{border-color:#ff6a1a}
+:host(.u3d) .send{border-radius:0;width:auto;height:auto;padding:11px 16px;background:#ff6a1a;color:#000}
+:host(.u3d) .answers{gap:16px;margin-top:20px}
+:host(.u3d) .qme{max-width:80%;padding:0 10px 0 0;border-radius:0;background:none;box-shadow:none;border-right:1px solid #ff6a1a;font-family:var(--mono);font-size:12px;color:#8b8679;text-align:right}
+:host(.u3d) .ans p{margin:6px 0 0;font:400 21px/1.3 var(--serif);color:#efeae0;max-width:92%}
+:host(.u3d) .ans p.err{font:12px/1.5 var(--mono);color:#ff6a1a}
+:host(.u3d) .who i{background:#ff6a1a;box-shadow:0 0 10px #ff6a1a}
+:host(.u3d) .dots i{width:5px;height:5px;background:#ff6a1a;animation:dt 1s infinite}
+@keyframes dt{0%,100%{opacity:.3}50%{opacity:1}}
+:host(.u3d) .pri{border-radius:0;height:46px;background:#ff6a1a;box-shadow:none;color:#000;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+:host(.u3d) .pri .go{display:none}
+:host(.u3d) .ghost{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
 @media (prefers-reduced-motion:reduce){.dots i{animation:none}.fill{transition:none}}
 `],
 })
@@ -158,6 +196,11 @@ export class CoachOrbitaComponent {
   readonly band = BAND;
   readonly quick = QUICK;
   private canvas = viewChild<ElementRef<HTMLCanvasElement>>('pulsar');
+  private host = inject(ElementRef<HTMLElement>);
+  private injector = inject(Injector);
+  /** Sistema solare WebGL dello stile 3D; senza WebGL resta la stella guida 2D. */
+  readonly use3d = signal(webglAvailable());
+  readonly talking = signal(false);
   private reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   private think = 0; private thinkT = 0; private loop = 0;
   private wake = () => {};
@@ -202,6 +245,13 @@ export class CoachOrbitaComponent {
     });
   }
 
+  private setThink(v: number) { this.thinkT = v; this.talking.set(v > 0); }
+  /** Contesto WebGL perso o scena non caricata: si torna alla stella guida 2D. */
+  fallback() {
+    this.use3d.set(false);
+    afterNextRender(() => this.zone.runOutsideAngular(() => this.drawPulsar()), { injector: this.injector });
+  }
+
   /** Stato della quota AI: avviso dal 90%, stop dal 95% (soglia del server). */
   private async loadQuota() {
     if (!this.ai.online()) return;
@@ -227,7 +277,7 @@ export class CoachOrbitaComponent {
     if (!question || !id || this.blocked()) return;
     const n = Date.now();
     this.answers.update((list) => [...list, { id: n, question, words: [], shown: 0, pending: true }]);
-    this.thinkT = 1; this.wake();
+    this.setThink(1); this.wake();
     setTimeout(() => this.flowTo(n), 350);
     try {
       const data = this.s.data(), summary = buildWorkoutSummary(data, id), w = summary.workout!, review = coachSessionReview(data, id);
@@ -239,7 +289,7 @@ export class CoachOrbitaComponent {
       if (typeof advice.remaining === 'number' && advice.remaining <= 0) this.quota.set({ pct: 100, warn: true, stop: true, reset: 'domani' });
     } catch (error) {
       this.answers.update((list) => list.map((a) => a.id === n ? { ...a, pending: false, error: error instanceof Error ? error.message : 'Coach AI non disponibile. Riprova più tardi.' } : a));
-      this.thinkT = 0;
+      this.setThink(0);
       void this.loadQuota();
     }
   }
@@ -247,17 +297,18 @@ export class CoachOrbitaComponent {
   /** La risposta compare parola per parola mentre la stella «pensa». */
   private reveal(id: number, words: string[]) {
     this.answers.update((list) => list.map((a) => a.id === id ? { ...a, pending: false, words, shown: this.reduced ? words.length : 0 } : a));
-    if (this.reduced) { this.thinkT = 0; return; }
+    if (this.reduced) { this.setThink(0); return; }
     const iv = setInterval(() => {
       let done = false;
       this.answers.update((list) => list.map((a) => { if (a.id !== id) return a; const shown = a.shown + 1; done = shown >= a.words.length; return { ...a, shown }; }));
-      if (done) { clearInterval(iv); this.thinkT = 0; }
+      if (done) { clearInterval(iv); this.setThink(0); }
     }, 38);
   }
 
   private flowTo(id: number) {
-    const box = this.canvas()?.nativeElement, el = box?.getRootNode() instanceof ShadowRoot ? (box.getRootNode() as ShadowRoot).querySelector(`[data-ans="${id}"]`) : document.querySelector(`[data-ans="${id}"]`);
-    if (!box || !el) return;
+    const root = this.host.nativeElement.getRootNode() as Document | ShadowRoot, el = root.querySelector(`[data-ans="${id}"]`), box = this.canvas()?.nativeElement;
+    if (!el) return;
+    if (!box) { el.scrollIntoView({ behavior: this.reduced ? 'auto' : 'smooth', block: 'nearest' }); return; }
     const r = box.getBoundingClientRect();
     (el as HTMLElement).scrollIntoView({ behavior: this.reduced ? 'auto' : 'smooth', block: 'center' });
     setTimeout(() => this.fx.flow(r.left + r.width / 2, r.top + r.height * .46, el), 300);
@@ -266,8 +317,8 @@ export class CoachOrbitaComponent {
   regen() {
     const box = this.canvas()?.nativeElement;
     if (box) { const r = box.getBoundingClientRect(); this.fx.collapse(r.left + r.width / 2, r.top + r.height * .46, 1300); }
-    this.thinkT = 1; this.wake(); this.grown.set(false);
-    setTimeout(() => { this.regenerate.emit(); this.thinkT = 0; requestAnimationFrame(() => requestAnimationFrame(() => this.grown.set(true))); }, this.reduced ? 0 : 1300);
+    this.setThink(1); this.wake(); this.grown.set(false);
+    setTimeout(() => { this.regenerate.emit(); this.setThink(0); requestAnimationFrame(() => requestAnimationFrame(() => this.grown.set(true))); }, this.reduced ? 0 : 1300);
   }
 
   fill(sets: number) { return Math.min(100, sets / BAND.scale * 100); }
@@ -307,4 +358,8 @@ export class CoachOrbitaComponent {
     this.wake = () => { if (!this.loop) { last = performance.now(); this.loop = requestAnimationFrame(frame); } };
     this.loop = requestAnimationFrame(frame);
   }
+}
+
+function webglAvailable() {
+  try { const c = document.createElement('canvas'), gl = c.getContext('webgl2'); gl?.getExtension('WEBGL_lose_context')?.loseContext(); return !!gl; } catch { return false; }
 }

@@ -25,7 +25,7 @@ pubblicazione del tema a tutti); **non verificabile** = dipende da funzioni atti
 | Progressi, Analisi, Focus muscolare, Il tuo universo | `/progressi`, `/analisi`, `/focus-muscolare`, `/universo` | fatta |
 | Diario benessere | `/recupero` | fatta (valutazioni a un tocco, codice morto rimosso) |
 | Calendario | `/calendario` | solo testi/tocco (CSS da 2.300 righe invariato) |
-| Coach | `/coach` | fatta (colori fissi ai token) |
+| Coach | `/coach` | fatta (colori fissi ai token); sistema solare WebGL, **da verificare su iPhone** |
 | Pasti | `/alimentazione` | non verificabile |
 | Profilo e Impostazioni, pannelli | `/profilo` | fatta |
 | Tema e colori | pannello Tema del Profilo | solo testi/tocco |
@@ -57,6 +57,53 @@ pubblicazione del tema a tutti); **non verificabile** = dipende da funzioni atti
 
 Nessuna modifica a schema dati, formato di backup/sync, revisioni o API.
 
+## Coach 3D «Orbita» (WebGL)
+
+Solo con lo stile 3D, `/coach` mostra al posto della stella guida 2D un sistema solare Three.js. È il porting di
+`docs/anteprime-immersivo/orbita-coach-riferimento.html` con gli stessi shader e parametri: ACES con esposizione
+0,92, bloom 0,48 (0,62 al passaggio), orbite 15,5 / 21,5 / 28 / 38,5 / 47 e opacità delle orbite 0,07.
+Non sono stati portati la costellazione, la stazione spaziale e `claude.use("sample")`.
+
+- File:
+  - `coach-ui/universe-model.ts`: logica pura (dati → corpi, layout, qualità), con i test in
+    `tests/coach-universe.test.ts`.
+  - `universe-shaders.ts`: gli shader del riferimento.
+  - `universe-scene.ts`: la scena, caricata solo su `/coach`.
+  - `coach-universe.component.ts`: palco, nomi e pannelli.
+  - `coach-orbita.component.ts`: sceglie tra 3D e 2D e ridisegna la chat.
+- Caricamento: Three.js `0.169.0` e il post-processing stanno nel chunk separato `universe-scene`
+  (~575 kB, ~123 kB gzip), che parte solo quando si apre `/coach` con lo stile 3D.
+- Font: Instrument Serif e IBM Plex Mono (OFL) sono nel progetto, in `public/fonts`, e vengono caricati con
+  l'API FontFace perché la pagina usa lo Shadow DOM.
+- Corpi e dati (tutti reali, nessuna scrittura nell'archivio):
+  - Sole = Coach Ombra: consiglio e chat AI, con la quota invariata.
+  - Forza = scheda attiva: una luna per ogni giorno.
+  - Sessione = obiettivo settimanale e bozza in corso.
+  - Progressi = volume di 9 settimane e record.
+  - Nutrizione = pasti di oggi.
+  - Recupero = zone calde, cioè i gruppi lavorati nelle ultime 130 ore con decadimento, più il sonno di 7 notti.
+- Layout:
+  - PC: camera `0,44,88`, pianeti ×1,45, pannello a destra.
+  - Verticale: orbite ×0,74, pianeti ×1,05, camera `0,128,104`, pannello in basso. Se il riquadro è più basso
+    dello schermo intero del riferimento, la camera si avvicina fino al 25%. Sui telefoni bassi, dove il
+    riquadro è al minimo, non si avvicina.
+- Nomi sotto i corpi, nascosti durante i voli. Su schermi stretti, se due nomi si toccano, il più basso
+  scende di una riga.
+- Prestazioni:
+  - Su touch: DPR massimo 1,5, niente ombre, rumore ridotto (`uLow`), meno asteroidi e meno polvere.
+  - Su tutti i dispositivi: la qualità scende di un livello dopo 3 finestre di fila sotto i 40 fps.
+  - Pausa a scheda nascosta o palco fuori vista.
+  - Con `prefers-reduced-motion` la scena è statica.
+  - Senza WebGL, o se il contesto si perde, torna la stella 2D.
+- Uscita: renderer, geometrie, materiali, render target e listener vengono liberati e il contesto WebGL viene
+  rilasciato.
+- Verifica in Chromium con WebGL software (SwiftShader) e dati sintetici, a 1280×760, 390×844 e 320×568:
+  - la scena si avvia e i nomi non si sovrappongono;
+  - il tocco funziona su ognuno dei 6 corpi, con ritorno alla vista d'insieme;
+  - contesti WebGL creati = rilasciati, e nessun listener resta dopo aver lasciato `/coach`.
+  - Gli FPS misurati (5 / 26 / 34) dipendono dal rendering software e non dicono nulla sull'iPhone.
+  - La prova sull'iPhone reale è a cura del proprietario.
+
 ## Limiti noti e punti aperti
 
 - Il testo non segue la dimensione di sistema di iOS (il tema usa pixel): non è stato affrontato.
@@ -66,3 +113,6 @@ Nessuna modifica a schema dati, formato di backup/sync, revisioni o API.
 - Il crash entrando nella gestione esercizi (GT-20) ha una causa probabile corretta (liste a pagine, niente
   sfocatura per riga) da confermare sul dispositivo dopo la pubblicazione.
 - Tecnico: ~1.377 `!important` e 20 fogli CSS globali sempre caricati non sono stati ridotti.
+- Coach 3D: Three.js non è condiviso con altre pagine e il chunk pesa circa 575 kB. Il consiglio di Coach Ombra
+  appare solo quando le schede hanno ripetizioni minime e massime. FPS, calore e batteria vanno misurati
+  sull'iPhone reale.
