@@ -13,9 +13,11 @@ export interface ImmersiveSettings {
   sounds: boolean;
   volume: number;
   intensity: SceneIntensity;
+  /** Con lo stile 3D riporta il Coach alla vecchia schermata (stella guida 2D nella pagina) al posto del sistema solare a tutto schermo. */
+  legacyCoach: boolean;
 }
 export const IMMERSIVE_SETTINGS_KEY = 'gymtrack-immersive-v1';
-export const DEFAULT_IMMERSIVE: ImmersiveSettings = { background: true, particles: true, sounds: false, volume: 35, intensity: 'standard' };
+export const DEFAULT_IMMERSIVE: ImmersiveSettings = { background: true, particles: true, sounds: false, volume: 35, intensity: 'standard', legacyCoach: false };
 
 export function readImmersiveSettings(raw: string | null): ImmersiveSettings {
   try {
@@ -27,6 +29,7 @@ export function readImmersiveSettings(raw: string | null): ImmersiveSettings {
       sounds: typeof value.sounds === 'boolean' ? value.sounds : DEFAULT_IMMERSIVE.sounds,
       volume: typeof value.volume === 'number' && value.volume >= 0 && value.volume <= 100 ? Math.round(value.volume) : DEFAULT_IMMERSIVE.volume,
       intensity: value.intensity === 'sobria' || value.intensity === 'piena' || value.intensity === 'standard' ? value.intensity : DEFAULT_IMMERSIVE.intensity,
+      legacyCoach: typeof value.legacyCoach === 'boolean' ? value.legacyCoach : DEFAULT_IMMERSIVE.legacyCoach,
     };
   } catch {
     return { ...DEFAULT_IMMERSIVE };
@@ -80,6 +83,8 @@ export class ImmersiveService {
   private sceneCanvas: HTMLCanvasElement | null = null;
   private fxCanvas: HTMLCanvasElement | null = null;
   private focus = false;
+  private workoutRoute = false;
+  private pageCalm = false;
   private region = 'home';
   private listening = false;
   private navFrom: DOMRect | null = null;
@@ -101,7 +106,8 @@ export class ImmersiveService {
       if (event instanceof NavigationEnd) {
         const url = event.urlAfterRedirects;
         this.gym.set(!isHubUrl(url));
-        this.setFocus(url.startsWith('/sessione'));
+        this.workoutRoute = url.startsWith('/sessione');
+        this.setFocus(this.workoutRoute || this.pageCalm);
         this.region = sceneRegion(url);
         this.scene?.region(this.region);
         this.navComet();
@@ -261,6 +267,9 @@ export class ImmersiveService {
     requestAnimationFrame(() => requestAnimationFrame(() => boot.classList.add('run')));
     setTimeout(close, 1700);
   }
+
+  /** Pagina a tutto schermo con una scena propria (Coach 3D): lo sfondo si calma per non disegnare due scene. */
+  calm(on: boolean) { this.pageCalm = on; this.setFocus(this.workoutRoute || on); }
 
   private setFocus(focus: boolean) {
     this.focus = focus;

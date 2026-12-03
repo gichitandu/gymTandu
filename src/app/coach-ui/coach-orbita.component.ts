@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, Injector, NgZone, afterNextRender, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, NgZone, afterNextRender, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { CoachUniverseComponent } from './coach-universe.component';
 import { Store } from '../services/store';
@@ -24,10 +24,10 @@ const QUICK = ['Seduta pi√π corta', 'Ho 25 minuti', 'Fastidio alla spalla', 'Pi√
   selector: 'gt-coach-orbita',
   standalone: true,
   imports: [NgTemplateOutlet, CoachUniverseComponent],
-  host: { '[class.u3d]': 'use3d()' },
+  host: { '[class.u3d]': 'fullscreen()', '[class.fs]': 'fullscreen()' },
   template: `
-@if (use3d()) {
-<gt-coach-universe [coach]="coachPanel" [talking]="talking()" (failed)="fallback()"/>
+@if (fullscreen()) {
+<gt-coach-universe [coach]="coachPanel" [talking]="talking()" (failed)="unavailable.emit()" (openPlan)="openPlan.emit()"/>
 } @else {
 <div class="pulsar" #pulsarBox><canvas #pulsar aria-hidden="true"></canvas></div>
 <div class="pcap"><p class="eyebrow">Il tuo coach</p><h1 class="hello">Il prossimo passo,<br><em>chiaro.</em></h1></div>
@@ -80,8 +80,6 @@ const QUICK = ['Seduta pi√π corta', 'Ho 25 minuti', 'Fastidio alla spalla', 'Pi√
   }
 </div>
 
-</ng-template>
-
 @if (volume().length) {
   <p class="h2s">Serie per muscolo ¬∑ programmate</p>
   <div class="slab cbars">
@@ -97,6 +95,7 @@ const QUICK = ['Seduta pi√π corta', 'Ho 25 minuti', 'Fastidio alla spalla', 'Pi√
   </div>
 }
 <button type="button" class="sec regen" (click)="regen()"><span>Rigenera la proposta</span><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12c2.5-1.5 2-5-1-5.5C7.5 6 5 9 5.5 12.5 6 17 11 19.5 15 17.5c4-2 5-7 2.5-10.5"/></svg></span></button>
+</ng-template>
 `,
   styles: [`
 :host{display:block;color:var(--o-text,var(--text));font-family:"Inter Orbita",Inter,system-ui,sans-serif;--serif:"Orbita Serif","Instrument Serif",Georgia,serif;--mono:"Orbita Mono","IBM Plex Mono",ui-monospace,Menlo,monospace}
@@ -178,6 +177,14 @@ button:disabled{opacity:.5;cursor:default}
 :host(.u3d) .who i{background:#ff6a1a;box-shadow:0 0 10px #ff6a1a}
 :host(.u3d) .dots i{width:5px;height:5px;background:#ff6a1a;animation:dt 1s infinite}
 @keyframes dt{0%,100%{opacity:.3}50%{opacity:1}}
+:host(.u3d) .cbars{padding:0}
+:host(.u3d) .cbar{font-family:var(--mono);font-size:12px}
+:host(.u3d) .fill{border-radius:0;background:var(--acc,#ff6a1a)}
+:host(.u3d) :is(.tr,.band){border-radius:0}
+:host(.u3d) .fix{border-radius:0;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#ff6a1a;background:none;box-shadow:inset 0 0 0 1px #ff6a1a}
+:host(.u3d) .regen{border-radius:0;height:46px;padding:0 18px;justify-content:center;background:none;box-shadow:inset 0 0 0 1px #efeae0;color:#efeae0;font-family:var(--mono);font-size:11px;font-weight:400;letter-spacing:.16em;text-transform:uppercase}
+:host(.u3d) .regen .go{display:none}
+:host(.fs){position:fixed;inset:0;z-index:100;display:block;background:#000}
 :host(.u3d) .pri{border-radius:0;height:46px;background:#ff6a1a;box-shadow:none;color:#000;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
 :host(.u3d) .pri .go{display:none}
 :host(.u3d) .ghost{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
@@ -197,9 +204,12 @@ export class CoachOrbitaComponent {
   readonly quick = QUICK;
   private canvas = viewChild<ElementRef<HTMLCanvasElement>>('pulsar');
   private host = inject(ElementRef<HTMLElement>);
-  private injector = inject(Injector);
-  /** Sistema solare WebGL dello stile 3D; senza WebGL resta la stella guida 2D. */
-  readonly use3d = signal(webglAvailable());
+  /** A tutto schermo: sistema solare WebGL. Altrimenti (vecchio Coach) resta la stella guida 2D nella pagina. */
+  readonly fullscreen = input(false);
+  /** WebGL assente o contesto perso: la pagina torna alla vecchia schermata. */
+  readonly unavailable = output<void>();
+  /** Dal sistema solare alle schede del coach (piano, allenamento, profilo, metodo). */
+  readonly openPlan = output<void>();
   readonly talking = signal(false);
   private reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   private think = 0; private thinkT = 0; private loop = 0;
@@ -246,12 +256,6 @@ export class CoachOrbitaComponent {
   }
 
   private setThink(v: number) { this.thinkT = v; this.talking.set(v > 0); }
-  /** Contesto WebGL perso o scena non caricata: si torna alla stella guida 2D. */
-  fallback() {
-    this.use3d.set(false);
-    afterNextRender(() => this.zone.runOutsideAngular(() => this.drawPulsar()), { injector: this.injector });
-  }
-
   /** Stato della quota AI: avviso dal 90%, stop dal 95% (soglia del server). */
   private async loadQuota() {
     if (!this.ai.online()) return;
@@ -360,6 +364,7 @@ export class CoachOrbitaComponent {
   }
 }
 
-function webglAvailable() {
+/** WebGL2 disponibile: senza, il Coach 3D non parte e resta la vecchia schermata. */
+export function webglAvailable() {
   try { const c = document.createElement('canvas'), gl = c.getContext('webgl2'); gl?.getExtension('WEBGL_lose_context')?.loseContext(); return !!gl; } catch { return false; }
 }

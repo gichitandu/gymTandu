@@ -1,3 +1,6 @@
+@if (fullscreen()) {
+  <gt-coach-orbita [fullscreen]="true" [volumeRows]="volumeRows()" (regenerate)="regenerate()" (prioritize)="prioritizeMuscle($event)" (unavailable)="universeLost()" (openPlan)="classic.set(true)"/>
+} @else {
 <section class="coach-shell" [class.orbita]="orbita()">
   @if (gateway.mode === 'demo') {
   <header class="coach-header">
@@ -7,6 +10,7 @@
   } @else {
     <a class="coach-back" routerLink="/piani"><span aria-hidden="true">‹</span> Le mie schede</a>
   }
+  @if (newCoach()) { <button type="button" class="coach-back" (click)="classic.set(false)"><span aria-hidden="true">‹</span> Orbita</button> }
 
   <nav class="coach-nav" aria-label="Navigazione coach">
     @for (item of nav; track item.id) {
@@ -174,3 +178,4 @@
   }
   <footer class="coach-footer"><span><b>GymTrack</b> · Coach</span><span>Motore a regole · nessuna AI</span><span>Il programma si adatta. Tu decidi.</span></footer>
 </section>
+}

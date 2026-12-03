@@ -59,7 +59,8 @@ Nessuna modifica a schema dati, formato di backup/sync, revisioni o API.
 
 ## Coach 3D «Orbita» (WebGL)
 
-Solo con lo stile 3D, `/coach` mostra al posto della stella guida 2D un sistema solare Three.js. È il porting di
+Solo con lo stile 3D, `/coach` mostra al posto della stella guida 2D un sistema solare Three.js, **a tutto schermo**
+(sopra intestazione e barra in basso, con le aree sicure dell'iPhone). È il porting di
 `docs/anteprime-immersivo/orbita-coach-riferimento.html` con gli stessi shader e parametri: ACES con esposizione
 0,92, bloom 0,48 (0,62 al passaggio), orbite 15,5 / 21,5 / 28 / 38,5 / 47 e opacità delle orbite 0,07.
 Non sono stati portati la costellazione, la stazione spaziale e `claude.use("sample")`.
@@ -82,11 +83,21 @@ Non sono stati portati la costellazione, la stazione spaziale e `claude.use("sam
   - Progressi = volume di 9 settimane e record.
   - Nutrizione = pasti di oggi.
   - Recupero = zone calde, cioè i gruppi lavorati nelle ultime 130 ore con decadimento, più il sonno di 7 notti.
+- Schermate (`coachScreen` in `universe-model.ts`, scelta in `coach-page.component.ts`):
+  - **Sistema solare a tutto schermo**: predefinita con lo stile 3D e WebGL. In basso «‹ Schede» (torna a `/piani`) e
+    «Piano e profilo». Il pannello del Coach contiene anche «Serie per muscolo» e «Rigenera la proposta».
+  - **Schede del coach** (piano, allenamento, profilo, metodo): «Piano e profilo» le apre per quella visita, con
+    «‹ Orbita» per tornare. Non cambia l'impostazione.
+  - **Vecchia schermata** (stella guida 2D nella pagina): con l'impostazione **«Coach classico»**
+    (Profilo › Tema › Esperienza 3D, solo su questo dispositivo, **spenta di default**), oppure senza WebGL o a contesto perso.
+    Con gli altri stili `/coach` non cambia.
+  - A tutto schermo lo sfondo spaziale si calma (`ImmersiveService.calm`) e scia e buco nero non partono sul palco
+    (`data-fx-quiet` sull'host della pagina).
 - Layout:
   - PC: camera `0,44,88`, pianeti ×1,45, pannello a destra.
   - Verticale: orbite ×0,74, pianeti ×1,05, camera `0,128,104`, pannello in basso. Se il riquadro è più basso
-    dello schermo intero del riferimento, la camera si avvicina fino al 25%. Sui telefoni bassi, dove il
-    riquadro è al minimo, non si avvicina.
+    dello schermo intero del riferimento, la camera si avvicina fino al 25%. A tutto schermo il palco coincide con la
+    finestra, quindi non si avvicina; la regola resta per il riquadro minimo.
 - Nomi sotto i corpi, nascosti durante i voli. Su schermi stretti, se due nomi si toccano, il più basso
   scende di una riga.
 - Prestazioni:
@@ -103,6 +114,9 @@ Non sono stati portati la costellazione, la stazione spaziale e `claude.use("sam
   - contesti WebGL creati = rilasciati, e nessun listener resta dopo aver lasciato `/coach`.
   - Gli FPS misurati (5 / 26 / 34) dipendono dal rendering software e non dicono nulla sull'iPhone.
   - La prova sull'iPhone reale è a cura del proprietario.
+- Righe dei pannelli (`.li`): il nome ha una base minima e il testo a destra va a capo sotto. Prima, con un testo lungo
+  («2 dic · nome della scheda»), la colonna del nome si riduceva a una lettera e «Gambe» si leggeva in verticale.
+  Provato a 390×844, 320×568 e 1280×760 con una scheda sintetica a nome lungo, senza testi in verticale né overflow.
 
 ## Limiti noti e punti aperti
 

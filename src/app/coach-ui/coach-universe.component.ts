@@ -3,6 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Store } from '../services/store';
 import { AppFeaturesService } from '../services/app-features';
+import { ImmersiveService } from '../services/immersive';
 import { BODY_COLOR, BODY_LABEL, sceneData, universeData, type BodyKey } from './universe-model';
 import type { UniverseScene } from './universe-scene';
 
@@ -33,6 +34,7 @@ function loadFonts() {
   <div class="ov" #ov aria-hidden="true"></div>
   <header class="hud tl"><p class="mark">Orbita</p><p class="sub">Coach · {{u().forza.planName || 'nessuna scheda attiva'}}</p></header>
   <p class="hud bc" [class.off]="hintOff()">Trascina per orbitare · Tocca un corpo celeste</p>
+  <div class="cmds"><a class="hbtn" routerLink="/piani"><span aria-hidden="true">‹</span> Schede</a><button type="button" class="hbtn" (click)="openPlan.emit()">Piano e profilo</button></div>
   <nav class="sr" aria-label="Corpi del sistema">@for (k of keys; track k) {<button type="button" (click)="enter(k)">{{label[k]}}</button>}</nav>
   @if (open(); as key) {
   <aside class="panel" role="dialog" aria-modal="false" aria-labelledby="u-title" [style.--acc]="color(key)">
@@ -107,8 +109,8 @@ function loadFonts() {
   }
 </div>`,
   styles: [`
-:host{display:block;--ink:#efeae0;--dim:#8b8679;--faint:#3d3a33;--line:rgba(239,234,224,.15);--acc:#ff6a1a;--serif:"Orbita Serif","Instrument Serif",Georgia,"Times New Roman",serif;--mono:"Orbita Mono","IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
-.stage{position:relative;overflow:hidden;height:clamp(460px,calc(100svh - 190px),820px);margin:4px 0 0;border-radius:28px;background:#000;color:var(--ink);font-family:var(--mono);font-size:13px;line-height:1.5;isolation:isolate}
+:host{display:block;height:100%;--ink:#efeae0;--dim:#8b8679;--faint:#3d3a33;--line:rgba(239,234,224,.15);--acc:#ff6a1a;--serif:"Orbita Serif","Instrument Serif",Georgia,"Times New Roman",serif;--mono:"Orbita Mono","IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+.stage{position:relative;overflow:hidden;height:100%;margin:0;background:#000;color:var(--ink);font-family:var(--mono);font-size:13px;line-height:1.5;isolation:isolate}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;opacity:0;transition:opacity .8s}
 .ready canvas{opacity:1}
 .ov{position:absolute;inset:0;z-index:2;pointer-events:none}
@@ -119,12 +121,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:no
 .ov ::ng-deep .u-tip .k{color:var(--acc);display:block;margin-bottom:2px}
 .ov ::ng-deep .u-tip .v{color:var(--ink)}
 .hud{position:absolute;z-index:3;margin:0;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);pointer-events:none;transition:opacity .5s}
-.tl{top:20px;left:22px}
+.tl{top:calc(18px + env(safe-area-inset-top,0px));left:calc(22px + env(safe-area-inset-left,0px))}
 .mark{margin:0;font:400 36px/1 var(--serif);letter-spacing:.01em;color:var(--ink);text-transform:none}
 .sub{margin:9px 0 0;display:flex;gap:10px;align-items:center;max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sub::before{content:"";flex:none;width:26px;height:1px;background:#ff6a1a}
-.bc{left:50%;bottom:22px;transform:translateX(-50%);white-space:nowrap;transition:opacity 1s}
+.bc{left:50%;bottom:calc(78px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);white-space:nowrap;transition:opacity 1s}
 .bc.off,.open .bc,.open .tl{opacity:0}
+.cmds{position:absolute;z-index:4;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:10px;padding:0 calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));pointer-events:none;transition:opacity .5s}
+.open .cmds{opacity:0;visibility:hidden}
+.hbtn{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--ink);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;white-space:nowrap;transition:border-color .2s,color .2s}
+.hbtn:hover{border-color:var(--acc);color:var(--acc)}
 .sr{position:absolute;z-index:3;left:0;top:0;display:flex;gap:6px}
 .sr button{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;font:inherit;color:var(--ink);background:#000;border:1px solid var(--acc);padding:8px 12px}
 .sr button:focus-visible{position:static;width:auto;height:auto;clip-path:none}
@@ -139,7 +145,7 @@ button{background:none;border:0;cursor:pointer;text-align:inherit;padding:0}
 .back:hover{color:var(--acc)}
 .pk{color:var(--acc);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;margin:12px 0 6px}
 h2{margin:0;font:400 46px/1 var(--serif)}
-.pb{flex:1;overflow-y:auto;padding:20px 26px 40px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.pb{flex:1;overflow-y:auto;padding:20px 26px calc(40px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .pb>*{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
 .lab{margin:0;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
@@ -154,13 +160,14 @@ h2{margin:0;font:400 46px/1 var(--serif)}
 .bar i{position:absolute;inset:0 auto 0 0;background:var(--acc);box-shadow:0 0 10px var(--acc);transition:width .8s cubic-bezier(.2,.7,.2,1)}
 .bar i.hot{background:#ff4a2e;box-shadow:0 0 10px #ff4a2e}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
-.chip{border:1px solid var(--line);min-height:36px;padding:7px 11px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);transition:border-color .2s,color .2s}
+.chip{max-width:100%;overflow-wrap:break-word;border:1px solid var(--line);min-height:36px;padding:7px 11px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);transition:border-color .2s,color .2s}
 .chip.on{border-color:var(--acc);color:var(--acc)}
-.li{display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center;text-decoration:none}
-.li .t{font:400 20px/1.15 var(--serif);overflow-wrap:anywhere}
-.li .s{font-size:11px;color:var(--dim);letter-spacing:.04em;text-align:right}
+.li{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none}
+/* il nome ha una base minima: se il testo a destra è lungo va a capo sotto, non schiaccia il nome in verticale */
+.li .t{flex:1 1 9rem;min-width:0;font:400 20px/1.15 var(--serif);overflow-wrap:break-word}
+.li .s{flex:0 1 auto;max-width:100%;margin-left:auto;font-size:11px;color:var(--dim);letter-spacing:.04em;text-align:right}
 .li.link:hover .t{color:var(--acc)}
-.pill{font-size:10px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--acc);color:var(--acc);padding:3px 8px;white-space:nowrap}
+.pill{margin-left:auto;font-size:10px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--acc);color:var(--acc);padding:3px 8px;white-space:nowrap}
 .pill.hot{border-color:#ff4a2e;color:#ff4a2e}
 .btn{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:22px;border:1px solid var(--ink);padding:12px 18px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;color:var(--ink);transition:border-color .2s,color .2s}
 .btn:hover{border-color:var(--acc);color:var(--acc)}
@@ -170,15 +177,14 @@ h2{margin:0;font:400 46px/1 var(--serif)}
 .weeks i:last-child{opacity:1}
 .weeks.sleep{height:56px}
 @media (max-width:760px),(orientation:portrait) and (max-width:900px){
-  .stage{height:clamp(400px,calc(100svh - 300px - env(safe-area-inset-bottom,0px)),700px);border-radius:24px}
-  .tl{top:16px;left:18px}.mark{font-size:30px}
-  .bc{bottom:16px;font-size:9.5px}
+  .tl{top:calc(14px + env(safe-area-inset-top,0px));left:calc(18px + env(safe-area-inset-left,0px))}.mark{font-size:30px}
+  .bc{font-size:9.5px}
   .panel{top:auto;left:0;width:100%;height:60%;border-left:0;border-top:1px solid var(--line);animation-name:pup}
   @keyframes pup{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:none}}
   .grab{display:block}
   .ph{padding:10px 20px 12px}
   h2{font-size:34px}.pk{margin:6px 0 4px}
-  .pb{padding:16px 20px 28px}
+  .pb{padding:16px 20px calc(28px + env(safe-area-inset-bottom,0px))}
   .big{font-size:48px}
 }
 @media (prefers-reduced-motion:reduce){.panel,.pb>*{animation-duration:.01s}canvas,.hud,.bar i{transition:none}}
@@ -188,11 +194,14 @@ export class CoachUniverseComponent {
   readonly s = inject(Store);
   readonly features = inject(AppFeaturesService);
   private zone = inject(NgZone);
+  private fx = inject(ImmersiveService);
   /** Contenuto del pannello del sole: consiglio di Coach Ombra e chat, gestiti dal componente padre. */
   readonly coach = input.required<TemplateRef<unknown>>();
   /** Il coach sta pensando o rispondendo: il sole pulsa. */
   readonly talking = input(false);
   readonly failed = output<void>();
+  /** «Piano e profilo»: passa alle schede del coach per questa visita. */
+  readonly openPlan = output<void>();
   private stage = viewChild.required<ElementRef<HTMLElement>>('stage');
   private gl = viewChild.required<ElementRef<HTMLCanvasElement>>('gl');
   private ov = viewChild.required<ElementRef<HTMLElement>>('ov');
@@ -213,6 +222,9 @@ export class CoachUniverseComponent {
 
   constructor() {
     const destroy = inject(DestroyRef);
+    // a tutto schermo la scena del coach copre quella di sfondo: la si calma e si spengono scia e buco nero sul palco
+    this.fx.calm(true);
+    destroy.onDestroy(() => this.fx.calm(false));
     let alive = true, io: IntersectionObserver | undefined, ro: ResizeObserver | undefined, visible = true, onScreen = true;
     const sync = () => { if (!this.scene) return; if (visible && onScreen) this.scene.resume(); else this.scene.pause(); };
     const onVis = () => { visible = document.visibilityState === 'visible'; sync(); };
