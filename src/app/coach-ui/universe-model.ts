@@ -36,6 +36,17 @@ export function universeLayout(width: number, height: number, panelWidth = 440):
     : { portrait, rs: 1, ps: 1.45, fd: 1, home: [0, 44, 88], baseVO: { x: 0, y: 0 }, focusVO: { x: Math.min(panelWidth, width) / 2, y: 0 } };
 }
 
+/** Schermata di /coach: sistema solare a tutto schermo, schede del coach aperte da «Piano e profilo», oppure la pagina di prima. */
+export type CoachScreen = 'universe' | 'plan' | 'legacy';
+/**
+ * Il sistema solare è la schermata predefinita con lo stile 3D. Torna la pagina di prima se l'utente attiva «Coach classico»,
+ * se WebGL manca o il contesto è andato perso. `webgl` è una funzione perché la prova crea un contesto: si esegue solo se serve.
+ */
+export function coachScreen(o: { style3d: boolean; legacy: boolean; lost: boolean; classic: boolean; webgl: () => boolean }): CoachScreen {
+  if (!o.style3d || o.legacy || o.lost || !o.webgl()) return 'legacy';
+  return o.classic ? 'plan' : 'universe';
+}
+
 export interface QualitySettings { pixelRatio: number; bloomScale: number; low: boolean; dustFraction: number; sky: boolean; shadows: boolean; }
 /** Livello di partenza: 2 sui dispositivi touch (DPR max 1,5), 3 su PC. */
 export function initialQuality(mobile: boolean): number { return mobile ? 2 : 3; }

@@ -1,5 +1,7 @@
-import { CoachOrbitaComponent } from './coach-orbita.component';
+import { CoachOrbitaComponent, webglAvailable } from './coach-orbita.component';
 import { ThemeService } from '../services/theme';
+import { ImmersiveService } from '../services/immersive';
+import { coachScreen } from './universe-model';
 import { CommonModule } from '@angular/common';
 import { Component, HostListener, ViewEncapsulation, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -21,7 +23,8 @@ interface Source { id: string; title: string; authors?: string; year: number; ur
   imports: [CommonModule, FormsModule, RouterLink, CoachOrbitaComponent],
   // Shadow DOM: i temi globali dell'app (pulsanti, campi, schede) non devono alterare la veste chiara del coach.
   encapsulation: ViewEncapsulation.ShadowDom,
-  host: { '[class.orbita]': 'orbita()' },
+  // a tutto schermo la scena del coach ha il suo palco: scia e buco nero dello sfondo restano fuori
+  host: { '[class.orbita]': 'orbita()', '[attr.data-fx-quiet]': "fullscreen() ? '' : null" },
   templateUrl: './coach-page.component.html',
   styleUrl: './coach-page.component.css',
 })
@@ -163,6 +166,17 @@ export class CoachPageComponent {
   /** Stile 3D «Orbita»: parte alta del coach con stella guida, Coach Ombra e domande all'AI. */
   private theme = inject(ThemeService, { optional: true });
   readonly orbita = computed(() => this.theme?.config().style === '3d');
+  private immersive = inject(ImmersiveService);
+  /** Solo per questa visita: dal sistema solare alle schede del coach (piano, allenamento, profilo, metodo). */
+  readonly classic = signal(false);
+  private webglLost = signal(false);
+  private webglOk: boolean | undefined;
+  /** Con WebGL, stile 3D e senza «Coach classico» il coach è il sistema solare a tutto schermo; negli altri casi resta la pagina di prima. */
+  private readonly screen = computed(() => coachScreen({ style3d: this.orbita(), legacy: this.immersive.settings().legacyCoach, lost: this.webglLost(), classic: this.classic(), webgl: () => (this.webglOk ??= webglAvailable()) }));
+  readonly newCoach = computed(() => this.screen() !== 'legacy');
+  readonly fullscreen = computed(() => this.screen() === 'universe');
+  /** Senza WebGL, o a contesto perso, torna la vecchia schermata con la stella guida 2D. */
+  universeLost() { this.webglLost.set(true); this.classic.set(false); }
   /** Correzione di un gruppo sotto le 10 serie: diventa prioritario e la proposta si rigenera. */
   prioritizeMuscle(id: string) {
     if (!this.draft.priorities.includes(id as Muscle)) this.draft.priorities = [...this.draft.priorities, id as Muscle];

@@ -15,10 +15,10 @@ import type { SceneIntensity } from '../services/immersive';
   <div class="im-list">
     <div class="im-row" [class.off]="!theme.immersive()"><span id="im-bg"><strong>Sfondo spaziale</strong><small>{{light() ? 'Polvere e costellazioni sottili nel colore del tema' : 'Stelle a strati, nebulosa lenta, pianeta all’orizzonte'}}</small></span>
       <button type="button" class="im-sw" role="switch" aria-labelledby="im-bg" [attr.aria-checked]="settings().background" [disabled]="!theme.immersive()" (click)="set({background: !settings().background})"></button></div>
-    <div class="im-row" [class.off]="!theme.immersive()"><span id="im-cw"><strong>Sistema solare del Coach</strong><small>Nella pagina Coach: il sole è il coach, i pianeti sono i tuoi dati. Spento: stella guida 2D</small></span>
-      <button type="button" class="im-sw" role="switch" aria-labelledby="im-cw" [attr.aria-checked]="settings().coachWorld" [disabled]="!theme.immersive()" (click)="set({coachWorld: !settings().coachWorld})"></button></div>
     <div class="im-row" [class.off]="!theme.immersive()"><span id="im-pt"><strong>Particelle</strong><small>Scia del puntatore e impulso al tocco, mai sopra i campi</small></span>
       <button type="button" class="im-sw" role="switch" aria-labelledby="im-pt" [attr.aria-checked]="settings().particles" [disabled]="!theme.immersive()" (click)="set({particles: !settings().particles})"></button></div>
+    <div class="im-row" [class.off]="!theme.immersive()"><span id="im-coach"><strong>Coach classico</strong><small>Riporta la vecchia schermata del Coach, con la stella guida nella pagina, al posto del sistema solare a tutto schermo</small></span>
+      <button type="button" class="im-sw" role="switch" aria-labelledby="im-coach" [attr.aria-checked]="settings().legacyCoach" [disabled]="!theme.immersive()" (click)="set({legacyCoach: !settings().legacyCoach})"></button></div>
     <div class="im-row im-block" [class.off]="!theme.immersive()"><strong id="im-int">Intensità</strong>
       <div class="im-seg" role="group" aria-labelledby="im-int">@for(level of levels; track level.value){<button type="button" [attr.aria-pressed]="settings().intensity===level.value" [disabled]="!theme.immersive()" (click)="set({intensity: level.value})">{{level.label}}</button>}</div></div>
     <div class="im-row"><span id="im-snd"><strong>Suoni dell'interfaccia</strong><small>Conferme brevi e morbide, sotto i 150 ms</small></span>
