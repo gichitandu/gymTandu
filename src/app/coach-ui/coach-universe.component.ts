@@ -243,7 +243,8 @@ export class CoachUniverseComponent {
             mobile, reducedMotion: reduced, data: sceneData(this.u()),
             tipFor: (key, moon) => this.tipFor(key, moon),
             onPick: (key, moon) => this.zone.run(() => this.enter(key, moon)),
-            onLost: () => this.zone.run(() => { this.log?.capture('Coach 3D: contesto WebGL perso, torna il Coach 2D', 'client'); this.failed.emit(); }),
+            onLost: () => this.zone.run(() => { this.log?.capture('Coach 3D: contesto WebGL non ripristinato, torna il Coach 2D', 'client'); this.failed.emit(); }),
+            onContextLost: (details) => { const e = new Error('Coach 3D: contesto WebGL perso'); e.stack = details + '\n' + navigator.userAgent; this.log?.capture(e, 'client'); },
             panelWidth: () => Math.min(440, this.stage().nativeElement.clientWidth),
           });
           ro = new ResizeObserver(() => this.scene?.resize()); ro.observe(this.stage().nativeElement);
