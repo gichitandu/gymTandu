@@ -20,8 +20,10 @@ export interface UniverseOptions {
   /** Testo del cartellino al passaggio del mouse. */
   tipFor(key: BodyKey, moon: number): [string, string];
   onPick(key: BodyKey, moon: number): void;
-  /** Contesto WebGL perso o errore: il chiamante torna alla stella 2D. */
+  /** Contesto WebGL perso senza ripristino (entro 4 s, o alla terza perdita): il chiamante torna alla stella 2D. */
   onLost(): void;
+  /** Ogni perdita del contesto, anche se poi ripristinato: dettagli per il registro. */
+  onContextLost?(details: string): void;
   panelWidth(): number;
 }
 export interface UniverseScene {
@@ -81,8 +83,10 @@ const HOTDIR: Record<MuscleZone, [number, number, number]> = { petto: [.3, .5, .
 export function createUniverseScene(canvas: HTMLCanvasElement, overlay: HTMLElement, opt: UniverseOptions): UniverseScene {
   const RM = opt.reducedMotion, mobile = opt.mobile, dur = (x: number) => RM ? x * .25 : x;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  const gpu = (() => { try { const gl = renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); return String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); } catch { return '?'; } })();
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, .1, 4000);
   const PX = { value: 1 }, TIME = { value: 0 };
+  let lost = false, losses = 0, lostTimer = 0;
   const S = { W: 1, H: 1, t: 0, q: initialQuality(mobile), slow: 0, fps: 0, mode: 'free' as 'free' | 'in' | 'focus' | 'out', focus: null as BodyKey | null, hover: null as BodyKey | null, hoverMoon: -1, moon: -1, vo: { x: 0, y: 0 }, introing: true, nx: 0, ny: 0, px: 0, py: 0 };
   let L: UniverseLayout = universeLayout(1, 1);
   const home = { pos: new THREE.Vector3(), tgt: new THREE.Vector3() };
@@ -446,7 +450,7 @@ export function createUniverseScene(canvas: HTMLCanvasElement, overlay: HTMLElem
   /* ---------- ciclo di rendering ---------- */
   const timer = new THREE.Clock(); let fAcc = 0, fN = 0, mx = 0, my = 0, running = false, paused = false, idle = 0, disposed = false;
   const wp = new THREE.Vector3(), p1 = new THREE.Vector3(), p2 = new THREE.Vector3(), dummy = new THREE.Object3D(), qTmp = new THREE.Quaternion();
-  function wake() { idle = 0; if (!running && !paused && !disposed) { running = true; timer.getDelta(); renderer.setAnimationLoop(frame); } }
+  function wake() { idle = 0; if (!running && !paused && !disposed && !lost) { running = true; timer.getDelta(); renderer.setAnimationLoop(frame); } }
   function sleep() { running = false; renderer.setAnimationLoop(null); }
   function frame() {
     const raw = timer.getDelta(), dt = Math.min(raw, .05), mdt = RM ? 0 : dt; S.t += mdt; TIME.value = S.t;
@@ -537,8 +541,16 @@ export function createUniverseScene(canvas: HTMLCanvasElement, overlay: HTMLElem
   }
 
   /* ---------- pausa, contesto perso ---------- */
-  const onLost = (e: Event) => { e.preventDefault(); sleep(); opt.onLost(); };
+  // Il browser può togliere il contesto (GPU sotto sforzo, driver, troppi contesti): si aspetta il ripristino
+  // a qualità più bassa e solo se non arriva si torna alla stella 2D.
+  const onLost = (e: Event) => {
+    e.preventDefault(); lost = true; losses++; sleep(); clearTimeout(lostTimer);
+    opt.onContextLost?.(`GPU ${gpu} · qualità ${S.q} · ${S.fps} fps · ${S.W}×${S.H} · DPR ${devicePixelRatio} · perdita ${losses}`);
+    if (losses > 2) opt.onLost(); else lostTimer = window.setTimeout(() => { if (lost && !disposed) opt.onLost(); }, 4000);
+  };
+  const onRestored = () => { lost = false; clearTimeout(lostTimer); if (disposed) return; S.q = Math.max(0, S.q - 1); S.slow = 0; applyQ(); wake(); };
   canvas.addEventListener('webglcontextlost', onLost);
+  canvas.addEventListener('webglcontextrestored', onRestored);
 
   /* ---------- avvio ---------- */
   apply(opt.data, false);
@@ -570,7 +582,8 @@ export function createUniverseScene(canvas: HTMLCanvasElement, overlay: HTMLElem
     fps: () => S.fps,
     quality: () => S.q,
     dispose() {
-      disposed = true; sleep(); clearTimeout(arTimer);
+      disposed = true; sleep(); clearTimeout(arTimer); clearTimeout(lostTimer);
+      canvas.removeEventListener('webglcontextrestored', onRestored);
       canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointerup', onUp); canvas.removeEventListener('pointermove', onMove); canvas.removeEventListener('pointerleave', onLeave); canvas.removeEventListener('pointercancel', onCancel); canvas.removeEventListener('webglcontextlost', onLost);
       controls.removeEventListener('start', onStart); controls.removeEventListener('end', onEnd); controls.removeEventListener('change', onChange); controls.dispose();
       const geos = new Set<THREE.BufferGeometry>(), mats = new Set<THREE.Material>();

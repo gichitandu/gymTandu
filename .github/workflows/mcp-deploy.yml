@@ -1,0 +1,43 @@
+name: Pubblica il server MCP
+# Pubblica il Worker separato gymtrack-mcp (connettore di Claude e app Atlas).
+# Non pubblica GymTrack e non modifica l'archivio: legge la copia server e scrive solo nella coda ai-inbox/.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - claude/atlas-mcp
+    paths:
+      - mcp/**
+      - tools/mcp-ci.mjs
+      - .github/workflows/mcp-deploy.yml
+permissions:
+  contents: read
+concurrency:
+  group: mcp-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Controlla i segreti
+        run: |
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            eval "value=\${$name}"
+            if [ -z "$value" ]; then echo "Manca il segreto $name nelle impostazioni del repository."; exit 1; fi
+          done
+      - name: Installa le dipendenze del server MCP
+        working-directory: mcp
+        run: npm ci --no-audit --no-fund
+      - name: Trova database e spazio KV
+        run: node tools/mcp-ci.mjs
+      - name: Pubblica il server MCP
+        working-directory: mcp
+        run: npx --yes wrangler@4 deploy --config wrangler.ci.jsonc

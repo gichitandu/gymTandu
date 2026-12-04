@@ -1,6 +1,7 @@
 import { CoachOrbitaComponent, webglAvailable } from './coach-orbita.component';
 import { ThemeService } from '../services/theme';
 import { ImmersiveService } from '../services/immersive';
+import { DevLogReporter } from '../services/dev-log';
 import { coachScreen } from './universe-model';
 import { CommonModule } from '@angular/common';
 import { Component, HostListener, ViewEncapsulation, computed, inject, signal } from '@angular/core';
@@ -172,10 +173,13 @@ export class CoachPageComponent {
   private webglLost = signal(false);
   private webglOk: boolean | undefined;
   /** Con WebGL, stile 3D e senza «Coach classico» il coach è il sistema solare a tutto schermo; negli altri casi resta la pagina di prima. */
-  private readonly screen = computed(() => coachScreen({ style3d: this.orbita(), legacy: this.immersive.settings().legacyCoach, lost: this.webglLost(), classic: this.classic(), webgl: () => (this.webglOk ??= webglAvailable()) }));
+  private readonly screen = computed(() => coachScreen({ style3d: this.orbita(), legacy: this.immersive.settings().legacyCoach, lost: this.webglLost(), classic: this.classic(), webgl: () => (this.webglOk ??= this.webglCheck()) }));
   readonly newCoach = computed(() => this.screen() !== 'legacy');
   readonly fullscreen = computed(() => this.screen() === 'universe');
   /** Senza WebGL, o a contesto perso, torna la vecchia schermata con la stella guida 2D. */
+  private log = inject(DevLogReporter, { optional: true });
+  /** Senza WebGL 2 (accelerazione hardware spenta o GPU esclusa dal browser) il Coach 3D non parte: lo si annota nel registro. */
+  private webglCheck() { const ok = webglAvailable(); if (!ok) this.log?.capture('Coach 3D: WebGL 2 non disponibile su questo browser, resta il Coach 2D', 'client'); return ok; }
   universeLost() { this.webglLost.set(true); this.classic.set(false); }
   /** Correzione di un gruppo sotto le 10 serie: diventa prioritario e la proposta si rigenera. */
   prioritizeMuscle(id: string) {
