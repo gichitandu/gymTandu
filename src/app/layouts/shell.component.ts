@@ -10,6 +10,7 @@ import { AvatarComponent } from "../shared/avatar.component";
 import { AuthService } from "../services/auth";
 import { Store } from "../services/store";
 import { PwaService } from "../services/pwa";
+import { AiInboxService } from "../services/ai-inbox";
 import { Component, computed, effect, inject, ViewEncapsulation } from "@angular/core";
 import { Router, RouterLink, RouterOutlet } from "@angular/router";
 import { IconComponent } from "../shared/icon.component";
@@ -71,6 +72,8 @@ export class ShellComponent {
   s = inject(Store);
   pwa = inject(PwaService);
   cloud = inject(ArchiveSyncService);
+  // Applica le richieste di Atlas (server MCP) mentre l’app è aperta.
+  private aiInbox = inject(AiInboxService);
   backupStatus(){return ({local:'Archivio sul dispositivo',syncing:'Copia server in corso',saved:'Copia server aggiornata',offline:'Copia server in attesa della rete',conflict:'Copie da verificare'})[this.cloud.status()];}
   /** Barra in basso: Oggi · Schede · Calendario · Progressi (+ Pasti se attiva). Profilo e impostazioni si aprono dall’ingranaggio in alto. */
   readonly nav=computed(()=>this.features?.nutritionEnabled()?[...BOTTOM_NAV_ITEMS,NUTRITION_NAV_ITEM]:BOTTOM_NAV_ITEMS);

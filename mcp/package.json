@@ -1,0 +1,9 @@
+{
+  "name": "gymtrack-mcp",
+  "private": true,
+  "type": "module",
+  "description": "Server MCP di GymTrack per Atlas e i connettori di Claude",
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "1.4.0"
+  }
+}

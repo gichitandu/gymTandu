@@ -12,6 +12,7 @@ import { groupApi, groupInvite, groupReserveRegistration } from './group.js';
 import { mealScanApi } from './meal-scan.js';
 import { devLogApi, devLogAgentApi, devLogServerError } from './dev-log.js';
 import { coachAiApi } from './coach-ai.js';
+import { aiInboxApi } from './ai-inbox.js';
 // The platform's ChatGPT access boundary remains in place. App sessions are
 // additionally bound to that authenticated visitor, and never stored in JS.
 const OWNER = 'giacomotanduo004@gmail.com';
@@ -177,6 +178,7 @@ export async function api(request,env,ctx) {
     if(path==='/api/app-features')return await appFeaturesApi(request,env,me);
     if(path==='/api/meal-scan')return await mealScanApi(request,env,me);
     if(path==='/api/coach-ai')return await coachAiApi(request,env,me);
+    if(path==='/api/ai-inbox'||path==='/api/ai-inbox/ack')return await aiInboxApi(request,env,me,path);
     if(path==='/api/auth/device-recovery'&&request.method==='POST'){
       const ownerDevice= /iPhone/i.test(request.headers.get('user-agent')||'') && (me?me.email===OWNER:platformEmail(request,env)===OWNER);
       if(!ownerDevice)return json({signedOut:false});

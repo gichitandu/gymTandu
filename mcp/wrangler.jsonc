@@ -1,0 +1,15 @@
+{
+  // Server MCP di GymTrack (Worker separato). Guida: mcp/README.md
+  // I segnaposto vengono sostituiti da tools/mcp-ci.mjs durante la pubblicazione da GitHub Actions.
+  "name": "gymtrack-mcp",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "observability": {"enabled": true},
+  // Indirizzo pubblico del Worker (sottodominio workers.dev dell'account, lo stesso di GymTrack).
+  "vars": {"PUBLIC_URL": "https://gymtrack-mcp.tandu-gymtrack.workers.dev"},
+  "d1_databases": [{"binding": "DB", "database_name": "gymtrack-accounts", "database_id": "REPLACE_WITH_D1_DATABASE_ID"}],
+  "r2_buckets": [{"binding": "BUCKET", "bucket_name": "gymtrack-archives"}],
+  "kv_namespaces": [{"binding": "OAUTH_KV", "id": "REPLACE_WITH_KV_ID"}]
+}
